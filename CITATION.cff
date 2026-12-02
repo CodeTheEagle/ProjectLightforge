@@ -1,19 +1,27 @@
 cff-version: 1.2.0
-message: "If you reference Project LightForge benchmarks or hardware architecture, please cite it using the metadata below."
-title: "Project LightForge: 288-Bit Dual-Rail Photonic AI Acceleration & Hardware Enclave Architecture"
+message: "If you reference HOCS Integrated OXPU or Project LightForge benchmarks and hardware architecture, please cite it using the metadata below."
+title: "HOCS Integrated OXPU & Project LightForge: 288-Bit Dual-Rail Photonic Crossbar, PhotonX-OS & HOCS Aegis Enclave Architecture"
 authors:
   - family-names: "Cobanoglu"
     given-names: "Muhammed Yusuf"
     affiliation: "HOCS Integrated"
+  - family-names: "Urgun"
+    given-names: "Mikail Yusuf"
+    affiliation: "HOCS Integrated"
+url: "https://hocsintegrated.com"
 repository-code: "https://github.com/CodeTheEagle/ProjectLightforge"
-version: 2.5.0
+version: 2.6.6
 date-released: 2026-12-02
 keywords:
   - silicon-photonics
+  - oxpu
+  - optical-crossbar
   - fpga
   - kria-kv260
+  - kria-k26
   - axi4-stream
   - hardware-security
+  - photonx-os
   - optical-computing
   - pam4
 license-url: "https://github.com/CodeTheEagle/ProjectLightforge/blob/main/LICENSE"

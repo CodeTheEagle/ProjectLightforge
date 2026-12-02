@@ -6,11 +6,11 @@ All metrics reported below were directly measured on **AMD Xilinx Vivado 2026.1*
 
 ## 1. Timing Closure & Fmax Overclock Sweep (`288-Bit Dual-Rail Bridge`)
 
-| Target Clock | Period | Setup Slack (WNS) | Hold Slack (WHS) | Failing Endpoints | Measured Fmax | Peak 288b Bandwidth | Status |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **250 MHz** (Full SoC w/ DMA) | `4.000 ns` | `+0.170 ns` | `+0.010 ns` | `0 / 45,678` | `261.1 MHz` | `72.0 Gbps` | **PASS** |
-| **250 MHz** (OOC Bridge) | `4.000 ns` | `+0.398 ns` | `+0.058 ns` | `0 / 3,390` | `277.6 MHz` | `72.0 Gbps` | **PASS** |
-| **300 MHz** (Overclock P&R) | `3.333 ns` | **`+0.017 ns`** | **`+0.062 ns`** | **`0 / 3,390`** | **`301.6 MHz`** | **`86.4 Gbps`** | **PASS** |
+| Target Clock | Period | Setup Slack (WNS) | Hold Slack (WHS) | Pulse Width (WPWS) | Failing Endpoints | Measured Fmax | Peak 288b Bandwidth | Status |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **250 MHz** (Full SoC w/ DMA) | `4.000 ns` | `+0.170 ns` | `+0.010 ns` | **`+0.500 ns`** | `0 / 45,678` | `261.1 MHz` | `72.0 Gbps` | **PASS** |
+| **250 MHz** (OOC Bridge) | `4.000 ns` | `+0.398 ns` | `+0.058 ns` | — | `0 / 3,390` | `277.6 MHz` | `72.0 Gbps` | **PASS** |
+| **300 MHz** (Overclock P&R) | `3.333 ns` | **`+0.017 ns`** | **`+0.062 ns`** | — | **`0 / 3,390`** | **`301.6 MHz`** | **`86.4 Gbps`** | **PASS** |
 
 ---
 
@@ -18,8 +18,8 @@ All metrics reported below were directly measured on **AMD Xilinx Vivado 2026.1*
 
 | Design Variant | CLB LUTs | CLB Flip-Flops | BRAM36 | URAM288 | DSP48E2 | State |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **KV260 Base 288-Bit SoC** | `8,825` (`7.54%`) | `15,956` (`6.81%`) | `5` (`3.47%`) | `0` | `0` | Routed `.bit` / `.xsa` |
-| **Full-SoC V2.5 (5 Integrated Cores)** | `12,129` (`10.36%`) | `17,126` (`7.31%`) | `5` (`3.47%`) | `0` | `12` (`0.96%`) | Routed `.bit` / `.xsa` |
+| **KV260 Base 288-Bit SoC** | `8,825` (`7.54%`) | `15,956` (`6.81%`) | `5` (`3.47%`) | `0` | `0` | Routed `.bit` / `.xsa` (Ready for Bring-Up) |
+| **Full-SoC V2.5 (5 Integrated Cores)** | `12,129` (`10.36%`) | `17,126` (`7.31%`) | `5` (`3.47%`) | `0` | `12` (`0.96%`) | Routed `.bit` / `.xsa` (Ready for Bring-Up) |
 | **V3.0 TITAN (8-Cluster Full Die)** | **`21,359` (`18.24%`)** | **`23,043` (`9.84%`)** | **`32` (`22.22%`)** | **`32` (`50.00%`)** | **`352` (`28.21%`)** | OOC Synthesized (`0` errors) |
 
 ---

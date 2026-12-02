@@ -2,12 +2,18 @@
 
 <img src="assets/hocs-integrated-logo.jpg" alt="HOCS Integrated — BEYOND SILICON." width="520" />
 
-<h2>Breaking the Copper, Thermal &amp; Security Walls of AI Infrastructure</h2>
+<h2>HOCS Integrated &mdash; OXPU: Reimagining AI Compute Beyond the Copper &amp; Thermal Wall</h2>
+
+<p>
+  <strong>Founders:</strong> Muhammed Yusuf &Ccedil;obanoğlu &amp; Mikail Yusuf Urğun &bull;
+  <a href="mailto:yusuf@hocsintegrated.com"><strong>yusuf@hocsintegrated.com</strong></a> &bull;
+  <a href="https://hocsintegrated.com"><strong>hocsintegrated.com</strong></a>
+</p>
 
 <p>
   <a href="#investor--partner-highlights"><strong>For Investors &amp; Partners</strong></a> &bull;
   <a href="#project-lightforge--technical-deep-dive"><strong>For Hardware Engineers</strong></a> &bull;
-  <a href="docs/INVESTOR_BRIEF.md"><strong>Investor Brief</strong></a> &bull;
+  <a href="docs/INVESTOR_BRIEF.md"><strong>Executive Brief</strong></a> &bull;
   <a href="docs/ARCHITECTURE.md"><strong>Architecture</strong></a> &bull;
   <a href="docs/BENCHMARKS.md"><strong>Benchmarks</strong></a> &bull;
   <a href="SECURITY.md"><strong>Security Model</strong></a>
@@ -19,15 +25,19 @@
 
 ## Our Corporate Vision: *Beyond Silicon.*
 
-**HOCS Integrated** was founded on a direct engineering thesis: **conventional electrical interconnects have hit their physical scaling ceiling.** As AI models expand toward multi-trillion-parameter inference and cluster-scale training, data centers face three converging limits:
+**HOCS Integrated** was founded on a direct engineering thesis: **the next era of artificial intelligence should not be capped by copper interconnect latency or data center power walls.** Today, moving data across electronic traces consumes more energy and creates more heat than the arithmetic itself:
 
 1. **The Copper &amp; Power Wall:** Pushing higher bitrates over metallic traces burns exponential switching energy and throttles effective compute utilization.
-2. **The Thermal Drift Challenge:** Photonic waveguides deliver massive spatial bandwidth, yet require sub-degree closed-loop hardware stabilization to hold optical phase accuracy under real thermal loads.
-3. **The Software-Only Security Gap:** Pure software firewalls cannot defend edge or defense workloads against sub-microsecond physical probing, optical signal tampering, or malformed bus injection.
+2. **The Thermal Drift Challenge:** Optical interconnects deliver massive spatial bandwidth, yet require sub-degree closed-loop hardware stabilization to hold phase accuracy under real thermal loads.
+3. **The Software-Only Security Gap:** Pure software firewalls cannot defend physical interconnects against sub-microsecond probing, optical tampering, or malformed bus injection.
 
-**HOCS Integrated bridges these walls** by fusing custom **Si₃N₄ + CuO VIPPO photonic crossbar dies**, **deterministic FPGA control planes (AMD Kria KV260 / UltraScale+)**, **sub-cycle physical optical interlocks**, and **deterministic hardware telemetry** into one cohesive hardware-software platform.
+**HOCS Integrated is developing the OXPU (Optical Crossbar Processing Unit)** — a practical hybrid optical-electronic AI accelerator architecture. Rather than trying to replace all digital electronics overnight, OXPU cleanly separates **optical parallel compute** from **deterministic electronic orchestration**:
 
-> **Confidentiality &amp; IP Notice:** This public showcase repository (`ProjectLightforge`) presents verified **Vivado 2026.1** hardware sign-off reports, timing/power telemetry, and architectural documentation for **investors, strategic partners, and competition juries**. Proprietary Verilog RTL, physical `.xdc` constraints, Flip-Chip GDSII layouts, 4-layer PCB Gerber files, and microkernel sources are protected in our **private repository** (`CodeTheEagle/HocsIntegrated`), with temporary **read-only access** available under due-diligence or jury review.
+- **Optical Compute Layer:** A patent-pending (**`App. No: 2026/021307`**) **`144 &times; 144` optical crossbar architecture** utilizing **`850 nm` VCSEL arrays** and programmable optical modulation (`Si₃N₄` `450 nm` core + `50 nm` ALD `CuO` VIPPO) to execute parallel matrix operations.
+- **Electronic Control Plane:** Built on the **AMD Xilinx Kria K26 SoM** (prototyping on **KV260** / `xck26-sfvc784-2LV-c`), integrating our custom **288-bit AXI DMA bridge** and bare-metal microkernel OS (**`PhotonX-OS`** + **LSS-6D** tensor runtime) for deterministic hardware scheduling and real-time laser safety interlocks.
+- **Project LightForge (First Physical Prototype &mdash; *In Bring-Up*):** Our first physical benchtop hardware unit, transitioning directly from verified RTL, routed bitstreams, and system-level simulation into physical KV260 benchtop bring-up, custom carrier PCB assembly, and `850 nm` optical integration.
+
+> **Confidentiality &amp; IP Notice:** This public showcase repository (`ProjectLightforge`) presents verified **Vivado 2026.1** hardware sign-off reports, timing/power telemetry, and architectural documentation for **investors, strategic partners, and competition juries**. Core Verilog RTL, `.xdc` constraints, Flip-Chip GDSII layouts, 4-layer PCB Gerbers, and `PhotonX-OS` / microkernel sources remain protected in our **private repository** (`CodeTheEagle/HocsIntegrated`), with temporary **read-only access** available under due-diligence or jury review.
 
 ---
 
@@ -35,10 +45,11 @@
 
 <img src="assets/lightforge-logo.png" alt="Project LightForge" width="520" />
 
-<h3>288-Bit Dual-Rail Optical-Electronic Acceleration, Thermo-Optic Stabilization &amp; Aegis Hardware Enclave</h3>
+<h3>OXPU First Physical Prototype &mdash; 288-Bit Dual-Rail Bridge, PhotonX-OS &amp; HOCS Aegis Hardware Enclave</h3>
 
 <p>
-  <img src="https://img.shields.io/badge/Target_Silicon-AMD_Kria_KV260_(xck26)-ED1C24?style=for-the-badge&logo=amd&logoColor=white" alt="AMD Kria KV260" />
+  <img src="https://img.shields.io/badge/Target_Silicon-AMD_Kria_K26_SoM_(KV260)-ED1C24?style=for-the-badge&logo=amd&logoColor=white" alt="AMD Kria K26 SoM KV260" />
+  <img src="https://img.shields.io/badge/Patent_Filed-App._No._2026%2F021307-1E293B?style=for-the-badge" alt="Patent App. No. 2026/021307" />
   <img src="https://img.shields.io/badge/Peak_Bridge-300_MHz_%7C_86.4_Gbps-FF6A00?style=for-the-badge" alt="300 MHz 86.4 Gbps" />
   <img src="https://img.shields.io/badge/Power_Envelope-2.888_W_%40_25%C2%B0C-008080?style=for-the-badge" alt="2.888 W" />
   <img src="https://img.shields.io/badge/Aegis_IDF-0_Logic_Cells_in_Y2_Moat-B22222?style=for-the-badge" alt="Aegis IDF" />
@@ -48,24 +59,25 @@
 
 </div>
 
-**Project LightForge** (`V2.0` &rarr; `V2.5` &rarr; `V3.0 TITAN`) is HOCS Integrated's flagship hardware execution engine — engineered to drive our 144 &times; 144 Dual-Rail photonic architecture on shipping **AMD Xilinx Zynq UltraScale+ (`xck26-sfvc784-2LV-c`)** silicon with full bitstream, thermal, and security sign-off.
+**Project LightForge** (`V2.0` &rarr; `V2.5` &rarr; `V3.0 TITAN`) is HOCS Integrated's first physical **OXPU** hardware platform — engineered to bring together our simulation-verified **AMD Xilinx Kria K26 (`xck26-sfvc784-2LV-c`)** control plane, **PhotonX-OS** microkernel, custom PCIe carrier PCB, and `144 &times; 144` `850 nm` Dual-Rail optical crossbar on a measurable benchtop form factor.
 
-| Single-Bridge Peak Bandwidth | Active Datacenter Power | Physical Security Moat | V3.0 TITAN Full-Die Scale |
+| FPGA Timing Closure (`250 MHz`) | Peak Fabric Bandwidth | Physical Security Moat | V3.0 TITAN Full-Die Scale |
 | :---: | :---: | :---: | :---: |
-| **`86.4 Gbps`** | **`2.888 W`** | **`0` Cross-Fence Cells** | **`896 Gbps`** |
-| `300 MHz` (`WNS +0.017 ns`) | `Tj = 31.7 °C` @ `25 °C` Ambient | Red `4,129` \| `Y2` Moat `0` \| Black `23,474` | `8` Clusters \| `352` DSP48E2 \| `32` URAM288 |
+| **`Completed` (`0` Fail)** | **`86.4 Gbps`** | **`0` Cross-Fence Cells** | **`896 Gbps`** |
+| `WNS +0.170` \| `WHS +0.010` \| `WPWS +0.500 ns` | `300 MHz` (`WNS +0.017 ns`) \| `2.888 W` @ `25 °C` | Red `4,129` \| `Y2` Moat `0` \| Black `23,474` | `8` Clusters \| `352` DSP48E2 \| `32` URAM288 |
 
 ---
 
 ## Investor &amp; Partner Highlights
 
-Designed for **deep-tech investors, OEM hardware partners, datacenter architects, and competition panels** evaluating technical execution risk and commercial moat:
+Designed for **deep-tech investors, strategic hardware allies, and competition panels** evaluating technical execution risk, IP moat, and bring-up readiness:
 
-- **Zero Slideware — Real Routed Bitstreams:** Full **Vivado 2026.1** synthesis, Place &amp; Route, DRC, and deployable hardware bundles (`.bit`, `.bit.bin`, `.xsa`, `.hwh`, `shell.json`) generated across three production configurations ([KV260 Base](reports/01_kv260_signoff_report.txt), [Aegis IDF](reports/03_aegis_isolation_scorecard.txt), and [Full-SoC V2.5](reports/04_full_soc_v25_scorecard.txt)).
-- **Compelling Power &amp; Cooling TCO:** Operating at **`2.888 W` nominal (`31.7°C`)** and **`3.023 W` inside `55°C` edge server racks (`60.6°C`)**, enabling high-density photonic acceleration without liquid cooling overhead.
-- **Defensible Physical &amp; Cryptographic Moat:** Combines 144-bit challenge-response authentication, **`4.0 ns` hardware optical laser quench**, physical Pblock routing containment (`CONTAIN_ROUTING=1`), and zero-loss streaming data integrity.
-- **Deterministic Hardware Telemetry &amp; Observability:** Hardware continuously exposes real-time packet, CRC32, optical phase-lock, PAM4 BER, and tamper-interlock counters via AXI-Lite/DMA registers for host and cluster diagnostics.
-- **Clear Multi-Generation Scaling Path:** Proven from single-bridge KV260 (`86.4 Gbps`) to 5-core integrated SoC (`V2.5`) up to full-die 8-cluster (`V3.0 TITAN`, **`896 Gbps`** aggregate) without leaving the verified hardware toolchain.
+- **Completed FPGA Timing Closure &amp; Zero Slideware:** Full `250 MHz` timing closure completed on **AMD Xilinx Kria K26 (`xck26`)** (`WNS +0.170 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns`; `0 / 45,678` failing endpoints), with **Vivado 2026.1** synthesis, Place &amp; Route, and routed bitstreams (`.bit`, `.bit.bin`, `.xsa`, `.hwh`) ready for physical benchtop bring-up ([KV260 Base](reports/01_kv260_signoff_report.txt), [Aegis IDF](reports/03_aegis_isolation_scorecard.txt), [Full-SoC V2.5](reports/04_full_soc_v25_scorecard.txt)).
+- **Filed Patent &amp; Planned International PCT:** National patent application officially filed covering the OXPU `144 &times; 144` `850 nm` optical crossbar architecture (**`App. No: 2026/021307`**), with international **PCT** filing planned as physical benchtop validation progresses.
+- **TÜBİTAK Fellowship &amp; ASU Academic Validation (*Active*):** Supported by a **TÜBİTAK fellowship** (Turkey's national scientific research council), with academic validation and technical consultation from **Dr. Bertan Bakkaloğlu (Arizona State University)**.
+- **Defensible Physical &amp; Power Advantage (`2.888 W`):** Combines `2.888 W` nominal envelope (`3.023 W` in `55°C` corners) with **HOCS Aegis** (`144-bit` challenge-response, **`4.0 ns` hardware optical laser quench**, `CONTAIN_ROUTING=1` across an empty `Y2` silicon moat).
+- **Deterministic Closed-Loop Telemetry Readiness:** Exposes packet, CRC32, closed-loop optical calibration, thermal drift, PAM4 BER, and tamper-interlock counters for continuous benchtop telemetry, hardware-vs-simulation benchmarking, and structured bitstream versioning.
+- **Founding Team &amp; Stage:** Co-founded by **Muhammed Yusuf &Ccedil;obanoğlu** and **Mikail Yusuf Urğun** (`Pre-seed, pre-incorporation`), transitioning directly from verified RTL and simulation into physical KV260 benchtop hardware bring-up and optical integration.
 
 > Deep dive for investors &amp; partners: [**Executive Investor &amp; Due-Diligence Brief &rarr;**](docs/INVESTOR_BRIEF.md)
 
@@ -77,23 +89,23 @@ Designed for **deep-tech investors, OEM hardware partners, datacenter architects
 
 ```mermaid
 flowchart LR
-    PS["Zynq UltraScale+ PS8<br/>& AXI DMA (128-bit HP0)"] -->|"AXI4-Stream 128b -> 288b Dual-Rail"| BR["288-Bit Dual-Rail Bridge<br/>& 144-Bit Aegis Enclave"]
-    BR -->|"Zero-Loss Skid + Trash Shield + IEEE 802.3 CRC32"| DIE["144x144 VIPPO<br/>Photonic Crossbar"]
+    PS["Kria K26 PS8 + PhotonX-OS<br/>Bare-Metal Microkernel & AXI DMA"] -->|"AXI4-Stream 128b -> 288b Dual-Rail"| BR["288-Bit Dual-Rail Bridge<br/>& HOCS Aegis Enclave"]
+    BR -->|"Zero-Loss Skid + Trash Shield + IEEE 802.3 CRC32"| DIE["850 nm VCSEL 144x144 VIPPO<br/>Optical Crossbar (App. 2026/021307)"]
     BR -->|"Live Optical Telemetry & 4.0 ns Quench"| HUB["Full-SoC V2.5<br/>Photonic Coprocessor Hub"]
     HUB --> PID["4-District Thermo-Optic PID<br/>(Locked <= 0.08 deg)"]
     HUB --> GEMM["Gemma 1152 Optical GEMM<br/>& Piecewise SiLU Tiler"]
     HUB --> PAM4["112G PAM4 Gray-Coded<br/>PRBS-31 BER Engine"]
-    PS -->|"Real-Time Telemetry & Security Events"| HOST["Host Control Plane &<br/>Cluster Diagnostics Interface"]
+    PS -->|"Real-Time Telemetry & Safety Logs"| HOST["Benchtop Telemetry &<br/>Calibration Diagnostics Host"]
 ```
 
 ### 2. Silicon-to-Board Hardware Stack (Photonic Die, Kria K26 SOM & Custom PCIe Carrier)
 
-Project LightForge co-designs the full vertical physical stack — uniting a custom **Flip-Chip Photonic Die (`HOCS_LIGHTFORGE_V2_SIPH`)**, an **AMD Kria K26 SOM (`xck26-sfvc784-2LV-c`)** compute/control module, and a **custom 4-layer PCIe x4 Carrier Board** (complementing our turnkey KV260 starter validation path).
+Project LightForge co-designs the full vertical physical stack — uniting a patent-pending (`App. No: 2026/021307`) **Flip-Chip Photonic Die (`HOCS_LIGHTFORGE_V2_SIPH`)**, an **AMD Xilinx Kria K26 SoM (`xck26-sfvc784-2LV-c`)** compute/control module running **`PhotonX-OS`**, and a **custom 4-layer PCIe x4 Carrier Board** (prototyping on KV260).
 
 | Hardware Layer | Physical Identity & Envelope | Key Architectural Features & Interfaces |
 | :--- | :--- | :--- |
-| **Photonic Flip-Chip Die**<br/>*(GDSII Private IP)* | **`HOCS_LIGHTFORGE_V2_SIPH`**<br/>`9.93 mm × 18.87 mm` (`9,929.9 × 18,867.0 µm`)<br/>`156` GDS layout cells · `14.75 µm` lane pitch | **Si₃N₄ (`450 nm` core) + `50 nm` ALD CuO (VIPPO)** @ **850 nm** (`n_g = 2.05`, `~34.2 ps` flight across 5 mm spiral)<br/>**`144 × 144 × 2 = 41,472`** Dual-Rail optical cells across **4 power districts** (`36 ch/district`)<br/>**`1,152` SerDes lanes** (`8/ch`, `288/district`), TX/RX DAC &amp; ADC banks, `137.508°` Fibonacci spirals (`stride 89 mod 144`) |
-| **Compute &amp; Control SOM**<br/>*(Production Module)* | **AMD Xilinx Kria K26 SOM**<br/>`xck26-sfvc784-2LV-c` Zynq UltraScale+<br/>`12` Clock Regions (`X0Y0..X2Y3`) | Quad-core ARM Cortex-A53 PS8 + `128-bit` HP0 AXI DMA, **`117,120` LUTs**, **`234,240` FFs**, **`1,248` DSP48E2**, **`64` URAM288**, **`144` BRAM36**<br/>Hosts the `288-bit` Dual-Rail Bridge, **HOCS Aegis** IDF Enclave, Thermo-Optic PID, Optical GEMM &amp; `112G PAM4` cores |
+| **Photonic Flip-Chip Die**<br/>*(GDSII Private IP)* | **`HOCS_LIGHTFORGE_V2_SIPH`**<br/>`9.93 mm × 18.87 mm` (`9,929.9 × 18,867.0 µm`)<br/>`156` GDS layout cells · `14.75 µm` lane pitch | **850 nm VCSEL arrays** + programmable optical modulation (`Si₃N₄` `450 nm` core + `50 nm` ALD `CuO` VIPPO, `n_g = 2.05`, `~34.2 ps` flight)<br/>**`144 × 144 × 2 = 41,472`** Dual-Rail optical cells across **4 power districts** (`36 ch/district`)<br/>**`1,152` SerDes lanes** (`8/ch`, `288/district`), TX/RX DAC &amp; ADC banks, `137.508°` Fibonacci spirals (`stride 89 mod 144`) |
+| **Compute &amp; Control SOM**<br/>*(Benchtop KV260 &amp; SoM)* | **AMD Xilinx Kria K26 SoM**<br/>`xck26-sfvc784-2LV-c` Zynq UltraScale+<br/>`12` Clock Regions (`X0Y0..X2Y3`) | Quad-core ARM Cortex-A53 PS8 + `128-bit` HP0 AXI DMA, **`117,120` LUTs**, **`234,240` FFs**, **`1,248` DSP48E2**, **`64` URAM288**, **`144` BRAM36**<br/>Runs bare-metal **`PhotonX-OS`** + **LSS-6D** scheduling; hosts `288-bit` Dual-Rail Bridge, **HOCS Aegis** IDF Enclave, PID, GEMM &amp; `112G PAM4` |
 | **Custom PCIe x4 Carrier PCB**<br/>*(Gerbers Private IP)* | **`200.63 mm × 111.00 mm`** (`~200.6 × 111.0 mm`)<br/>**4-Layer PCB** (`Top`, `Inner1`, `Inner2`, `Bottom`)<br/>`231` components · `2,047` flying-probe pins | **PCIe x4** Gen host link (`PCIE_TX[0..3]`, `PCIE_RX[0..3]`) + `12V_IN` server power entry<br/>**Noise-Isolated Power Domains:** Dedicated `VCC_SOM` &amp; `0V85_CORE`; separate **Digital** (`3V3_SYS`, `1V8_SYS`, `1V2_SYS`) vs. **Low-Noise Analog / RX** (`3V3_ANA`, `1V8_ANA`, `3V3_RX_ANA`, `1V8_RX_ANA`) rails<br/>Laser SPI/HFM control (`LASER_SCLK/SDIO/SEN/HFM/EN1..3`), Heater DAC SPI (`DAC_SCLK/DIN/SYNC`), **JTAG**, **UART** &amp; `PS_POR_L` |
 
 #### Full-Stack Hardware & Isolated Power-Domain Connections
@@ -140,31 +152,31 @@ flowchart TB
     end
 ```
 
-### 3. HOCS LSS-6D Optical Microkernel &amp; 6-Dimensional Tensor Runtime
+### 3. PhotonX-OS Bare-Metal Microkernel &amp; LSS-6D 6-Dimensional Tensor Runtime
 
-Project LightForge's C++ / Python enterprise microkernel (`hocs::lss6d` runtime — private source in `CodeTheEagle/HocsIntegrated`) bridges host AI workloads onto physical `36-byte` (`288-bit`) Dual-Rail DMA frames across six coupled dimensions:
+Project LightForge integrates **`PhotonX-OS`** — our bare-metal microkernel OS for deterministic hardware scheduling and real-time laser safety interlocks — paired with the **HOCS LSS-6D** C++ / Python enterprise tensor runtime (private source in `CodeTheEagle/HocsIntegrated`) to map host AI workloads directly onto physical `36-byte` (`288-bit`) Dual-Rail DMA frames across six coupled dimensions:
 
 | Dimension | Physical Domain | Specification &amp; Runtime Role |
 | :---: | :--- | :--- |
 | **`D1`** | **Spatial Channels** | `144` physical waveguides partitioned across `4` Districts &times; `36` Channels |
 | **`D2`** | **Differential Phase** | Synchronous Dual-Rail Bank A &amp; Bank B differential optical encoding (`0` to `2π`) |
-| **`D3`** | **Optical Wavelength** | `850 nm` multi-laser districts (`450 nm` `Si₃N₄` core + `50 nm` ALD `CuO`, `n_g = 2.05`, `v_g ≈ 146.2 µm/ps`) |
+| **`D3`** | **Optical Wavelength** | `850 nm` VCSEL multi-laser districts (`450 nm` `Si₃N₄` core + `50 nm` ALD `CuO`, `n_g = 2.05`, `v_g ≈ 146.2 µm/ps`) |
 | **`D4`** | **Fibonacci Spiral** | Golden-Angle (`137.508°`) phase indexing precomputed into **`O(1)` lookup tables** (zero runtime `sin`/`cos` overhead) |
 | **`D5`** | **Amplitude Precision** | Multi-format AI tensor quantizer (**`INT4`**, **`INT8`**, **`FP8`**) &amp; `112G PAM4` signaling |
 | **`D6`** | **Temporal Burst** | Aligned **`36-byte` (`288-bit`)** streaming DMA time slices (`18B` Bank A + `18B` Bank B) |
 
-- **Lock-Free Zero-Copy DMA Ring Buffer:** `64-byte` cache-line aligned circular queues (`128`–`256` packet depth) using lock-free atomic acquire/release semantics between AI threads and Zynq HP0 DMA engines.
+- **Lock-Free Zero-Copy DMA Ring Buffer:** `64-byte` cache-line aligned circular queues (`128`–`256` packet depth) using lock-free atomic acquire/release semantics between AI threads, `PhotonX-OS` deterministic schedulers, and Zynq HP0 DMA engines.
 - **Dynamic 4-District Optical Power Gating:** Continuously evaluates per-district signal energy to gate idle `36`-channel laser districts off (`chip_laser_gate`) without host intervention.
 - **Differential Trash Harmonic Purge &amp; Common-Mode Cancellation:** Filters dead/saturated frames and common-mode EMI interference across Bank A / Bank B prior to tensor readout.
 
 ```mermaid
 flowchart LR
-    AI["AI Tensor Workload<br/>INT4 / INT8 / FP8"] --> LSS["LSS-6D 6D Mapper<br/>O(1) Fibonacci LUTs"]
+    AI["AI Tensor Workload<br/>INT4 / INT8 / FP8"] --> LSS["PhotonX-OS + LSS-6D<br/>Deterministic Scheduler & O(1) LUTs"]
     LSS --> RING["Lock-Free Zero-Copy DMA Ring<br/>64B Cache-Line Aligned"]
     RING --> AEGIS_G["HOCS Aegis Auth &<br/>4-District Power Gate"]
     AEGIS_G --> BR288["288-Bit Dual-Rail Bridge<br/>36B Frames | 1-Cycle CRC32"]
-    BR288 --> OPT41["41,472-Cell VIPPO Crossbar<br/>850 nm Si3N4 + CuO"]
-    OPT41 --> PURGE["Trash / EMI Purge &<br/>Deterministic Telemetry"]
+    BR288 --> OPT41["850 nm 41,472-Cell Crossbar<br/>Si3N4 + CuO VIPPO"]
+    OPT41 --> PURGE["Trash / EMI Purge &<br/>Closed-Loop Calibration Telemetry"]
 ```
 
 ### 4. Core Hardware Subsystems
@@ -218,7 +230,7 @@ flowchart LR
 
 | Build / Verification Flow | Observed Silicon Metrics | Deliverable &amp; Status | Raw Report |
 | :--- | :--- | :--- | :--- |
-| **KV260 Turnkey 288-Bit SoC (@ 250 MHz)** | `WNS +0.170 ns` (`0 / 45,678` failing), `WHS +0.010 ns`, `8,825 LUTs (7.54%)`, `15,956 FFs (6.81%)`, `2.888 W`, `Tj 31.7 °C` | Routed `.bit` / `.xsa` / `.hwh` + 9 Sign-Off Reports | [`01_kv260_signoff_report.txt`](reports/01_kv260_signoff_report.txt) |
+| **KV260 Turnkey 288-Bit SoC (@ 250 MHz)** | `WNS +0.170 ns`, `WHS +0.010 ns`, **`WPWS +0.500 ns`** (`0 / 45,678` failing), `8,825 LUTs (7.54%)`, `15,956 FFs (6.81%)`, `2.888 W`, `Tj 31.7 °C` | Routed `.bit` / `.xsa` / `.hwh` (Ready for Bring-Up) | [`01_kv260_signoff_report.txt`](reports/01_kv260_signoff_report.txt) |
 | **Fmax Overclock Sweep (288b Bridge)** | **`300 MHz` (`86.4 Gbps`) PASS** — `WNS +0.017 ns`, `WHS +0.062 ns`, Measured Fmax `301.6 MHz` (`0 / 3,390` failing) | Routed `300 MHz` Checkpoint | [`02_fmax_overclock_scorecard.txt`](reports/02_fmax_overclock_scorecard.txt) |
 | **HOCS Aegis Physical Isolation (IDF)** | **RED Zone (`X1Y3:X2Y3`):** `4,129` cells (`CONTAIN_ROUTING=1`) \| **Y2 Moat:** `0` crossing logic \| **BLACK Zone:** `23,474` cells \| `WNS +0.119 ns` | Routed `.bit` / `.xsa` + Fence Audit PASS | [`03_aegis_isolation_scorecard.txt`](reports/03_aegis_isolation_scorecard.txt) |
 | **Full-SoC V2.5 (5 Integrated Cores)** | 288b Bridge + 4-District PID + Gemma GEMM + 112G PAM4 + AXI DMA: `12,129 LUTs`, `17,126 FFs`, `5 BRAM`, `12 DSP48E2`, `2.958 W` | Routed `.bit` / `.xsa` / `.hwh` | [`04_full_soc_v25_scorecard.txt`](reports/04_full_soc_v25_scorecard.txt) |
@@ -316,10 +328,10 @@ flowchart LR
 
 | Document | Audience | Contents |
 | :--- | :---: | :--- |
-| [docs/INVESTOR_BRIEF.md](docs/INVESTOR_BRIEF.md) | Investors &amp; Partners | Market thesis (*Beyond Silicon*), full-stack hardware ownership, TCO/power advantage &amp; IP governance |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Hardware &amp; Systems Engineers | Photonic die, K26 SOM, 4-layer PCIe carrier, LSS-6D microkernel, 288b bridge, HOCS Aegis, V2.5 &amp; TITAN |
-| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Hardware Engineers | Complete Vivado 2026.1 timing, utilization, 3-corner power &amp; XSim verification tables |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Both Tracks | Verified engineering milestones (`V2.0` &rarr; `V2.5` &rarr; `V3.0 TITAN`) and next-stage roadmap |
+| [docs/INVESTOR_BRIEF.md](docs/INVESTOR_BRIEF.md) | Investors &amp; Partners | Executive Brief (*Beyond Silicon*), OXPU, Patent `2026/021307`, TÜBİTAK &amp; ASU validation &amp; IP governance |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Hardware &amp; Systems Engineers | OXPU photonic die (`850 nm` VCSEL), K26 SoM, 4-layer PCIe carrier, `PhotonX-OS` &amp; LSS-6D, 288b bridge, HOCS Aegis &amp; TITAN |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Hardware Engineers | Complete Vivado 2026.1 timing (`WNS/WHS/WPWS`), utilization, 3-corner power &amp; XSim verification tables |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Both Tracks | Verified milestones (`2026/021307`, ASU/TÜBİTAK, `V2.0` &rarr; `V2.5` &rarr; `V3.0 TITAN`), bring-up &amp; telemetry roadmap |
 | [SECURITY.md](SECURITY.md) | Security &amp; Audit | 5-layer HOCS Aegis security architecture, `4.0 ns` quench interlock &amp; read-only due-diligence access |
 | [reports/](reports/) | Auditors &amp; Juries | Sanitized Vivado 2026.1 raw scorecards and sign-off outputs |
 
@@ -327,6 +339,6 @@ flowchart LR
 
 <div align="center">
 
-<sub>&copy; 2026 <strong>HOCS Integrated</strong> &mdash; <em>Beyond Silicon.</em> | Project LightForge V2.0 / V2.5 / V3.0 TITAN</sub>
+<sub>&copy; 2026 <strong>HOCS Integrated</strong> &mdash; <em>Beyond Silicon.</em> | OXPU &amp; Project LightForge (V2.0 / V2.5 / V3.0 TITAN)<br/>Co-Founders: Muhammed Yusuf &Ccedil;obanoğlu &amp; Mikail Yusuf Urğun &bull; <a href="mailto:yusuf@hocsintegrated.com">yusuf@hocsintegrated.com</a> &bull; <a href="https://hocsintegrated.com">hocsintegrated.com</a></sub>
 
 </div>

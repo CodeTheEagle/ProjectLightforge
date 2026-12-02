@@ -1,13 +1,13 @@
 # LightForge Hardware Architecture
 
-This document summarizes the **Project LightForge (V2.0 / V2.5 / V3.0 TITAN)** hardware, **LSS-6D Optical Microkernel**, and **HOCS Aegis** security architecture targeting the **AMD Kria K26 SOM / KV260 (`xck26-sfvc784-2LV-c`)** coupled with HOCS Integrated's **144 × 144 Dual-Rail VIPPO (`Si₃N₄ + CuO`)** photonic crossbar die and **custom 4-layer PCIe x4 carrier board**.
+This document summarizes the **HOCS Integrated OXPU (Optical Crossbar Processing Unit)** and **Project LightForge (`V2.0` / `V2.5` / `V3.0 TITAN`)** first physical prototype — uniting the **AMD Kria K26 SoM / KV260 (`xck26-sfvc784-2LV-c`)** electronic control plane (`PhotonX-OS` + LSS-6D), HOCS Integrated's patent-pending (**`App. No: 2026/021307`**) **`144 × 144` `850 nm` VCSEL Dual-Rail VIPPO (`Si₃N₄ + CuO`)** optical crossbar die, **HOCS Aegis** enclave, and **custom 4-layer PCIe x4 carrier board**.
 
 ---
 
 ## 1. Physical Hardware Stack: Photonic Die, Kria K26 SOM & 4-Layer PCIe Carrier
 
 ### 1.1 HOCS Photonic Flip-Chip Die (`HOCS_LIGHTFORGE_V2_SIPH`)
-- **Material & Optical Band:** **Silicon Nitride (`Si₃N₄`, `450 nm` core width) + `50 nm` ALD `CuO` (VIPPO)** photonic waveguides engineered for **`850 nm`** optical operation (`n_g = 2.05`, `v_g = 146.3 µm/ps`, **`~34.2 ps`** flight time across a `5 mm` spiral path; `~204.84 ps` full spiral reference).
+- **Optical Compute Layer (`App. No: 2026/021307`):** Patent-pending `144 × 144` optical crossbar architecture utilizing **`850 nm` VCSEL arrays** and programmable optical modulation over **Silicon Nitride (`Si₃N₄`, `450 nm` core width) + `50 nm` ALD `CuO` (VIPPO)** waveguides (`n_g = 2.05`, `v_g = 146.3 µm/ps`, **`~34.2 ps`** flight time across a `5 mm` spiral path; `~204.84 ps` full spiral reference).
 - **Physical Die Footprint:** **`9.93 mm × 18.87 mm`** (`9,929.9 µm × 18,867.0 µm`) Flip-Chip layout (`156` GDSII hierarchy cells, `14.7493 µm` lane pitch, optical fiducial targets `ALIGN_MARK_XBOX`).
 - **Dual-Rail Crossbar Matrix:** **`144 × 144 × 2 = 41,472`** optical multiplier cells (`20,736` per bank across Bank A and Bank B), partitioned into **`4` independent laser power districts** (`36` channels per district, `144` channels total).
 - **Fibonacci Permutation & Electro-Optical I/O:** `144` **Golden-Angle (`137.508°`) Fibonacci spiral** waveguides (`stride 89 mod 144`, `gcd(89, 144) = 1`) paired with dual-bank TX/RX SerDes, DAC, and ADC rings totaling **`1,152` SerDes lanes** (`8` lanes/channel, `288` lanes/district).
@@ -66,31 +66,31 @@ flowchart TB
 
 ---
 
-## 2. HOCS LSS-6D Optical Microkernel & 6-Dimensional Tensor Runtime
+## 2. PhotonX-OS Bare-Metal Microkernel &amp; LSS-6D 6-Dimensional Tensor Runtime
 
-Project LightForge's C++ / Python enterprise microkernel (`hocs::lss6d` runtime — private source in `CodeTheEagle/HocsIntegrated`) bridges host AI workloads directly onto physical `36-byte` (`288-bit`) Dual-Rail DMA frames across six coupled physical dimensions:
+Project LightForge integrates **`PhotonX-OS`** — our bare-metal microkernel OS for deterministic hardware scheduling and real-time laser safety interlocks — paired with the **HOCS LSS-6D** C++ / Python enterprise tensor runtime (private source in `CodeTheEagle/HocsIntegrated`) to map host AI workloads directly onto physical `36-byte` (`288-bit`) Dual-Rail DMA frames across six coupled physical dimensions:
 
 | Dimension | Physical Domain | Architecture & Parameterization |
 | :---: | :--- | :--- |
 | **`D1`** | **Spatial Channels** | `144` physical waveguides partitioned across `4` Districts × `36` Channels |
 | **`D2`** | **Differential Phase** | Dual-Rail Bank A &amp; Bank B differential optical encoding (`0` to `2π`) |
-| **`D3`** | **Optical Wavelength** | `850 nm` multi-laser districts (`450 nm` `Si₃N₄` core + `50 nm` ALD `CuO`, `n_g = 2.05`, `v_g ≈ 146.2 µm/ps`) |
+| **`D3`** | **Optical Wavelength** | `850 nm` VCSEL multi-laser districts (`450 nm` `Si₃N₄` core + `50 nm` ALD `CuO`, `n_g = 2.05`, `v_g ≈ 146.2 µm/ps`) |
 | **`D4`** | **Fibonacci Spiral** | Golden-Angle (`137.508°`) phase indexing precomputed into `O(1)` trigonometric lookup tables (zero runtime `sin`/`cos` overhead) |
 | **`D5`** | **Amplitude Precision** | Multi-format AI tensor quantizer (`INT4`, `INT8`, `FP8`) &amp; `112G PAM4` signaling |
 | **`D6`** | **Temporal Burst** | Aligned `36-byte` (`288-bit`) streaming DMA time slices (`18B` Bank A + `18B` Bank B) |
 
-- **Lock-Free Zero-Copy DMA Ring Buffer:** `64-byte` cache-line aligned circular queues (`128`–`256` packet depth) using lock-free atomic acquire/release handoff between host AI threads and Zynq HP0 DMA engines.
+- **Lock-Free Zero-Copy DMA Ring Buffer:** `64-byte` cache-line aligned circular queues (`128`–`256` packet depth) using lock-free atomic acquire/release handoff between host AI threads, `PhotonX-OS` deterministic schedulers, and Zynq HP0 DMA engines.
 - **Dynamic 4-District Optical Power Gating:** Evaluates per-district signal energy continuously to gate idle `36`-channel laser districts off (`chip_laser_gate`), reducing active optical power draw dynamically.
 - **Differential Trash Harmonic Purge & Common-Mode Noise Cancellation:** Purges dead/saturated frames and common-mode EMI artifacts across Bank A / Bank B before committing outputs.
 
 ```mermaid
 flowchart LR
-    AI["AI Tensor Workload<br/>INT4 / INT8 / FP8"] --> LSS["LSS-6D 6D Mapper<br/>O(1) Fibonacci LUTs"]
+    AI["AI Tensor Workload<br/>INT4 / INT8 / FP8"] --> LSS["PhotonX-OS + LSS-6D<br/>Deterministic Scheduler & O(1) LUTs"]
     LSS --> RING["Lock-Free Zero-Copy DMA Ring<br/>64B Cache-Line Aligned"]
     RING --> AEGIS_G["HOCS Aegis Auth &<br/>4-District Power Gate"]
     AEGIS_G --> BR288["288-Bit Dual-Rail Bridge<br/>36B Frames | 1-Cycle CRC32"]
-    BR288 --> OPT41["41,472-Cell VIPPO Crossbar<br/>850 nm Si3N4 + CuO"]
-    OPT41 --> PURGE["Trash / EMI Purge &<br/>Deterministic Telemetry"]
+    BR288 --> OPT41["850 nm 41,472-Cell Crossbar<br/>Si3N4 + CuO VIPPO"]
+    OPT41 --> PURGE["Trash / EMI Purge &<br/>Closed-Loop Calibration Telemetry"]
 ```
 
 ---
@@ -218,6 +218,6 @@ flowchart LR
 
 ---
 
-## 7. Edge Telemetry & Observability Architecture
+## 7. Benchtop Telemetry & Closed-Loop Calibration Architecture
 
-Real-time hardware counters (CRC32 integrity, trash/EMI shields, thermal PID locks, PRBS-31 BER, and HOCS Aegis quench events) stream deterministically from Zynq PS8 over standard host DMA and management interfaces into modular streaming telemetry and fleet observability backends.
+Hybrid optical hardware requires continuous closed-loop calibration to monitor thermal drift, optical alignment, and laser safety states in real time. Hardware counters (CRC32 integrity, trash/EMI shields, thermal PID locks, PRBS-31 BER, and HOCS Aegis quench events) stream deterministically from Zynq PS8 / `PhotonX-OS` over standard host DMA interfaces — starting with lightweight single-node KV260 benchtop validation streams and scaling toward high-frequency multi-channel calibration datasets, hardware-versus-simulation benchmarking, and structured device/bitstream versioning.
