@@ -8,9 +8,12 @@ authors:
   - family-names: "Urgun"
     given-names: "Mikail Yusuf"
     affiliation: "HOCS Integrated"
+  - family-names: "Akcan"
+    given-names: "Mert Poyraz"
+    affiliation: "HOCS Integrated"
 url: "https://hocsintegrated.com"
 repository-code: "https://github.com/CodeTheEagle/ProjectLightforge"
-version: 2.6.6
+version: 2.6.8
 date-released: 2026-12-02
 keywords:
   - silicon-photonics

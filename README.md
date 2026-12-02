@@ -5,7 +5,7 @@
 <h2>HOCS Integrated &mdash; OXPU: Reimagining AI Compute Beyond the Copper &amp; Thermal Wall</h2>
 
 <p>
-  <strong>Founders:</strong> Muhammed Yusuf &Ccedil;obanoğlu &amp; Mikail Yusuf Urğun &bull;
+  <strong>Founders:</strong> Muhammed Yusuf &Ccedil;obanoğlu, Mikail Yusuf Urğun &amp; Mert Poyraz Akcan &bull;
   <a href="mailto:yusuf@hocsintegrated.com"><strong>yusuf@hocsintegrated.com</strong></a> &bull;
   <a href="https://hocsintegrated.com"><strong>hocsintegrated.com</strong></a>
 </p>
@@ -77,7 +77,7 @@ Designed for **deep-tech investors, strategic hardware allies, and competition p
 - **TÜBİTAK Fellowship &amp; ASU Academic Validation (*Active*):** Supported by a **TÜBİTAK fellowship** (Turkey's national scientific research council), with academic validation and technical consultation from **Dr. Bertan Bakkaloğlu (Arizona State University)**.
 - **Defensible Physical &amp; Power Advantage (`2.888 W`):** Combines `2.888 W` nominal envelope (`3.023 W` in `55°C` corners) with **HOCS Aegis** (`144-bit` challenge-response, **`4.0 ns` hardware optical laser quench**, `CONTAIN_ROUTING=1` across an empty `Y2` silicon moat).
 - **Deterministic Closed-Loop Telemetry Readiness:** Exposes packet, CRC32, closed-loop optical calibration, thermal drift, PAM4 BER, and tamper-interlock counters for continuous benchtop telemetry, hardware-vs-simulation benchmarking, and structured bitstream versioning.
-- **Founding Team &amp; Stage:** Co-founded by **Muhammed Yusuf &Ccedil;obanoğlu** and **Mikail Yusuf Urğun** (`Pre-seed, pre-incorporation`), transitioning directly from verified RTL and simulation into physical KV260 benchtop hardware bring-up and optical integration.
+- **Founding Team &amp; Stage:** Co-founded by **Muhammed Yusuf &Ccedil;obanoğlu**, **Mikail Yusuf Urğun**, and **Mert Poyraz Akcan** (`Pre-seed, pre-incorporation`), transitioning directly from verified RTL and simulation into physical KV260 benchtop hardware bring-up and optical integration.
 
 > Deep dive for investors &amp; partners: [**Executive Investor &amp; Due-Diligence Brief &rarr;**](docs/INVESTOR_BRIEF.md)
 
@@ -358,6 +358,6 @@ flowchart LR
 
 <div align="center">
 
-<sub>&copy; 2026 <strong>HOCS Integrated</strong> &mdash; <em>Beyond Silicon.</em> | OXPU &amp; Project LightForge (V2.0 / V2.5 / V3.0 TITAN)<br/>Co-Founders: Muhammed Yusuf &Ccedil;obanoğlu &amp; Mikail Yusuf Urğun &bull; <a href="mailto:yusuf@hocsintegrated.com">yusuf@hocsintegrated.com</a> &bull; <a href="https://hocsintegrated.com">hocsintegrated.com</a></sub>
+<sub>&copy; 2026 <strong>HOCS Integrated</strong> &mdash; <em>Beyond Silicon.</em> | OXPU &amp; Project LightForge (V2.0 / V2.5 / V3.0 TITAN)<br/>Co-Founders: Muhammed Yusuf &Ccedil;obanoğlu, Mikail Yusuf Urğun &amp; Mert Poyraz Akcan &bull; <a href="mailto:yusuf@hocsintegrated.com">yusuf@hocsintegrated.com</a> &bull; <a href="https://hocsintegrated.com">hocsintegrated.com</a></sub>
 
 </div>

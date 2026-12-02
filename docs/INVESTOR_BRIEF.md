@@ -2,7 +2,7 @@
 
 > **Mission:** Break the copper, thermal, and software-only security walls of AI compute by developing **OXPU (Optical Crossbar Processing Unit)** — a hybrid optical-electronic AI accelerator architecture combining optical parallel matrix compute with strictly deterministic silicon control.
 
-**Founders & Stage:** Co-founded by **Muhammed Yusuf Çobanoğlu** (`yusuf@hocsintegrated.com`) and **Mikail Yusuf Urğun** · Pre-Seed / Pre-Incorporation · [https://hocsintegrated.com](https://hocsintegrated.com)
+**Founders & Stage:** Co-founded by **Muhammed Yusuf Çobanoğlu** (`yusuf@hocsintegrated.com`), **Mikail Yusuf Urğun**, and **Mert Poyraz Akcan** · Pre-Seed / Pre-Incorporation · [https://hocsintegrated.com](https://hocsintegrated.com)
 
 ---
 
