@@ -33,7 +33,7 @@
 
 **HOCS Integrated is developing the OXPU (Optical Crossbar Processing Unit)** — a practical hybrid optical-electronic AI accelerator architecture. Rather than trying to replace all digital electronics overnight, OXPU cleanly separates **optical parallel compute** from **deterministic electronic orchestration**:
 
-- **Optical Compute Layer:** A patent-pending (**`App. No: 2026/021307`**) **`144 &times; 144` optical crossbar architecture** utilizing **`850 nm` VCSEL arrays** and programmable optical modulation (`Si₃N₄` `450 nm` core + `50 nm` ALD `CuO` VIPPO) to execute parallel matrix operations.
+- **Optical Compute Layer (`VIPPO`):** A patent-pending (**`App. No: 2026/021307`**) **`144 &times; 144` optical crossbar architecture** built on **VIPPO (*Vertically Integrated Packaging Photonic Optics*)** — co-packaging **`850 nm` VCSEL arrays** and programmable optical modulation (`Si₃N₄` `450 nm` core + `50 nm` ALD `CuO`) vertically to execute parallel matrix operations.
 - **Electronic Control Plane:** Built on the **AMD Xilinx Kria K26 SoM** (prototyping on **KV260** / `xck26-sfvc784-2LV-c`), integrating our custom **288-bit AXI DMA bridge** and bare-metal microkernel OS (**`PhotonX-OS`** + **LSS-6D** tensor runtime) for deterministic hardware scheduling and real-time laser safety interlocks.
 - **Project LightForge (First Physical Prototype &mdash; *In Bring-Up*):** Our first physical benchtop hardware unit, transitioning directly from verified RTL, routed bitstreams, and system-level simulation into physical KV260 benchtop bring-up, custom carrier PCB assembly, and `850 nm` optical integration.
 
@@ -107,6 +107,25 @@ Project LightForge co-designs the full vertical physical stack — uniting a pat
 | **Photonic Flip-Chip Die**<br/>*(GDSII Private IP)* | **`HOCS_LIGHTFORGE_V2_SIPH`**<br/>`9.93 mm × 18.87 mm` (`9,929.9 × 18,867.0 µm`)<br/>`156` GDS layout cells · `14.75 µm` lane pitch | **850 nm VCSEL arrays** + programmable optical modulation (`Si₃N₄` `450 nm` core + `50 nm` ALD `CuO` VIPPO, `n_g = 2.05`, `~34.2 ps` flight)<br/>**`144 × 144 × 2 = 41,472`** Dual-Rail optical cells across **4 power districts** (`36 ch/district`)<br/>**`1,152` SerDes lanes** (`8/ch`, `288/district`), TX/RX DAC &amp; ADC banks, `137.508°` Fibonacci spirals (`stride 89 mod 144`) |
 | **Compute &amp; Control SOM**<br/>*(Benchtop KV260 &amp; SoM)* | **AMD Xilinx Kria K26 SoM**<br/>`xck26-sfvc784-2LV-c` Zynq UltraScale+<br/>`12` Clock Regions (`X0Y0..X2Y3`) | Quad-core ARM Cortex-A53 PS8 + `128-bit` HP0 AXI DMA, **`117,120` LUTs**, **`234,240` FFs**, **`1,248` DSP48E2**, **`64` URAM288**, **`144` BRAM36**<br/>Runs bare-metal **`PhotonX-OS`** + **LSS-6D** scheduling; hosts `288-bit` Dual-Rail Bridge, **HOCS Aegis** IDF Enclave, PID, GEMM &amp; `112G PAM4` |
 | **Custom PCIe x4 Carrier PCB**<br/>*(Gerbers Private IP)* | **`200.63 mm × 111.00 mm`** (`~200.6 × 111.0 mm`)<br/>**4-Layer PCB** (`Top`, `Inner1`, `Inner2`, `Bottom`)<br/>`231` components · `2,047` flying-probe pins | **PCIe x4** Gen host link (`PCIE_TX[0..3]`, `PCIE_RX[0..3]`) + `12V_IN` server power entry<br/>**Noise-Isolated Power Domains:** Dedicated `VCC_SOM` &amp; `0V85_CORE`; separate **Digital** (`3V3_SYS`, `1V8_SYS`, `1V2_SYS`) vs. **Low-Noise Analog / RX** (`3V3_ANA`, `1V8_ANA`, `3V3_RX_ANA`, `1V8_RX_ANA`) rails<br/>Laser SPI/HFM control (`LASER_SCLK/SDIO/SEN/HFM/EN1..3`), Heater DAC SPI (`DAC_SCLK/DIN/SYNC`), **JTAG**, **UART** &amp; `PS_POR_L` |
+
+#### VIPPO &mdash; Vertically Integrated Packaging Photonic Optics (`App. No: 2026/021307`)
+
+**VIPPO (*Vertically Integrated Packaging Photonic Optics*)** is HOCS Integrated's proprietary vertical electro-optical co-packaging architecture engineered to eliminate the horizontal copper trace loss and pin-density ceilings of conventional chip packages:
+
+- **Vertical Electro-Optical Co-Packaging:** Replaces long lossy horizontal copper traces with Flip-Chip vertical integration (`9.93 × 18.87 mm`, `156` GDS cells, `ALIGN_MARK_XBOX` optical fiducials) coupling **`850 nm` VCSEL arrays** directly onto the **`450 nm` `Si₃N₄` + `50 nm` ALD `CuO`** programmable modulation plane.
+- **High-Density Dual-Rail Matrix &amp; Fibonacci Geometry:** Packs **`41,472` optical multiplier cells** (`2 × 144 × 144` Dual-Rail Bank A/B, `14.75 µm` lane pitch) across **`4` power-gated laser districts** (`36 ch/district`) and **`144` Golden-Angle (`137.508°`) Fibonacci spiral waveguides** (`stride 89 mod 144`, `~34.2 ps` flight across `5 mm` spiral) wired to **`1,152` SerDes lanes** + TX/RX DAC &amp; ADC rings.
+- **Closed-Loop Thermal &amp; Digital Twin Verification:** Integrates `12-bit` micro-heater phase-lock trimming (`≤ ±0.08°` via hardware PID) and noise-isolated carrier analog/RX power rails, modeled end-to-end in our cycle-accurate HDL **VIPPO Optical Twin** (`22/22`, `9/9`, and `18/18` Vivado XSim suites `PASS`, including `4.0 ns` `laser_quench_n` and Dead-Bus/Saturation/EMI fault injection).
+
+```mermaid
+flowchart TB
+    L1["Layer 1: 850 nm VCSEL Optical Excitation & Coupling<br/>4 Power Districts x 36 Ch = 144 Channels | LASER_EN1..3 & HFM"]
+    L2["Layer 2: Programmable Photonic Waveguide Plane (HOCS_LIGHTFORGE_V2_SIPH)<br/>450 nm Si3N4 + 50 nm ALD CuO | 41,472 Dual-Rail Cells | 144 Fibonacci Spirals (~34.2 ps)"]
+    L3["Layer 3: Flip-Chip Electro-Optical I/O & Thermo-Optic Trim (9.93 x 18.87 mm)<br/>1,152 SerDes Lanes (TX/RX) | DAC/ADC Rings | 12-Bit Heater Trim (<= 0.08 deg)"]
+    L4["Layer 4: Noise-Isolated 4-Layer Carrier PCB & Kria K26 SoM (xck26)<br/>Digital (SYS) vs Low-Noise Analog (ANA/RX_ANA) Rails | 288b Dual-Rail Bridge & HOCS Aegis"]
+    L1 -->|"Vertical Optical Coupling"| L2
+    L2 -->|"Flip-Chip Electro-Optical Bonds"| L3
+    L3 -->|"Differential Signals & Heater SPI"| L4
+```
 
 #### Full-Stack Hardware & Isolated Power-Domain Connections
 

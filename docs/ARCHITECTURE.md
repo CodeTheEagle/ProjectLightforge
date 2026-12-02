@@ -1,16 +1,28 @@
 # LightForge Hardware Architecture
 
-This document summarizes the **HOCS Integrated OXPU (Optical Crossbar Processing Unit)** and **Project LightForge (`V2.0` / `V2.5` / `V3.0 TITAN`)** first physical prototype — uniting the **AMD Kria K26 SoM / KV260 (`xck26-sfvc784-2LV-c`)** electronic control plane (`PhotonX-OS` + LSS-6D), HOCS Integrated's patent-pending (**`App. No: 2026/021307`**) **`144 × 144` `850 nm` VCSEL Dual-Rail VIPPO (`Si₃N₄ + CuO`)** optical crossbar die, **HOCS Aegis** enclave, and **custom 4-layer PCIe x4 carrier board**.
+This document summarizes the **HOCS Integrated OXPU (Optical Crossbar Processing Unit)** and **Project LightForge (`V2.0` / `V2.5` / `V3.0 TITAN`)** first physical prototype — uniting the **AMD Kria K26 SoM / KV260 (`xck26-sfvc784-2LV-c`)** electronic control plane (`PhotonX-OS` + LSS-6D), HOCS Integrated's patent-pending (**`App. No: 2026/021307`**) **`144 × 144` `850 nm` VCSEL Dual-Rail VIPPO (*Vertically Integrated Packaging Photonic Optics*)** (`Si₃N₄ + CuO`) optical crossbar die, **HOCS Aegis** enclave, and **custom 4-layer PCIe x4 carrier board**.
 
 ---
 
 ## 1. Physical Hardware Stack: Photonic Die, Kria K26 SOM & 4-Layer PCIe Carrier
 
-### 1.1 HOCS Photonic Flip-Chip Die (`HOCS_LIGHTFORGE_V2_SIPH`)
-- **Optical Compute Layer (`App. No: 2026/021307`):** Patent-pending `144 × 144` optical crossbar architecture utilizing **`850 nm` VCSEL arrays** and programmable optical modulation over **Silicon Nitride (`Si₃N₄`, `450 nm` core width) + `50 nm` ALD `CuO` (VIPPO)** waveguides (`n_g = 2.05`, `v_g = 146.3 µm/ps`, **`~34.2 ps`** flight time across a `5 mm` spiral path; `~204.84 ps` full spiral reference).
-- **Physical Die Footprint:** **`9.93 mm × 18.87 mm`** (`9,929.9 µm × 18,867.0 µm`) Flip-Chip layout (`156` GDSII hierarchy cells, `14.7493 µm` lane pitch, optical fiducial targets `ALIGN_MARK_XBOX`).
+### 1.1 HOCS Photonic Flip-Chip Die (`HOCS_LIGHTFORGE_V2_SIPH` — VIPPO)
+- **VIPPO Vertical Packaging Concept (*Vertically Integrated Packaging Photonic Optics*):** Vertically co-packages **`850 nm` VCSEL arrays** directly onto the **`450 nm` `Si₃N₄` + `50 nm` ALD `CuO`** programmable modulation waveguide plane via Flip-Chip bonding (`ALIGN_MARK_XBOX` optical fiducials), replacing lossy horizontal electrical package traces with short vertical electro-optical links (`App. No: 2026/021307`).
+- **Optical Material & Group Velocity:** **Silicon Nitride (`Si₃N₄`, `450 nm` core width) + `50 nm` ALD `CuO`** waveguides engineered for **`850 nm`** optical operation (`n_g = 2.05`, `v_g = 146.3 µm/ps`, **`~34.2 ps`** flight time across a `5 mm` spiral path; `~204.84 ps` full spiral reference).
+- **Physical Die Footprint:** **`9.93 mm × 18.87 mm`** (`9,929.9 µm × 18,867.0 µm`) Flip-Chip layout (`156` GDSII hierarchy cells, `14.7493 µm` lane pitch).
 - **Dual-Rail Crossbar Matrix:** **`144 × 144 × 2 = 41,472`** optical multiplier cells (`20,736` per bank across Bank A and Bank B), partitioned into **`4` independent laser power districts** (`36` channels per district, `144` channels total).
-- **Fibonacci Permutation & Electro-Optical I/O:** `144` **Golden-Angle (`137.508°`) Fibonacci spiral** waveguides (`stride 89 mod 144`, `gcd(89, 144) = 1`) paired with dual-bank TX/RX SerDes, DAC, and ADC rings totaling **`1,152` SerDes lanes** (`8` lanes/channel, `288` lanes/district).
+- **Fibonacci Permutation & Electro-Optical I/O:** `144` **Golden-Angle (`137.508°`) Fibonacci spiral** waveguides (`stride 89 mod 144`, `gcd(89, 144) = 1`) paired with dual-bank TX/RX SerDes, DAC, and ADC rings totaling **`1,152` SerDes lanes** (`8` lanes/channel, `288` lanes/district) and verified end-to-end against our cycle-accurate HDL **VIPPO Optical Twin** (`22/22`, `9/9`, and `18/18` XSim `PASS`).
+
+```mermaid
+flowchart TB
+    L1["Layer 1: 850 nm VCSEL Optical Excitation & Coupling<br/>4 Power Districts x 36 Ch = 144 Channels | LASER_EN1..3 & HFM"]
+    L2["Layer 2: Programmable Photonic Waveguide Plane (HOCS_LIGHTFORGE_V2_SIPH)<br/>450 nm Si3N4 + 50 nm ALD CuO | 41,472 Dual-Rail Cells | 144 Fibonacci Spirals (~34.2 ps)"]
+    L3["Layer 3: Flip-Chip Electro-Optical I/O & Thermo-Optic Trim (9.93 x 18.87 mm)<br/>1,152 SerDes Lanes (TX/RX) | DAC/ADC Rings | 12-Bit Heater Trim (<= 0.08 deg)"]
+    L4["Layer 4: Noise-Isolated 4-Layer Carrier PCB & Kria K26 SoM (xck26)<br/>Digital (SYS) vs Low-Noise Analog (ANA/RX_ANA) Rails | 288b Dual-Rail Bridge & HOCS Aegis"]
+    L1 -->|"Vertical Optical Coupling"| L2
+    L2 -->|"Flip-Chip Electro-Optical Bonds"| L3
+    L3 -->|"Differential Signals & Heater SPI"| L4
+```
 
 ### 1.2 AMD Kria K26 SOM (`xck26-sfvc784-2LV-c`)
 - **Compute & Control Fabric:** Zynq UltraScale+ MPSoC integrating quad-core ARM Cortex-A53 (`PS8`) with `128-bit` HP0 AXI DMA and **`12` Programmable Logic clock regions (`X0Y0..X2Y3`)** (`117,120` LUTs, `234,240` FFs, `1,248` DSP48E2, `64` URAM288, `144` BRAM36).
