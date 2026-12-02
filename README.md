@@ -1,46 +1,79 @@
 <div align="center">
 
-<img src="assets/lightforge-logo.png" alt="Project LightForge" width="540" />
+<img src="assets/hocs-integrated-logo.jpg" alt="HOCS Integrated — BEYOND SILICON." width="520" />
 
-<h3>Optical-Electronic AI Acceleration, Photonic Telemetry &amp; Defense-Grade Silicon Isolation</h3>
-
-<p>
-  <img src="https://img.shields.io/badge/Target_Silicon-AMD_Kria_KV260_(xck26)-ED1C24?style=for-the-badge&logo=amd&logoColor=white" alt="AMD Kria KV260" />
-  <img src="https://img.shields.io/badge/Peak_Bridge_Clock-300_MHz_%7C_86.4_Gbps-FF6A00?style=for-the-badge" alt="300 MHz 86.4 Gbps" />
-  <img src="https://img.shields.io/badge/Thermal_Envelope-2.888_W_%40_25%C2%B0C-008080?style=for-the-badge" alt="2.888 W" />
-  <img src="https://img.shields.io/badge/Aegis_IDF_Fence-ZERO_LEAKAGE_(Y2_Moat)-B22222?style=for-the-badge" alt="Aegis IDF" />
-  <img src="https://img.shields.io/badge/V3.0_TITAN_Fabric-352_DSP_%7C_32_URAM_%7C_896_Gbps-0F172A?style=for-the-badge" alt="TITAN V3.0" />
-  <img src="https://img.shields.io/badge/Toolchain-Vivado_2026.1_Verified-2E7D32?style=for-the-badge" alt="Vivado 2026.1" />
-</p>
+<h2>Breaking the Copper, Thermal &amp; Security Walls of AI Infrastructure</h2>
 
 <p>
+  <a href="#investor--partner-highlights"><strong>For Investors &amp; Partners</strong></a> &bull;
+  <a href="#-project-lightforge--technical-deep-dive"><strong>For Hardware Engineers</strong></a> &bull;
+  <a href="docs/INVESTOR_BRIEF.md"><strong>Investor Brief</strong></a> &bull;
   <a href="docs/ARCHITECTURE.md"><strong>Architecture</strong></a> &bull;
-  <a href="docs/BENCHMARKS.md"><strong>Verified Benchmarks</strong></a> &bull;
-  <a href="docs/ROADMAP.md"><strong>Roadmap</strong></a> &bull;
-  <a href="SECURITY.md"><strong>Hardware Security Model</strong></a> &bull;
-  <a href="reports/"><strong>Raw Sign-Off Scorecards</strong></a>
+  <a href="docs/BENCHMARKS.md"><strong>Benchmarks</strong></a> &bull;
+  <a href="SECURITY.md"><strong>Security Model</strong></a>
 </p>
 
 </div>
 
 ---
 
-**Project LightForge** (by **HOCS Integrated**) is a production-targeted **288-bit Dual-Rail optical-electronic interconnect, thermo-optic stabilization, and hardware security architecture** engineered for **AMD Xilinx Kria KV260 (`xck26-sfvc784-2LV-c`)** and custom Si₃N₄ + CuO VIPPO photonic dies.
+## Our Corporate Vision: *Beyond Silicon.*
 
-> **Proprietary IP Notice:** This public showcase repository contains verified **Vivado 2026.1** hardware sign-off scorecards, architectural specifications, and simulation benchmarks for evaluation by **competition juries, technology partners, and investors**. Proprietary Verilog RTL, XDC floorplans, Flip-Chip GDSII layouts, 4-layer PCB Gerber files, and microkernel sources reside in a separate **private repository** (`HocsIntegrated`). Temporary **read-only access** is available to judges and due-diligence reviewers upon request.
+**HOCS Integrated** was founded on a direct engineering thesis: **conventional electrical interconnects have hit their physical scaling ceiling.** As AI models expand toward multi-trillion-parameter inference and cluster-scale training, data centers face three converging limits:
+
+1. **The Copper &amp; Power Wall:** Pushing higher bitrates over metallic traces burns exponential switching energy and throttles effective compute utilization.
+2. **The Thermal Drift Challenge:** Photonic waveguides deliver massive spatial bandwidth, yet require sub-degree closed-loop hardware stabilization to hold optical phase accuracy under real thermal loads.
+3. **The Software-Only Security Gap:** Pure software firewalls cannot defend edge or defense workloads against sub-microsecond physical probing, optical signal tampering, or malformed bus injection.
+
+**HOCS Integrated bridges these walls** by fusing custom **Si₃N₄ + CuO VIPPO photonic crossbar dies**, **deterministic FPGA control planes (AMD Kria KV260 / UltraScale+)**, **sub-cycle physical optical interlocks**, and **cloud-native telemetry streaming** into one cohesive hardware-software platform.
+
+> **Confidentiality &amp; IP Notice:** This public showcase repository (`ProjectLightforge`) presents verified **Vivado 2026.1** hardware sign-off reports, timing/power telemetry, and architectural documentation for **investors, strategic partners, and competition juries**. Proprietary Verilog RTL, physical `.xdc` constraints, Flip-Chip GDSII layouts, 4-layer PCB Gerber files, and microkernel sources are protected in our **private repository** (`CodeTheEagle/HocsIntegrated`), with temporary **read-only access** available under due-diligence or jury review.
 
 ---
 
-## Executive Hardware Highlights
+<div align="center">
 
-| Peak Single-Bridge Throughput | Active On-Chip Power | Aegis Physical Isolation | V3.0 TITAN Full-Die Scale |
+<img src="assets/lightforge-logo.png" alt="Project LightForge" width="520" />
+
+<h3>288-Bit Dual-Rail Optical-Electronic Acceleration, Thermo-Optic Stabilization &amp; Aegis Hardware Enclave</h3>
+
+<p>
+  <img src="https://img.shields.io/badge/Target_Silicon-AMD_Kria_KV260_(xck26)-ED1C24?style=for-the-badge&logo=amd&logoColor=white" alt="AMD Kria KV260" />
+  <img src="https://img.shields.io/badge/Peak_Bridge-300_MHz_%7C_86.4_Gbps-FF6A00?style=for-the-badge" alt="300 MHz 86.4 Gbps" />
+  <img src="https://img.shields.io/badge/Power_Envelope-2.888_W_%40_25%C2%B0C-008080?style=for-the-badge" alt="2.888 W" />
+  <img src="https://img.shields.io/badge/Aegis_IDF-0_Logic_Cells_in_Y2_Moat-B22222?style=for-the-badge" alt="Aegis IDF" />
+  <img src="https://img.shields.io/badge/V3.0_TITAN-352_DSP_%7C_32_URAM_%7C_896_Gbps-0F172A?style=for-the-badge" alt="TITAN V3.0" />
+  <img src="https://img.shields.io/badge/Verified-Vivado_2026.1_%26_XSim-2E7D32?style=for-the-badge" alt="Vivado 2026.1" />
+</p>
+
+</div>
+
+**Project LightForge** (`V2.0` &rarr; `V2.5` &rarr; `V3.0 TITAN`) is HOCS Integrated's flagship hardware execution engine — engineered to drive our 144 &times; 144 Dual-Rail photonic architecture on shipping **AMD Xilinx Zynq UltraScale+ (`xck26-sfvc784-2LV-c`)** silicon with full bitstream, thermal, and security sign-off.
+
+| Single-Bridge Peak Bandwidth | Active Datacenter Power | Physical Security Moat | V3.0 TITAN Full-Die Scale |
 | :---: | :---: | :---: | :---: |
 | **`86.4 Gbps`** | **`2.888 W`** | **`0` Cross-Fence Cells** | **`896 Gbps`** |
-| `300 MHz` (`WNS +0.017 ns`) | `Tj = 31.7 °C` @ `25 °C` Ambient | Red `4,129` \| Y2 Moat `0` \| Black `23,474` | `8` Clusters \| `352` DSP48E2 \| `32` URAM288 |
+| `300 MHz` (`WNS +0.017 ns`) | `Tj = 31.7 °C` @ `25 °C` Ambient | Red `4,129` \| `Y2` Moat `0` \| Black `23,474` | `8` Clusters \| `352` DSP48E2 \| `32` URAM288 |
 
 ---
 
-## End-to-End System Architecture
+## Investor &amp; Partner Highlights
+
+Designed for **deep-tech investors, OEM hardware partners, cloud streaming ecosystems, and competition panels** evaluating technical execution risk and commercial moat:
+
+- **Zero Slideware — Real Routed Bitstreams:** Full **Vivado 2026.1** synthesis, Place &amp; Route, DRC, and deployable hardware bundles (`.bit`, `.bit.bin`, `.xsa`, `.hwh`, `shell.json`) generated across three production configurations ([KV260 Base](reports/01_kv260_signoff_report.txt), [Aegis IDF](reports/03_aegis_isolation_scorecard.txt), and [Full-SoC V2.5](reports/04_full_soc_v25_scorecard.txt)).
+- **Compelling Power &amp; Cooling TCO:** Operating at **`2.888 W` nominal (`31.7°C`)** and **`3.023 W` inside `55°C` edge server racks (`60.6°C`)**, enabling high-density photonic acceleration without liquid cooling overhead.
+- **Defensible Physical &amp; Cryptographic Moat:** Combines 144-bit challenge-response authentication, **`4.0 ns` hardware optical laser quench**, physical Pblock routing containment (`CONTAIN_ROUTING=1`), and zero-loss streaming data integrity.
+- **Enterprise Cloud Telemetry Integration:** Hardware continuously outputs deterministic packet, CRC32, optical phase-lock, PAM4 BER, and tamper events built to feed cloud streaming pipelines (**Apache Kafka, ClickHouse, PostgreSQL**).
+- **Clear Multi-Generation Scaling Path:** Proven from single-bridge KV260 (`86.4 Gbps`) to 5-core integrated SoC (`V2.5`) up to full-die 8-cluster (`V3.0 TITAN`, **`896 Gbps`** aggregate) without leaving the verified hardware toolchain.
+
+> Deep dive for investors &amp; partners: [**Executive Investor &amp; Due-Diligence Brief &rarr;**](docs/INVESTOR_BRIEF.md)
+
+---
+
+## Project LightForge — Technical Deep Dive
+
+### 1. End-to-End Architecture
 
 ```mermaid
 flowchart LR
@@ -53,34 +86,28 @@ flowchart LR
     PS -->|"Real-Time Telemetry & Security Events"| CLOUD["Cloud Streaming Backbone<br/>(Kafka / ClickHouse / PostgreSQL)"]
 ```
 
+### 2. Core Hardware Subsystems
+
+- **288-Bit Dual-Rail AXI4-Stream Bridge (`V2.0`):** Adapts 128-bit Zynq HP0 DMA traffic into synchronous **288-bit Dual-Rail frames** (`144-bit Bank A` + `144-bit Bank B`) with a **zero-loss skid buffer**, **1-cycle folded IEEE 802.3 CRC32** engine, hardware **Dead-Bus / Saturation / Common-Mode EMI Trash Shield**, 4-district optical power gating (`1,152` SerDes enables), and programmable watchdog recovery.
+- **4-District Thermo-Optic Phase-Lock PID (`12 DSP48E2`):** Continuously drives 12-bit micro-heater DAC trims with anti-windup clamping to hold thermo-optic refractive-index drift (`dn/dT`) within **`±0.08°`**.
+- **Gemma 1152 Optical Matrix Tiler (`8 × 144` Passes):** Accumulates partial optical dot-products (`20,736` MACs per tile pass), executes bit-shift scaling + nonlinear activation (**Linear, ReLU, Gemma Piecewise SiLU**), and emits quantized **`INT8`** vectors.
+- **112G PAM4 Gray-Coded PRBS-31 Engine:** Generates `x^31 + x^28 + 1` bitstreams onto Gray-coded `{-3, -1, +1, +3}` levels with real-time symbol/bit error separation.
+
 ---
 
-## Verified Silicon Implementation Matrix (Vivado 2026.1, `xck26-sfvc784-2LV-c`)
+### 3. Verified Silicon Matrix (`Vivado 2026.1`, `xck26-sfvc784-2LV-c`)
 
-| Build / Verification Flow | Observed Hardware Metrics | Deliverable & Status | Scorecard |
+| Build / Verification Flow | Observed Silicon Metrics | Deliverable &amp; Status | Raw Report |
 | :--- | :--- | :--- | :--- |
-| **KV260 Turnkey 288-Bit SoC (@ 250 MHz)** | `WNS +0.170 ns` (`0 / 45,678` failing), `WHS +0.010 ns`, `8,825 LUTs (7.54%)`, `15,956 FFs (6.81%)`, `2.888 W`, `Tj 31.7 °C` | Routed `.bit` / `.xsa` / `.hwh` + 9 Reports | [01_kv260_signoff_report.txt](reports/01_kv260_signoff_report.txt) |
-| **Fmax Overclock Sweep (288b Dual-Rail)** | **`300 MHz` (`86.4 Gbps`) PASS** — `WNS +0.017 ns`, `WHS +0.062 ns`, Measured Fmax `301.6 MHz` (`0 / 3,390` failing) | Routed `300 MHz` Silicon Checkpoint | [02_fmax_overclock_scorecard.txt](reports/02_fmax_overclock_scorecard.txt) |
-| **Aegis Physical Silicon Isolation (IDF)** | **RED Zone (`X1Y3:X2Y3`):** `4,129` cells (`CONTAIN_ROUTING=1`) \| **Y2 Moat (`X0Y2:X2Y2`):** `0` logic crossing \| **BLACK Zone:** `23,474` cells \| `WNS +0.119 ns` | Routed `.bit` / `.xsa` + Fence Audit PASS | [03_aegis_isolation_scorecard.txt](reports/03_aegis_isolation_scorecard.txt) |
-| **Full-SoC V2.5 (5 Integrated Cores)** | 288b Bridge + 4-District PID + Gemma 1152 GEMM + 112G PAM4 + AXI DMA: `12,129 LUTs`, `17,126 FFs`, `5 BRAM`, `12 DSP48E2`, `2.958 W` | Routed `.bit` / `.xsa` / `.hwh` | [04_full_soc_v25_scorecard.txt](reports/04_full_soc_v25_scorecard.txt) |
-| **3-Corner Thermal & Congestion Audit** | `25°C`: `2.888 W` (`Tj 31.7°C`) \| `55°C Rack`: `3.023 W` (`Tj 60.6°C`) \| `75°C Passive`: `3.562 W` (`Tj 97.8°C`), **0 congestion > Level 5** | Post-Route Power & Congestion Sign-Off | [05_thermal_congestion_scorecard.txt](reports/05_thermal_congestion_scorecard.txt) |
+| **KV260 Turnkey 288-Bit SoC (@ 250 MHz)** | `WNS +0.170 ns` (`0 / 45,678` failing), `WHS +0.010 ns`, `8,825 LUTs (7.54%)`, `15,956 FFs (6.81%)`, `2.888 W`, `Tj 31.7 °C` | Routed `.bit` / `.xsa` / `.hwh` + 9 Sign-Off Reports | [`01_kv260_signoff_report.txt`](reports/01_kv260_signoff_report.txt) |
+| **Fmax Overclock Sweep (288b Bridge)** | **`300 MHz` (`86.4 Gbps`) PASS** — `WNS +0.017 ns`, `WHS +0.062 ns`, Measured Fmax `301.6 MHz` (`0 / 3,390` failing) | Routed `300 MHz` Checkpoint | [`02_fmax_overclock_scorecard.txt`](reports/02_fmax_overclock_scorecard.txt) |
+| **Aegis Physical Silicon Isolation (IDF)** | **RED Zone (`X1Y3:X2Y3`):** `4,129` cells (`CONTAIN_ROUTING=1`) \| **Y2 Moat:** `0` crossing logic \| **BLACK Zone:** `23,474` cells \| `WNS +0.119 ns` | Routed `.bit` / `.xsa` + Fence Audit PASS | [`03_aegis_isolation_scorecard.txt`](reports/03_aegis_isolation_scorecard.txt) |
+| **Full-SoC V2.5 (5 Integrated Cores)** | 288b Bridge + 4-District PID + Gemma GEMM + 112G PAM4 + AXI DMA: `12,129 LUTs`, `17,126 FFs`, `5 BRAM`, `12 DSP48E2`, `2.958 W` | Routed `.bit` / `.xsa` / `.hwh` | [`04_full_soc_v25_scorecard.txt`](reports/04_full_soc_v25_scorecard.txt) |
+| **3-Corner Thermal &amp; Congestion Audit** | `25°C`: `2.888 W` (`31.7°C`) \| `55°C Rack`: `3.023 W` (`60.6°C`) \| `75°C Passive`: `3.562 W` (`97.8°C`), **0 congestion > Level 5** | Post-Route Power &amp; Congestion Sign-Off | [`05_thermal_congestion_scorecard.txt`](reports/05_thermal_congestion_scorecard.txt) |
 
 ---
 
-## Multi-Core Endurance & V3.0 TITAN Scale-Out
-
-- **8-Phase Full-Stack Hardware Stress Suite (`Vivado XSim`, `100,258 ns`):** **`18 / 18 PASS`** (`0` failed):
-  - **Aegis Brute-Force Defense:** `128 / 128` forged 144-bit keys rejected with zero laser leakage; immediate sub-cycle (`4.0 ns`) optical quench upon runtime tamper.
-  - **Zero-Loss Skid Buffer:** `2,048 / 2,048` 288-bit Dual-Rail beats (`589,824` bits) delivered intact under LFSR backpressure stalls with streaming IEEE 802.3 CRC32 verification.
-  - **Hardware Trash & EMI Shield:** Purged `256` Dead-Bus (`0x000`), `256` Saturation (`0xFFF`), and `256` Common-Mode EMI beats directly in hardware.
-  - **Photonic Coprocessors:** `4 / 4` optical districts thermal-locked within `+-0.08 deg`, `808` Gemma 1152 GEMM rows (`134,161,920` optical MACs), and `16,384` clean 112G PAM4 PRBS-31 symbols + `512` Gray-coding single-bit slip proofs.
-- **Project LightForge V3.0 TITAN (`8-Cluster Full-Die Supercomputer`):**
-  - Maps across **all 12 Clock Regions** of `xck26-sfvc784-2LV-c` with **8 × 112G PAM4 (`896 Gbps` aggregate)** and a dedicated **32-URAM288 Weight Vault**.
-  - Verified Vivado 2026.1 Synthesis: **`21,359 LUTs (18.24%)`**, **`23,043 FFs (9.84%)`**, **`352 DSP48E2 (28.21%)`**, **`32 URAM288 (50.00%)`**, **`32 BRAM36 (22.22%)`**, and **`8 / 8 PASS`** in multi-threaded XSim (`11,786 ns`).
-
----
-
-## Aegis Physical Silicon Isolation (`Red / Y2 Moat / Black`)
+### 4. Aegis Physical Silicon Isolation (`Red / Y2 Moat / Black`)
 
 ```mermaid
 flowchart TB
@@ -93,7 +120,9 @@ flowchart TB
 
 ---
 
-## V3.0 TITAN 12-Clock-Region Die Map (`xck26-sfvc784-2LV-c`)
+### 5. V3.0 TITAN (`8-Cluster Full-Die Supercomputer`, `12 / 12` Clock Regions)
+
+Verified **Vivado 2026.1 OOC Synthesis** (`0` errors): **`21,359 LUTs (18.24%)`** &bull; **`23,043 FFs (9.84%)`** &bull; **`352 DSP48E2 (28.21%)`** &bull; **`32 URAM288 (50.00%)`** &bull; **`32 BRAM36 (22.22%)`** &bull; **`8 × 112G PAM4 = 896 Gbps`**
 
 | Row | Column `X0` (Compute + PID + GEMM + PAM4) | Column `X1` (Compute + Local 4x BRAM36) | Column `X2` (Memory &amp; I/O Vault) |
 | :---: | :--- | :--- | :--- |
@@ -104,30 +133,43 @@ flowchart TB
 
 ---
 
+### 6. Vivado XSim Hardware Endurance Suites
+
+- **Bridge + VIPPO Photonic Twin Suite:** **`22 / 22 PASS`** (Aegis challenge-response, CRC32, Zero-Loss Skid under heavy stall, Trash Shield, Watchdog recovery).
+- **Photonic Coprocessor Suite (`3,982 ns`):** **`9 / 9 PASS`** (4-District PID convergence `<= 0.08°`, Gemma SiLU GEMM, PAM4 Gray-coding single-bit invariant).
+- **8-Phase Full-Stack Mega Stress Suite (`100,258 ns`):** **`18 / 18 PASS`** (`128 / 128` forged brute-force keys blocked, `2,048 / 2,048` LFSR-stalled beats, `808` GEMM rows = `134,161,920` optical MACs, `16,384` clean PRBS-31 PAM4 symbols + `512` injected slips).
+- **V3.0 TITAN 8-Cluster Supercomputer (`11,786 ns`):** **`8 / 8 PASS`** (`256`-row 32-URAM + 32-BRAM burst, `2,048`-cycle 8-cluster fire, `32`-district simultaneous lock `0xFFFFFFFF`, `896 Gbps` zero-BER lock `0xFF`, 1-cycle global tamper quench).
+
+---
+
 ## Documentation Index
 
-| Document | Description |
-| :--- | :--- |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Dual-Rail 288-bit data path, Aegis Red/Black isolation, PID, GEMM, PAM4 &amp; V3.0 TITAN topology |
-| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Full timing, resource utilization, 3-corner thermal envelope, and XSim endurance tables |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Verified engineering milestones (`V2.0` -> `V2.5` -> `V3.0 TITAN`) and next-stage cluster roadmap |
-| [SECURITY.md](SECURITY.md) | Hardware interlock architecture, 1-cycle optical quench, and due-diligence access policy |
-| [reports/](reports/) | Direct sanitized Vivado 2026.1 sign-off and scorecard outputs |
+| Document | Audience | Contents |
+| :--- | :---: | :--- |
+| [docs/INVESTOR_BRIEF.md](docs/INVESTOR_BRIEF.md) | Investors &amp; Partners | Market thesis (*Beyond Silicon*), TCO/power advantage, de-risking matrix, and IP governance |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Hardware Engineers | 288b Dual-Rail data path, Aegis IDF floorplan, PID, GEMM, PAM4, TITAN topology &amp; telemetry |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Hardware Engineers | Complete Vivado 2026.1 timing, utilization, 3-corner power &amp; XSim verification tables |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Both Tracks | Verified engineering milestones (`V2.0` &rarr; `V2.5` &rarr; `V3.0 TITAN`) and next-stage roadmap |
+| [SECURITY.md](SECURITY.md) | Security &amp; Audit | 144-bit Aegis enclave, `4.0 ns` laser quench interlock &amp; read-only due-diligence access |
+| [reports/](reports/) | Auditors &amp; Juries | Sanitized Vivado 2026.1 raw scorecards and sign-off outputs |
 
 ---
 
 <details>
-<summary><strong>🇹🇷 Türkçe Yönetici Özeti (TEKNOFEST / TÜBİTAK / Partner Vitrini)</strong></summary>
+<summary><strong>🇹🇷 Türkçe Yönetici &amp; Mühendislik Özeti (Yatırımcı, Jüri ve Donanımcılar İçin)</strong></summary>
 
 <br/>
 
-**Project LightForge**, **HOCS Integrated** tarafından **AMD Xilinx Kria KV260 (`xck26-sfvc784-2LV-c`)** ve 144×144 Si₃N₄+CuO VIPPO fotonik çip mimarisi için geliştirilmiş yüksek hızlı opto-elektronik yapay zeka hızlandırma ve donanım güvenliği platformudur.
+### HOCS Integrated Vizyonu (*Beyond Silicon*)
+**HOCS Integrated**, modern yapay zeka sistemlerinin karşılaştığı **bakır hat/enerji duvarını**, **termal dalga boyu kaymasını** ve **yalnızca yazılımsal güvenlik açıklarını** aşmak için **Si₃N₄ + CuO VIPPO fotonik çipleri**, **AMD Xilinx Zynq UltraScale+ FPGA** kontrol düzlemini ve **bulut telemetri akışını (Kafka / ClickHouse / PostgreSQL)** tek bir mimaride birleştirir.
 
-- **Doğrulanmış Hız (`Fmax`):** 288-Bit Dual-Rail köprü gerçek yerleştirilmiş silikonda **300 MHz (`86.4 Gbps`)** hızında zamanlama kapatmıştır (`WNS = +0.017 ns`, `WHS = +0.062 ns`, `0 / 3,390` ihlal).
-- **Fiziksel Güvenlik Duvarı (Aegis IDF):** Aegis 144-bit kripto enclave (`4,129` hücre) ile dış AXI DMA (`23,474` hücre) arasında **tamamen boş `Y2` güvenlik hendeği** (sıfır lojik sızıntısı) ile `WNS = +0.119 ns` kapanışı kanıtlanmıştır.
-- **Full-SoC V2.5 &amp; Güç Verimliliği:** 5 çekirdek tek bitstream'de entegre edilmiş, `25°C` ortamda toplam **`2.888 W` (`Tj = 31.7°C`)** ve `55°C` kabin yükünde **`3.023 W` (`Tj = 60.6°C`)** ölçülmüştür.
-- **V3.0 TITAN Ölçeği:** `8` hesaplama kümesi, **`352 DSP48E2`**, **`32 URAM288`**, **`32 BRAM36`** ve **`896 Gbps`** (`8 × 112G PAM4`) sentezi ve çok-işlemcili XSim doğrulaması (`8 / 8 PASS`) tamamlanmıştır.
-- **Fikri Mülkiyet Notu:** Çekirdek RTL (`.v`), `.xdc`, Flip-Chip GDSII ve 4-katmanlı PCB Gerber dosyaları `CodeTheEagle/HocsIntegrated` **özel (Private)** deposunda korunmaktadır; değerlendirme/jüri taleplerinde geçici salt okunur erişim sağlanır.
+### Project LightForge Teknik &amp; Ticari Kanıtları
+- **Gerçek Silikon (Slayt Değil):** AMD Kria KV260 (`xck26-sfvc784-2LV-c`) üzerinde sentezlenmiş, yerleştirilmiş ve bitstream'i (`.bit`, `.xsa`, `.hwh`) üretilmiş çalışan sistem.
+- **Hız &amp; Bant Genişliği:** 288-bit Dual-Rail köprü gerçek silikonda **300 MHz (`86.4 Gbps`)** hızında zamanlama kapatmıştır (`WNS = +0.017 ns`, `WHS = +0.062 ns`, `0 / 3,390` ihlal).
+- **Veri Merkezi Güç &amp; Isı Avantajı:** `25°C` lab koşulunda **`2.888 W` (`Tj = 31.7°C`)**, `55°C` sunucu kabininde **`3.023 W` (`Tj = 60.6°C`)** ve `75°C` fansız sınır testinde **`3.562 W`**.
+- **Fiziksel Güvenlik Duvarı (Aegis IDF):** Aegis 144-bit kripto enclave (`4,129` hücre) ile dış AXI DMA (`23,474` hücre) arasında **tamamen boş `Y2` güvenlik hendeği** (`0` lojik sızıntısı) ile `WNS = +0.119 ns` doğrulanmıştır; saldırıda lazer **`4.0 ns`** içinde fiziksel olarak kesilir.
+- **V3.0 TITAN Ölçeği:** `8` hesaplama kümesi, **`352 DSP48E2`**, **`32 URAM288` (%50)**, **`32 BRAM36`** ve **`896 Gbps`** (`8 × 112G PAM4`) sentezi ve multi-thread XSim doğrulaması (`8 / 8 PASS`) tamamlanmıştır.
+- **Gizlilik Politikası:** Çekirdek Verilog RTL (`.v`), `.xdc`, Flip-Chip GDSII ve 4-katmanlı PCB Gerber dosyaları **`CodeTheEagle/HocsIntegrated`** özel (Private) deposunda korunur; yarışma jürileri ve teknik inceleme (due diligence) süreçlerinde geçici salt okunur erişim açılır.
 
 </details>
 
@@ -135,8 +177,6 @@ flowchart TB
 
 <div align="center">
 
-<img src="assets/hocs-integrated-logo.jpg" alt="HOCS Integrated — BEYOND SILICON." width="420" />
-
-<sub>&copy; 2026 HOCS Integrated. Project LightForge V2.0 / V2.5 / V3.0 TITAN. All Rights Reserved.</sub>
+<sub>&copy; 2026 <strong>HOCS Integrated</strong> &mdash; <em>Beyond Silicon.</em> | Project LightForge V2.0 / V2.5 / V3.0 TITAN</sub>
 
 </div>
