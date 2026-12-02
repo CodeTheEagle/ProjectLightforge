@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you reference Project LightForge benchmarks or hardware architecture, please cite it using the metadata below."
+title: "Project LightForge: 288-Bit Dual-Rail Photonic AI Acceleration & Hardware Enclave Architecture"
+authors:
+  - family-names: "Cobanoglu"
+    given-names: "Muhammed Yusuf"
+    affiliation: "HOCS Integrated"
+repository-code: "https://github.com/CodeTheEagle/ProjectLightforge"
+version: 2.5.0
+date-released: 2026-12-02
+keywords:
+  - silicon-photonics
+  - fpga
+  - kria-kv260
+  - axi4-stream
+  - hardware-security
+  - optical-computing
+  - pam4
+license-url: "https://github.com/CodeTheEagle/ProjectLightforge/blob/main/LICENSE"

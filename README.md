@@ -16,6 +16,7 @@
 <p>
   <a href="docs/ARCHITECTURE.md"><strong>Architecture</strong></a> &bull;
   <a href="docs/BENCHMARKS.md"><strong>Verified Benchmarks</strong></a> &bull;
+  <a href="docs/ROADMAP.md"><strong>Roadmap</strong></a> &bull;
   <a href="SECURITY.md"><strong>Hardware Security Model</strong></a> &bull;
   <a href="reports/"><strong>Raw Sign-Off Scorecards</strong></a>
 </p>
@@ -79,14 +80,56 @@ flowchart LR
 
 ---
 
+## Aegis Physical Silicon Isolation (`Red / Y2 Moat / Black`)
+
+```mermaid
+flowchart TB
+    RED["RED ZONE — X1Y3:X2Y3<br/>Aegis 144-Bit Enclave + 4.0 ns Laser Quench + CRC32<br/>4,129 Leaf Cells | CONTAIN_ROUTING = 1"]
+    MOAT["ISOLATION MOAT — X0Y2:X2Y2<br/>0 Crossing Logic Cells Verified Post-Route | WNS = +0.119 ns"]
+    BLACK["BLACK ZONE — X0Y0:X2Y1<br/>Public Zynq AXI DMA + Width Converters + SmartConnect<br/>23,474 Leaf Cells"]
+    RED ---|"Zero Logic Leakage"| MOAT
+    MOAT ---|"Hard Pblock Fence"| BLACK
+```
+
+---
+
+## V3.0 TITAN 12-Clock-Region Die Map (`xck26-sfvc784-2LV-c`)
+
+| Row | Column `X0` (Compute + PID + GEMM + PAM4) | Column `X1` (Compute + Local 4x BRAM36) | Column `X2` (Memory &amp; I/O Vault) |
+| :---: | :--- | :--- | :--- |
+| **`Y3`** | `Cluster 6` (`44 DSP48E2`, `112G PAM4`) | `Cluster 7` (`44 DSP48E2`, `4 BRAM36`, `112G PAM4`) | **`32 × URAM288`** (`50%` K26 UltraRAM) |
+| **`Y2`** | `Cluster 4` (`44 DSP48E2`, `112G PAM4`) | `Cluster 5` (`44 DSP48E2`, `4 BRAM36`, `112G PAM4`) | **`+ 16 × BRAM36`** Activation Vault |
+| **`Y1`** | `Cluster 2` (`44 DSP48E2`, `112G PAM4`) | `Cluster 3` (`44 DSP48E2`, `4 BRAM36`, `112G PAM4`) | **`+ Master 288b`** Dual-Rail Bridge |
+| **`Y0`** | `Cluster 0` (`44 DSP48E2`, `112G PAM4`) | `Cluster 1` (`44 DSP48E2`, `4 BRAM36`, `112G PAM4`) | **`& 144-Bit Aegis`** Enclave |
+
+---
+
 ## Documentation Index
 
 | Document | Description |
 | :--- | :--- |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Dual-Rail 288-bit data path, Aegis Red/Black isolation, PID, GEMM, PAM4 & V3.0 TITAN topology |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Dual-Rail 288-bit data path, Aegis Red/Black isolation, PID, GEMM, PAM4 &amp; V3.0 TITAN topology |
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Full timing, resource utilization, 3-corner thermal envelope, and XSim endurance tables |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Verified engineering milestones (`V2.0` -> `V2.5` -> `V3.0 TITAN`) and next-stage cluster roadmap |
 | [SECURITY.md](SECURITY.md) | Hardware interlock architecture, 1-cycle optical quench, and due-diligence access policy |
 | [reports/](reports/) | Direct sanitized Vivado 2026.1 sign-off and scorecard outputs |
+
+---
+
+<details>
+<summary><strong>🇹🇷 Türkçe Yönetici Özeti (TEKNOFEST / TÜBİTAK / Partner Vitrini)</strong></summary>
+
+<br/>
+
+**Project LightForge**, **HOCS Integrated** tarafından **AMD Xilinx Kria KV260 (`xck26-sfvc784-2LV-c`)** ve 144×144 Si₃N₄+CuO VIPPO fotonik çip mimarisi için geliştirilmiş yüksek hızlı opto-elektronik yapay zeka hızlandırma ve donanım güvenliği platformudur.
+
+- **Doğrulanmış Hız (`Fmax`):** 288-Bit Dual-Rail köprü gerçek yerleştirilmiş silikonda **300 MHz (`86.4 Gbps`)** hızında zamanlama kapatmıştır (`WNS = +0.017 ns`, `WHS = +0.062 ns`, `0 / 3,390` ihlal).
+- **Fiziksel Güvenlik Duvarı (Aegis IDF):** Aegis 144-bit kripto enclave (`4,129` hücre) ile dış AXI DMA (`23,474` hücre) arasında **tamamen boş `Y2` güvenlik hendeği** (sıfır lojik sızıntısı) ile `WNS = +0.119 ns` kapanışı kanıtlanmıştır.
+- **Full-SoC V2.5 &amp; Güç Verimliliği:** 5 çekirdek tek bitstream'de entegre edilmiş, `25°C` ortamda toplam **`2.888 W` (`Tj = 31.7°C`)** ve `55°C` kabin yükünde **`3.023 W` (`Tj = 60.6°C`)** ölçülmüştür.
+- **V3.0 TITAN Ölçeği:** `8` hesaplama kümesi, **`352 DSP48E2`**, **`32 URAM288`**, **`32 BRAM36`** ve **`896 Gbps`** (`8 × 112G PAM4`) sentezi ve çok-işlemcili XSim doğrulaması (`8 / 8 PASS`) tamamlanmıştır.
+- **Fikri Mülkiyet Notu:** Çekirdek RTL (`.v`), `.xdc`, Flip-Chip GDSII ve 4-katmanlı PCB Gerber dosyaları `CodeTheEagle/HocsIntegrated` **özel (Private)** deposunda korunmaktadır; değerlendirme/jüri taleplerinde geçici salt okunur erişim sağlanır.
+
+</details>
 
 ---
 
