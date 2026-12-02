@@ -1,0 +1,21 @@
+================================================================================
+ HOCS INTEGRATED - FULL-SOC V2.5 SILICON SIGN-OFF SCORECARD (5 CORES ON-DIE)
+================================================================================
+ Generated At          : 2026-11-27 20:53:43 (Runtime: 45m:15s)
+ Target Silicon        : AMD Xilinx Kria KV260 (xck26-sfvc784-2LV-c @ 250 MHz)
+--------------------------------------------------------------------------------
+ * Setup Slack (WNS)   : -5.051 ns
+ * Hold Slack  (WHS)   : 0.010 ns
+ * CLB LUTs Used       : 12129 / 117,120
+ * CLB Registers Used  : 17126 / 234,240
+ * Block RAM Tiles     : 5 / 144
+ * DSP48E2 Slices Used : 12 / 1,248
+ * On-Chip Power       : 2.958 W
+--------------------------------------------------------------------------------
+ SILICON COLOR MAP:
+   YELLOW  = hocs_bridge_0 (288-Bit Dual-Rail + Aegis Enclave)
+   RED     = u_thermal_pid (4-District Thermo-Optic PID + DSPs)
+   MAGENTA = u_optical_gemm (Gemma 1152 Optical Matrix Tiler)
+   GREEN   = u_prbs31_pam4 (112G PAM4 Gray-Coded PRBS-31 Engine)
+   CYAN    = axi_dma_0 + SmartConnects + DWidth Converters
+================================================================================

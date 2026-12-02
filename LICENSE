@@ -1,0 +1,12 @@
+Copyright (c) 2026 HOCS Integrated (Project LightForge). All Rights Reserved.
+
+This public showcase repository contains verified silicon benchmark summaries,
+architecture diagrams, and sanitized Vivado timing, power, and floorplan
+isolation scorecards for evaluation by investors, competition judges, and
+technology partners.
+
+Viewing, downloading, and citing these benchmark reports for evaluation or
+press/competition review is permitted with attribution to HOCS Integrated.
+All underlying RTL, XDC floorplans, GDSII layouts, PCB Gerber files, and
+microkernel software remain the exclusive proprietary intellectual property of
+HOCS Integrated and are not licensed for reproduction or commercial reuse.

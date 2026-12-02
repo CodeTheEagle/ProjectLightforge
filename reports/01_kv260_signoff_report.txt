@@ -1,0 +1,33 @@
+================================================================================
+ HOCS INTEGRATED - PROJECT LIGHTFORGE V2.0 | KRIA KV260 SILICON SIGN-OFF REPORT
+================================================================================
+ Generated At          : 2026-11-26 19:08:49
+ Total Flow Runtime    : 02m:56s
+ Target Silicon        : AMD Xilinx Kria K26 / KV260 (xck26-sfvc784-2LV-c)
+ Architecture          : 288-Bit Dual-Rail AXI4-Stream (144x144 Bank A + Bank B)
+--------------------------------------------------------------------------------
+ [1] TIMING CLOSURE (250.000 MHz / 4.000 ns PL Clock)
+   * Setup Slack (WNS) : 0.170 ns  (TNS: 0.000 ns | Failing: 0 / 45678)
+   * Hold Slack  (WHS) : 0.010 ns
+   * Estimated Fmax      : 261.1 MHz
+--------------------------------------------------------------------------------
+ [2] SILICON UTILIZATION & THERMAL POWER
+   * CLB LUTs Used       : 8825 / 117,120 (7.54%)
+   * Flip-Flops Used     : 15956 / 234,240 (6.81%)
+   * Total On-Chip Power : 2.888 W  (PS8 + PL @ 250 MHz)
+   * Junction Temp (Est) : 31.7 C
+--------------------------------------------------------------------------------
+ [3] HARDWARE DEPLOYMENT ARTIFACTS (<LIGHTFORGE_ROOT>/microkernel/fpga_bridge/kv260_release)
+   * kv260_hocs_288.bit     : 3.35 MB (3516670 bytes)
+   * kv260_hocs_288.bit.bin : 3.35 MB (3516436 bytes)
+   * kv260_hocs_288.xsa     : 1.63 MB (1710019 bytes)
+   * kv260_hocs_288.hwh     : 349.1 KB (357465 bytes)
+   * shell.json             : 55 bytes
+--------------------------------------------------------------------------------
+ [4] SIGN-OFF REPORTS (<LIGHTFORGE_ROOT>/microkernel/fpga_bridge/kv260_release/reports)
+   01_timing_summary_250mhz.rpt   | 02_utilization_flat.rpt
+   03_utilization_hierarchical.rpt| 04_power_and_thermal.rpt
+   05_drc_post_route.rpt          | 06_methodology_ultrafast.rpt
+   07_clocks_and_cdc.rpt          | 08_route_status.rpt
+   09_axi_address_map.rpt
+================================================================================
