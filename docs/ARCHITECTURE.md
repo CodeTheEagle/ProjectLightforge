@@ -1,13 +1,13 @@
 # LightForge Hardware Architecture
 
-This document summarizes the **Project LightForge (V2.0 / V2.5 / V3.0 TITAN)** hardware architecture targeting the **AMD Kria K26 SOM / KV260 (`xck26-sfvc784-2LV-c`)** coupled with HOCS Integrated's **144 × 144 Dual-Rail VIPPO (`Si₃N₄ + CuO`)** photonic crossbar die and **custom 4-layer PCIe x4 carrier board**.
+This document summarizes the **Project LightForge (V2.0 / V2.5 / V3.0 TITAN)** hardware, **LSS-6D Optical Microkernel**, and **HOCS Aegis** security architecture targeting the **AMD Kria K26 SOM / KV260 (`xck26-sfvc784-2LV-c`)** coupled with HOCS Integrated's **144 × 144 Dual-Rail VIPPO (`Si₃N₄ + CuO`)** photonic crossbar die and **custom 4-layer PCIe x4 carrier board**.
 
 ---
 
 ## 1. Physical Hardware Stack: Photonic Die, Kria K26 SOM & 4-Layer PCIe Carrier
 
 ### 1.1 HOCS Photonic Flip-Chip Die (`HOCS_LIGHTFORGE_V2_SIPH`)
-- **Material & Optical Band:** **Silicon Nitride (`Si₃N₄`) + `50 nm` ALD `CuO` (VIPPO)** photonic waveguides engineered for **`850 nm`** optical operation (`n_g = 2.05`, `v_g = 146.3 µm/ps`, **`~34.2 ps`** flight time across a `5 mm` spiral path; `~204.84 ps` full spiral reference).
+- **Material & Optical Band:** **Silicon Nitride (`Si₃N₄`, `450 nm` core width) + `50 nm` ALD `CuO` (VIPPO)** photonic waveguides engineered for **`850 nm`** optical operation (`n_g = 2.05`, `v_g = 146.3 µm/ps`, **`~34.2 ps`** flight time across a `5 mm` spiral path; `~204.84 ps` full spiral reference).
 - **Physical Die Footprint:** **`9.93 mm × 18.87 mm`** (`9,929.9 µm × 18,867.0 µm`) Flip-Chip layout (`156` GDSII hierarchy cells, `14.7493 µm` lane pitch, optical fiducial targets `ALIGN_MARK_XBOX`).
 - **Dual-Rail Crossbar Matrix:** **`144 × 144 × 2 = 41,472`** optical multiplier cells (`20,736` per bank across Bank A and Bank B), partitioned into **`4` independent laser power districts** (`36` channels per district, `144` channels total).
 - **Fibonacci Permutation & Electro-Optical I/O:** `144` **Golden-Angle (`137.508°`) Fibonacci spiral** waveguides (`stride 89 mod 144`, `gcd(89, 144) = 1`) paired with dual-bank TX/RX SerDes, DAC, and ADC rings totaling **`1,152` SerDes lanes** (`8` lanes/channel, `288` lanes/district).
@@ -66,7 +66,36 @@ flowchart TB
 
 ---
 
-## 2. 288-Bit Dual-Rail AXI4-Stream Bridge (`V2.0`)
+## 2. HOCS LSS-6D Optical Microkernel & 6-Dimensional Tensor Runtime
+
+Project LightForge's C++ / Python enterprise microkernel (`hocs::lss6d` runtime — private source in `CodeTheEagle/HocsIntegrated`) bridges host AI workloads directly onto physical `36-byte` (`288-bit`) Dual-Rail DMA frames across six coupled physical dimensions:
+
+| Dimension | Physical Domain | Architecture & Parameterization |
+| :---: | :--- | :--- |
+| **`D1`** | **Spatial Channels** | `144` physical waveguides partitioned across `4` Districts × `36` Channels |
+| **`D2`** | **Differential Phase** | Dual-Rail Bank A &amp; Bank B differential optical encoding (`0` to `2π`) |
+| **`D3`** | **Optical Wavelength** | `850 nm` multi-laser districts (`450 nm` `Si₃N₄` core + `50 nm` ALD `CuO`, `n_g = 2.05`, `v_g ≈ 146.2 µm/ps`) |
+| **`D4`** | **Fibonacci Spiral** | Golden-Angle (`137.508°`) phase indexing precomputed into `O(1)` trigonometric lookup tables (zero runtime `sin`/`cos` overhead) |
+| **`D5`** | **Amplitude Precision** | Multi-format AI tensor quantizer (`INT4`, `INT8`, `FP8`) &amp; `112G PAM4` signaling |
+| **`D6`** | **Temporal Burst** | Aligned `36-byte` (`288-bit`) streaming DMA time slices (`18B` Bank A + `18B` Bank B) |
+
+- **Lock-Free Zero-Copy DMA Ring Buffer:** `64-byte` cache-line aligned circular queues (`128`–`256` packet depth) using lock-free atomic acquire/release handoff between host AI threads and Zynq HP0 DMA engines.
+- **Dynamic 4-District Optical Power Gating:** Evaluates per-district signal energy continuously to gate idle `36`-channel laser districts off (`chip_laser_gate`), reducing active optical power draw dynamically.
+- **Differential Trash Harmonic Purge & Common-Mode Noise Cancellation:** Purges dead/saturated frames and common-mode EMI artifacts across Bank A / Bank B before committing outputs.
+
+```mermaid
+flowchart LR
+    AI["AI Tensor Workload<br/>INT4 / INT8 / FP8"] --> LSS["LSS-6D 6D Mapper<br/>O(1) Fibonacci LUTs"]
+    LSS --> RING["Lock-Free Zero-Copy DMA Ring<br/>64B Cache-Line Aligned"]
+    RING --> AEGIS_G["HOCS Aegis Auth &<br/>4-District Power Gate"]
+    AEGIS_G --> BR288["288-Bit Dual-Rail Bridge<br/>36B Frames | 1-Cycle CRC32"]
+    BR288 --> OPT41["41,472-Cell VIPPO Crossbar<br/>850 nm Si3N4 + CuO"]
+    OPT41 --> PURGE["Trash / EMI Purge &<br/>Deterministic Telemetry"]
+```
+
+---
+
+## 3. 288-Bit Dual-Rail AXI4-Stream Bridge (`V2.0`)
 
 - **Native Dual-Rail Framing:** Adapts 128-bit Zynq UltraScale+ PS8 HP0 AXI DMA streams into synchronous **288-bit Dual-Rail optical vectors** (`144-bit Bank A` + `144-bit Bank B`) at `250 MHz` (`72.0 Gbps` nominal, verified up to **`300 MHz` / `86.4 Gbps`**).
 - **Zero-Loss Skid Buffer:** Absorbs arbitrary downstream `m_axis_tready` backpressure stalls without dropping or overwriting a single 288-bit beat.
@@ -88,13 +117,15 @@ flowchart LR
 
 ---
 
-## 3. Aegis Physical Silicon Isolation (`Red / Fence / Black`)
+## 4. HOCS Aegis — 5-Layer Hardware & Optical Security Architecture
 
-Using AMD Isolation Design Flow (IDF) Pblock floorplanning on `xck26-sfvc784-2LV-c`:
+Project LightForge enforces physical, cryptographic, bus-level, and thermal security directly in silicon across five coupled defense layers:
 
-- **RED Zone (`CLOCKREGION_X1Y3:X2Y3`):** Houses the HOCS Aegis 144-bit Enclave, `laser_quench_n` interlock, and CRC32 security fabric (`4,129` leaf cells, `CONTAIN_ROUTING=1`).
-- **Physical Moat (`CLOCKREGION_X0Y2:X2Y2`):** Entire middle clock-region row enforced clear of non-clock logic (**`0` crossing logic cells verified post-route**).
-- **BLACK Zone (`CLOCKREGION_X0Y0:X2Y1`):** Houses the public AXI DMA, width converters, and SmartConnect fabric (`23,474` leaf cells).
+1. **144-Bit Challenge-Response Hardware Lock:** Holds `s_axis_tready = 0` and disables all `1,152` SerDes enables until authenticated (`128 / 128` forged brute-force keys blocked in XSim Mega Stress); unauthenticated runtime transforms apply deterministic phase scrambling.
+2. **Physical Silicon Isolation (`AMD IDF`):** Places the Red Enclave (`CLOCKREGION_X1Y3:X2Y3`, `4,129` leaf cells, `CONTAIN_ROUTING=1`) and Black AXI DMA / SmartConnect fabric (`CLOCKREGION_X0Y0:X2Y1`, `23,474` leaf cells) across an empty `Y2` isolation moat (`CLOCKREGION_X0Y2:X2Y2`, **`0` crossing logic cells verified post-route**, `WNS = +0.119 ns`).
+3. **`4.0 ns` Optical Laser Quench Interlock:** Any tamper or integrity violation pulls `laser_quench_n = 0` and zeroes `chip_laser_gate = 4'b0000` in **1 clock cycle (`4.0 ns` @ `250 MHz`)**, including global 1-cycle quench across all 8 TITAN clusters.
+4. **Inline Bus & Optical Signal Integrity:** Combines 1-cycle folded IEEE 802.3 CRC32 (TX/RX), hardware Dead-Bus / Photodiode Saturation / Common-Mode EMI Trash Shielding, and deterministic DMA watchdog recovery.
+5. **Hardware Over-Temperature Cutoff:** Embeds `BITSTREAM.CONFIG.OVERTEMPSHUTDOWN ENABLE` directly in generated FPGA bitstreams (`97.8°C` verified max junction at `75°C` passive air, maintaining `2.2°C` headroom below `100°C` shutdown).
 
 ```mermaid
 flowchart TB
@@ -124,7 +155,7 @@ sequenceDiagram
 
 ---
 
-## 4. Full-SoC V2.5 Unified Photonic Coprocessor Hub
+## 5. Full-SoC V2.5 Unified Photonic Coprocessor Hub
 
 Integrates three hardware coprocessors alongside the 288-bit bridge inside a single routed Zynq UltraScale+ bitstream:
 
@@ -156,7 +187,7 @@ flowchart LR
 
 ---
 
-## 5. LightForge V3.0 TITAN (`8-Cluster Full-Die Supercomputer`)
+## 6. LightForge V3.0 TITAN (`8-Cluster Full-Die Supercomputer`)
 
 Scales LightForge across **all 12 Clock Regions (`X0Y0..X2Y3`)** of the `xck26` silicon:
 
@@ -187,6 +218,6 @@ flowchart LR
 
 ---
 
-## 6. Edge Telemetry & Observability Architecture
+## 7. Edge Telemetry & Observability Architecture
 
-Real-time hardware counters (CRC32 integrity, trash/EMI shields, thermal PID locks, PRBS-31 BER, and Aegis quench events) stream deterministically from Zynq PS8 over standard host DMA and management interfaces into modular streaming telemetry and fleet observability backends.
+Real-time hardware counters (CRC32 integrity, trash/EMI shields, thermal PID locks, PRBS-31 BER, and HOCS Aegis quench events) stream deterministically from Zynq PS8 over standard host DMA and management interfaces into modular streaming telemetry and fleet observability backends.

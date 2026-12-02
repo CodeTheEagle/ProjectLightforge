@@ -92,7 +92,7 @@ Project LightForge co-designs the full vertical physical stack — uniting a cus
 
 | Hardware Layer | Physical Identity & Envelope | Key Architectural Features & Interfaces |
 | :--- | :--- | :--- |
-| **Photonic Flip-Chip Die**<br/>*(GDSII Private IP)* | **`HOCS_LIGHTFORGE_V2_SIPH`**<br/>`9.93 mm × 18.87 mm` (`9,929.9 × 18,867.0 µm`)<br/>`156` GDS layout cells · `14.75 µm` lane pitch | **Si₃N₄ + 50 nm ALD CuO (VIPPO)** @ **850 nm** (`n_g = 2.05`, `~34.2 ps` flight across 5 mm spiral)<br/>**`144 × 144 × 2 = 41,472`** Dual-Rail optical cells across **4 power districts** (`36 ch/district`)<br/>**`1,152` SerDes lanes** (`8/ch`, `288/district`), TX/RX DAC &amp; ADC banks, `137.508°` Fibonacci spirals (`stride 89 mod 144`) |
+| **Photonic Flip-Chip Die**<br/>*(GDSII Private IP)* | **`HOCS_LIGHTFORGE_V2_SIPH`**<br/>`9.93 mm × 18.87 mm` (`9,929.9 × 18,867.0 µm`)<br/>`156` GDS layout cells · `14.75 µm` lane pitch | **Si₃N₄ (`450 nm` core) + `50 nm` ALD CuO (VIPPO)** @ **850 nm** (`n_g = 2.05`, `~34.2 ps` flight across 5 mm spiral)<br/>**`144 × 144 × 2 = 41,472`** Dual-Rail optical cells across **4 power districts** (`36 ch/district`)<br/>**`1,152` SerDes lanes** (`8/ch`, `288/district`), TX/RX DAC &amp; ADC banks, `137.508°` Fibonacci spirals (`stride 89 mod 144`) |
 | **Compute &amp; Control SOM**<br/>*(Production Module)* | **AMD Xilinx Kria K26 SOM**<br/>`xck26-sfvc784-2LV-c` Zynq UltraScale+<br/>`12` Clock Regions (`X0Y0..X2Y3`) | Quad-core ARM Cortex-A53 PS8 + `128-bit` HP0 AXI DMA, **`117,120` LUTs**, **`234,240` FFs**, **`1,248` DSP48E2**, **`64` URAM288**, **`144` BRAM36**<br/>Hosts the `288-bit` Dual-Rail Bridge, **HOCS Aegis** IDF Enclave, Thermo-Optic PID, Optical GEMM &amp; `112G PAM4` cores |
 | **Custom PCIe x4 Carrier PCB**<br/>*(Gerbers Private IP)* | **`200.63 mm × 111.00 mm`** (`~200.6 × 111.0 mm`)<br/>**4-Layer PCB** (`Top`, `Inner1`, `Inner2`, `Bottom`)<br/>`231` components · `2,047` flying-probe pins | **PCIe x4** Gen host link (`PCIE_TX[0..3]`, `PCIE_RX[0..3]`) + `12V_IN` server power entry<br/>**Noise-Isolated Power Domains:** Dedicated `VCC_SOM` &amp; `0V85_CORE`; separate **Digital** (`3V3_SYS`, `1V8_SYS`, `1V2_SYS`) vs. **Low-Noise Analog / RX** (`3V3_ANA`, `1V8_ANA`, `3V3_RX_ANA`, `1V8_RX_ANA`) rails<br/>Laser SPI/HFM control (`LASER_SCLK/SDIO/SEN/HFM/EN1..3`), Heater DAC SPI (`DAC_SCLK/DIN/SYNC`), **JTAG**, **UART** &amp; `PS_POR_L` |
 
@@ -140,7 +140,34 @@ flowchart TB
     end
 ```
 
-### 3. Core Hardware Subsystems
+### 3. HOCS LSS-6D Optical Microkernel &amp; 6-Dimensional Tensor Runtime
+
+Project LightForge's C++ / Python enterprise microkernel (`hocs::lss6d` runtime — private source in `CodeTheEagle/HocsIntegrated`) bridges host AI workloads onto physical `36-byte` (`288-bit`) Dual-Rail DMA frames across six coupled dimensions:
+
+| Dimension | Physical Domain | Specification &amp; Runtime Role |
+| :---: | :--- | :--- |
+| **`D1`** | **Spatial Channels** | `144` physical waveguides partitioned across `4` Districts &times; `36` Channels |
+| **`D2`** | **Differential Phase** | Synchronous Dual-Rail Bank A &amp; Bank B differential optical encoding (`0` to `2π`) |
+| **`D3`** | **Optical Wavelength** | `850 nm` multi-laser districts (`450 nm` `Si₃N₄` core + `50 nm` ALD `CuO`, `n_g = 2.05`, `v_g ≈ 146.2 µm/ps`) |
+| **`D4`** | **Fibonacci Spiral** | Golden-Angle (`137.508°`) phase indexing precomputed into **`O(1)` lookup tables** (zero runtime `sin`/`cos` overhead) |
+| **`D5`** | **Amplitude Precision** | Multi-format AI tensor quantizer (**`INT4`**, **`INT8`**, **`FP8`**) &amp; `112G PAM4` signaling |
+| **`D6`** | **Temporal Burst** | Aligned **`36-byte` (`288-bit`)** streaming DMA time slices (`18B` Bank A + `18B` Bank B) |
+
+- **Lock-Free Zero-Copy DMA Ring Buffer:** `64-byte` cache-line aligned circular queues (`128`–`256` packet depth) using lock-free atomic acquire/release semantics between AI threads and Zynq HP0 DMA engines.
+- **Dynamic 4-District Optical Power Gating:** Continuously evaluates per-district signal energy to gate idle `36`-channel laser districts off (`chip_laser_gate`) without host intervention.
+- **Differential Trash Harmonic Purge &amp; Common-Mode Cancellation:** Filters dead/saturated frames and common-mode EMI interference across Bank A / Bank B prior to tensor readout.
+
+```mermaid
+flowchart LR
+    AI["AI Tensor Workload<br/>INT4 / INT8 / FP8"] --> LSS["LSS-6D 6D Mapper<br/>O(1) Fibonacci LUTs"]
+    LSS --> RING["Lock-Free Zero-Copy DMA Ring<br/>64B Cache-Line Aligned"]
+    RING --> AEGIS_G["HOCS Aegis Auth &<br/>4-District Power Gate"]
+    AEGIS_G --> BR288["288-Bit Dual-Rail Bridge<br/>36B Frames | 1-Cycle CRC32"]
+    BR288 --> OPT41["41,472-Cell VIPPO Crossbar<br/>850 nm Si3N4 + CuO"]
+    OPT41 --> PURGE["Trash / EMI Purge &<br/>Deterministic Telemetry"]
+```
+
+### 4. Core Hardware Subsystems
 
 - **288-Bit Dual-Rail AXI4-Stream Bridge (`V2.0`):** Adapts 128-bit Zynq HP0 DMA traffic into synchronous **288-bit Dual-Rail frames** (`144-bit Bank A` + `144-bit Bank B`) with a **zero-loss skid buffer**, **1-cycle folded IEEE 802.3 CRC32** engine, hardware **Dead-Bus / Saturation / Common-Mode EMI Trash Shield**, 4-district optical power gating (`1,152` SerDes enables), and programmable watchdog recovery.
 - **4-District Thermo-Optic Phase-Lock PID (`12 DSP48E2`):** Continuously drives 12-bit micro-heater DAC trims with anti-windup clamping to hold thermo-optic refractive-index drift (`dn/dT`) within **`±0.08°`**.
@@ -187,19 +214,29 @@ flowchart LR
 
 ---
 
-### 4. Verified Silicon Matrix (`Vivado 2026.1`, `xck26-sfvc784-2LV-c`)
+### 5. Verified Silicon Matrix (`Vivado 2026.1`, `xck26-sfvc784-2LV-c`)
 
 | Build / Verification Flow | Observed Silicon Metrics | Deliverable &amp; Status | Raw Report |
 | :--- | :--- | :--- | :--- |
 | **KV260 Turnkey 288-Bit SoC (@ 250 MHz)** | `WNS +0.170 ns` (`0 / 45,678` failing), `WHS +0.010 ns`, `8,825 LUTs (7.54%)`, `15,956 FFs (6.81%)`, `2.888 W`, `Tj 31.7 °C` | Routed `.bit` / `.xsa` / `.hwh` + 9 Sign-Off Reports | [`01_kv260_signoff_report.txt`](reports/01_kv260_signoff_report.txt) |
 | **Fmax Overclock Sweep (288b Bridge)** | **`300 MHz` (`86.4 Gbps`) PASS** — `WNS +0.017 ns`, `WHS +0.062 ns`, Measured Fmax `301.6 MHz` (`0 / 3,390` failing) | Routed `300 MHz` Checkpoint | [`02_fmax_overclock_scorecard.txt`](reports/02_fmax_overclock_scorecard.txt) |
-| **Aegis Physical Silicon Isolation (IDF)** | **RED Zone (`X1Y3:X2Y3`):** `4,129` cells (`CONTAIN_ROUTING=1`) \| **Y2 Moat:** `0` crossing logic \| **BLACK Zone:** `23,474` cells \| `WNS +0.119 ns` | Routed `.bit` / `.xsa` + Fence Audit PASS | [`03_aegis_isolation_scorecard.txt`](reports/03_aegis_isolation_scorecard.txt) |
+| **HOCS Aegis Physical Isolation (IDF)** | **RED Zone (`X1Y3:X2Y3`):** `4,129` cells (`CONTAIN_ROUTING=1`) \| **Y2 Moat:** `0` crossing logic \| **BLACK Zone:** `23,474` cells \| `WNS +0.119 ns` | Routed `.bit` / `.xsa` + Fence Audit PASS | [`03_aegis_isolation_scorecard.txt`](reports/03_aegis_isolation_scorecard.txt) |
 | **Full-SoC V2.5 (5 Integrated Cores)** | 288b Bridge + 4-District PID + Gemma GEMM + 112G PAM4 + AXI DMA: `12,129 LUTs`, `17,126 FFs`, `5 BRAM`, `12 DSP48E2`, `2.958 W` | Routed `.bit` / `.xsa` / `.hwh` | [`04_full_soc_v25_scorecard.txt`](reports/04_full_soc_v25_scorecard.txt) |
 | **3-Corner Thermal &amp; Congestion Audit** | `25°C`: `2.888 W` (`31.7°C`) \| `55°C Rack`: `3.023 W` (`60.6°C`) \| `75°C Passive`: `3.562 W` (`97.8°C`), **0 congestion > Level 5** | Post-Route Power &amp; Congestion Sign-Off | [`05_thermal_congestion_scorecard.txt`](reports/05_thermal_congestion_scorecard.txt) |
 
 ---
 
-### 5. Aegis Physical Silicon Isolation (`Red / Y2 Moat / Black`)
+### 6. HOCS Aegis — 5-Layer Hardware &amp; Optical Security Architecture
+
+**HOCS Aegis** is HOCS Integrated's multi-layer silicon and optical defense subsystem, enforcing zero-trust execution directly in hardware across five physical barriers:
+
+| Defense Layer | Hardware Enforcement Mechanism | Verified Evidence |
+| :--- | :--- | :--- |
+| **1. 144-Bit Challenge-Response Lock** | Holds `s_axis_tready = 0` &amp; disables all `1,152` SerDes enables until authenticated; unauthenticated transforms trigger deterministic phase scrambling | **`128 / 128`** forged brute-force keys blocked in XSim Mega Stress |
+| **2. Physical Silicon Isolation (`AMD IDF`)** | Red Enclave (`X1Y3:X2Y3`, `CONTAIN_ROUTING=1`) physically isolated from public AXI DMA (`X0Y0:X2Y1`) across an empty `Y2` silicon moat | Red `4,129` \| `Y2` Fence **`0` cells** \| Black `23,474` \| `WNS +0.119 ns` |
+| **3. `4.0 ns` Optical Laser Quench** | Runtime tamper or key fault pulls `laser_quench_n = 0` and zeroes `chip_laser_gate = 4'b0000` within 1 clock cycle | **`4.0 ns` @ `250 MHz`** cutoff; 1-cycle global quench across 8 TITAN clusters |
+| **4. Inline Bus &amp; EMI Integrity Shield** | 1-cycle folded IEEE 802.3 CRC32 (TX/RX), Dead-Bus (`all-0`), Photodiode Saturation (`all-1`), Common-Mode EMI Shield &amp; DMA watchdog | **`2,048 / 2,048`** LFSR-stalled beats preserved with zero frame loss |
+| **5. Over-Temperature Silicon Cutoff** | Embedded `BITSTREAM.CONFIG.OVERTEMPSHUTDOWN ENABLE` hardware thermal trip fail-safe | Verified `< 100°C` shutdown at `75°C` passive air (`Tj = 97.8°C`) |
 
 ```mermaid
 flowchart TB
@@ -210,7 +247,7 @@ flowchart TB
     MOAT ---|"Hard Pblock Fence"| BLACK
 ```
 
-#### 4.0 ns Optical Laser Quench & Challenge-Response Sequence
+#### 4.0 ns Optical Laser Quench &amp; Challenge-Response Sequence
 
 ```mermaid
 sequenceDiagram
@@ -231,7 +268,7 @@ sequenceDiagram
 
 ---
 
-### 6. V3.0 TITAN (`8-Cluster Full-Die Supercomputer`, `12 / 12` Clock Regions)
+### 7. V3.0 TITAN (`8-Cluster Full-Die Supercomputer`, `12 / 12` Clock Regions)
 
 Verified **Vivado 2026.1 OOC Synthesis** (`0` errors): **`21,359 LUTs (18.24%)`** &bull; **`23,043 FFs (9.84%)`** &bull; **`352 DSP48E2 (28.21%)`** &bull; **`32 URAM288 (50.00%)`** &bull; **`32 BRAM36 (22.22%)`** &bull; **`8 × 112G PAM4 = 896 Gbps`**
 
@@ -266,7 +303,7 @@ flowchart LR
 
 ---
 
-### 7. Vivado XSim Hardware Endurance Suites
+### 8. Vivado XSim Hardware Endurance Suites
 
 - **Bridge + VIPPO Photonic Twin Suite:** **`22 / 22 PASS`** (Aegis challenge-response, CRC32, Zero-Loss Skid under heavy stall, Trash Shield, Watchdog recovery).
 - **Photonic Coprocessor Suite (`3,982 ns`):** **`9 / 9 PASS`** (4-District PID convergence `<= 0.08°`, Gemma SiLU GEMM, PAM4 Gray-coding single-bit invariant).
@@ -279,11 +316,11 @@ flowchart LR
 
 | Document | Audience | Contents |
 | :--- | :---: | :--- |
-| [docs/INVESTOR_BRIEF.md](docs/INVESTOR_BRIEF.md) | Investors &amp; Partners | Market thesis (*Beyond Silicon*), TCO/power advantage, de-risking matrix, and IP governance |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Hardware Engineers | 288b Dual-Rail data path, Aegis IDF floorplan, PID, GEMM, PAM4, TITAN topology &amp; telemetry |
+| [docs/INVESTOR_BRIEF.md](docs/INVESTOR_BRIEF.md) | Investors &amp; Partners | Market thesis (*Beyond Silicon*), full-stack hardware ownership, TCO/power advantage &amp; IP governance |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Hardware &amp; Systems Engineers | Photonic die, K26 SOM, 4-layer PCIe carrier, LSS-6D microkernel, 288b bridge, HOCS Aegis, V2.5 &amp; TITAN |
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Hardware Engineers | Complete Vivado 2026.1 timing, utilization, 3-corner power &amp; XSim verification tables |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Both Tracks | Verified engineering milestones (`V2.0` &rarr; `V2.5` &rarr; `V3.0 TITAN`) and next-stage roadmap |
-| [SECURITY.md](SECURITY.md) | Security &amp; Audit | 144-bit Aegis enclave, `4.0 ns` laser quench interlock &amp; read-only due-diligence access |
+| [SECURITY.md](SECURITY.md) | Security &amp; Audit | 5-layer HOCS Aegis security architecture, `4.0 ns` quench interlock &amp; read-only due-diligence access |
 | [reports/](reports/) | Auditors &amp; Juries | Sanitized Vivado 2026.1 raw scorecards and sign-off outputs |
 
 ---
