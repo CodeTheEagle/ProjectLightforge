@@ -93,6 +93,44 @@ flowchart LR
 - **Gemma 1152 Optical Matrix Tiler (`8 × 144` Passes):** Accumulates partial optical dot-products (`20,736` MACs per tile pass), executes bit-shift scaling + nonlinear activation (**Linear, ReLU, Gemma Piecewise SiLU**), and emits quantized **`INT8`** vectors.
 - **112G PAM4 Gray-Coded PRBS-31 Engine:** Generates `x^31 + x^28 + 1` bitstreams onto Gray-coded `{-3, -1, +1, +3}` levels with real-time symbol/bit error separation.
 
+#### 288-Bit Dual-Rail Bridge Internal Datapath
+
+```mermaid
+flowchart LR
+    DMA["Zynq PS8 HP0<br/>128-bit AXI4-Stream"] --> ADAPT["Width Adapter<br/>128b to 288b Dual-Rail<br/>144b Bank A + 144b Bank B"]
+    ADAPT --> SKID["Zero-Loss Skid Buffer<br/>Stall-Safe Backpressure"]
+    SKID --> CRCTX["1-Cycle Folded<br/>IEEE 802.3 CRC32 TX"]
+    CRCTX --> PG["4-District Power Gate<br/>1,152 SerDes Enables"]
+    PG --> VIPPO["144x144 VIPPO<br/>Photonic Crossbar"]
+    VIPPO --> TRASH["RX Trash & EMI Shield<br/>Dead-Bus / Saturation Reject"]
+    TRASH --> CRCRX["1-Cycle CRC32 RX<br/>& Watchdog Recovery"]
+    CRCRX --> WB["AXI DMA Writeback<br/>& Telemetry Counters"]
+```
+
+#### Full-SoC V2.5 Closed-Loop Photonic Coprocessor Hub
+
+```mermaid
+flowchart LR
+    subgraph PID_LOOP["Thermo-Optic Stabilization Loop"]
+        direction TB
+        WG["Waveguide Thermal Drift (dn/dT)"] --> PIDC["4-District PID (12 DSP48E2)<br/>Anti-Windup Clamp"]
+        PIDC --> DAC["12-Bit Micro-Heater DAC Trim"]
+        DAC --> LOCK["Phase Lock (<= 0.08 deg)"]
+        LOCK --> WG
+    end
+    subgraph GEMM_PIPE["Gemma 1152 Optical GEMM Pipeline"]
+        direction TB
+        IN288["288b Dual-Rail Vectors"] --> ACC["8x144 Optical Dot-Product<br/>20,736 MACs / Tile Pass"]
+        ACC --> ACT["Bit-Shift Scale + Activation<br/>Linear / ReLU / Gemma SiLU"]
+        ACT --> INT8["Quantized INT8 Output"]
+    end
+    subgraph PAM4_LINK["112G PAM4 Integrity Engine"]
+        direction TB
+        PRBS["PRBS-31 Generator<br/>x^31 + x^28 + 1"] --> GRAY["Gray-Coded PAM4 Mapper<br/>Levels -3, -1, +1, +3"]
+        GRAY --> BER["Real-Time Symbol & Bit<br/>Error Separator"]
+    end
+```
+
 ---
 
 ### 3. Verified Silicon Matrix (`Vivado 2026.1`, `xck26-sfvc784-2LV-c`)
@@ -118,11 +156,52 @@ flowchart TB
     MOAT ---|"Hard Pblock Fence"| BLACK
 ```
 
+#### 4.0 ns Optical Laser Quench & Challenge-Response Sequence
+
+```mermaid
+sequenceDiagram
+    participant Host as Host / AXI Bus
+    participant Aegis as HOCS Aegis Enclave (Red Zone)
+    participant Laser as Optical Laser Bias Driver
+
+    alt Authorized 144-Bit Challenge-Response
+        Host->>Aegis: Submit 144-bit Challenge Token
+        Aegis->>Laser: Enable Optical Bias & Gate
+        Aegis-->>Host: Forward 288b Dual-Rail Frames
+    else Forged Key or Bus Tamper (128/128 Blocked)
+        Host->>Aegis: Invalid Key / Malformed Beat
+        Aegis->>Laser: Assert laser_quench_n = 0 (1 cycle / 4.0 ns)
+        Aegis-->>Host: Raise Hardware Tamper Interrupt & Counter
+    end
+```
+
 ---
 
 ### 5. V3.0 TITAN (`8-Cluster Full-Die Supercomputer`, `12 / 12` Clock Regions)
 
 Verified **Vivado 2026.1 OOC Synthesis** (`0` errors): **`21,359 LUTs (18.24%)`** &bull; **`23,043 FFs (9.84%)`** &bull; **`352 DSP48E2 (28.21%)`** &bull; **`32 URAM288 (50.00%)`** &bull; **`32 BRAM36 (22.22%)`** &bull; **`8 × 112G PAM4 = 896 Gbps`**
+
+```mermaid
+flowchart LR
+    subgraph COL_X2["Column X2: Tensor Vault & Control"]
+        direction TB
+        URAM["32x URAM288 (50% K26)"]
+        BRAMV["16x BRAM36 Activation Vault"]
+        MSTR["Master 288b Bridge + HOCS Aegis Enclave"]
+    end
+    subgraph COL_X1["Column X1: Clusters 1, 3, 5, 7"]
+        C1357["4 Clusters | 176 DSP48E2<br/>16x Local BRAM36 | 4x 112G PAM4"]
+    end
+    subgraph COL_X0["Column X0: Clusters 0, 2, 4, 6"]
+        C0246["4 Clusters | 176 DSP48E2<br/>PID + GEMM | 4x 112G PAM4"]
+    end
+    FABRIC["896 Gbps Aggregate Optical Fabric<br/>8 x 112G PAM4 | 32-District Phase Lock"]
+
+    COL_X2 -->|"Weights & Control"| COL_X1
+    COL_X2 -->|"Weights & Control"| COL_X0
+    COL_X1 -->|"448 Gbps"| FABRIC
+    COL_X0 -->|"448 Gbps"| FABRIC
+```
 
 | Row | Column `X0` (Compute + PID + GEMM + PAM4) | Column `X1` (Compute + Local 4x BRAM36) | Column `X2` (Memory &amp; I/O Vault) |
 | :---: | :--- | :--- | :--- |
