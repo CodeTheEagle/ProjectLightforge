@@ -26,7 +26,7 @@
 
 **Project LightForge** (by **HOCS Integrated**) is a production-targeted **288-bit Dual-Rail optical-electronic interconnect, thermo-optic stabilization, and hardware security architecture** engineered for **AMD Xilinx Kria KV260 (`xck26-sfvc784-2LV-c`)** and custom Si₃N₄ + CuO VIPPO photonic dies.
 
-> **Proprietary IP Notice:** This public showcase repository contains verified **Vivado 2026.1** hardware sign-off scorecards, architectural specifications, and simulation benchmarks for evaluation by **competition juries, technology partners, and investors**. Proprietary Verilog RTL, XDC floorplans, Flip-Chip GDSII layouts, 4-layer PCB Gerber files, and microkernel sources reside in a separate **private repository** (`lightforge-core`). Temporary **read-only access** is available to judges and due-diligence reviewers upon request.
+> **Proprietary IP Notice:** This public showcase repository contains verified **Vivado 2026.1** hardware sign-off scorecards, architectural specifications, and simulation benchmarks for evaluation by **competition juries, technology partners, and investors**. Proprietary Verilog RTL, XDC floorplans, Flip-Chip GDSII layouts, 4-layer PCB Gerber files, and microkernel sources reside in a separate **private repository** (`HocsIntegrated`). Temporary **read-only access** is available to judges and due-diligence reviewers upon request.
 
 ---
 

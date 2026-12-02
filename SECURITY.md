@@ -13,7 +13,7 @@ Project LightForge implements physical and cryptographic safeguards directly in 
 
 ## 2. Proprietary Source Access Policy
 
-This public repository contains **verified documentation and sanitized benchmark reports only**. Core RTL (`.v`), physical constraints (`.xdc`), GDSII layouts, 4-layer PCB Gerber files, and C++/Python microkernel implementations remain private under **HOCS Integrated** copyright (`lightforge-core`).
+This public repository contains **verified documentation and sanitized benchmark reports only**. Core RTL (`.v`), physical constraints (`.xdc`), GDSII layouts, 4-layer PCB Gerber files, and C++/Python microkernel implementations remain private under **HOCS Integrated** copyright (`HocsIntegrated`).
 
 Competition judges, technical auditors, or strategic partners requiring code-level due diligence may request temporary **read-only repository access**.
 
