@@ -1,23 +1,23 @@
 # LightForge Hardware Architecture
 
-This document summarizes the **HOCS Integrated OXPU (Optical Crossbar Processing Unit)** and **Project LightForge (`V2.0` / `V2.5` / `V3.0 TITAN`)** first physical prototype — uniting the **AMD Kria K26 SoM / KV260 (`xck26-sfvc784-2LV-c`)** electronic control plane (`PhotonX-OS` + LSS-6D), HOCS Integrated's patent-pending (**`App. No: 2026/021307`**) **`144 × 144` `850 nm` VCSEL Dual-Rail VIPPO (*Vertically Integrated Packaging Photonic Optics*)** (`Si₃N₄ + CuO`) optical crossbar die, **HOCS Aegis** enclave, and **custom 4-layer PCIe x4 carrier board**.
+This document summarizes the **HOCS Integrated OXPU (Optical Crossbar Processing Unit)** and **Project LightForge (`V2.0` / `V2.5` / `V3.0 TITAN`)** first physical prototype — uniting the **AMD Kria K26 SoM / KV260 (`xck26-sfvc784-2LV-c`)** electronic control plane (`PhotonX-OS` + LSS-6D), HOCS Integrated's patent-pending **`144 × 144` `850 nm` VCSEL Dual-Rail VIPPO (*Vertically Integrated Packaging Photonic Optics*)** (Si<sub>3</sub>N<sub>4</sub> + CuO) optical crossbar die, **HOCS Aegis** enclave, and **custom 4-layer PCIe x4 carrier board**.
 
 ---
 
 ## 1. Physical Hardware Stack: Photonic Die, Kria K26 SOM & 4-Layer PCIe Carrier
 
 ### 1.1 HOCS Photonic Flip-Chip Die (`HOCS_LIGHTFORGE_V2_SIPH` — VIPPO)
-- **VIPPO Vertical Packaging Concept (*Vertically Integrated Packaging Photonic Optics*):** Vertically co-packages **`850 nm` VCSEL arrays** directly onto the **`450 nm` `Si₃N₄` + `50 nm` ALD `CuO`** programmable modulation waveguide plane via Flip-Chip bonding (`ALIGN_MARK_XBOX` optical fiducials), replacing lossy horizontal electrical package traces with short vertical electro-optical links (`App. No: 2026/021307`).
-- **Optical Material & Group Velocity:** **Silicon Nitride (`Si₃N₄`, `450 nm` core width) + `50 nm` ALD `CuO`** waveguides engineered for **`850 nm`** optical operation (`n_g = 2.05`, `v_g = 146.3 µm/ps`, **`~34.2 ps`** flight time across a `5 mm` spiral path; `~204.84 ps` full spiral reference).
+- **VIPPO Vertical Packaging Concept (*Vertically Integrated Packaging Photonic Optics*):** Vertically co-packages patent-pending **`850 nm` VCSEL arrays** directly onto the **`450 nm` Si<sub>3</sub>N<sub>4</sub> + `50 nm` ALD CuO** programmable modulation waveguide plane via Flip-Chip bonding (`ALIGN_MARK_XBOX` optical fiducials), replacing lossy horizontal electrical package traces with short vertical electro-optical links.
+- **Optical Material & Group Velocity:** Silicon Nitride (**Si<sub>3</sub>N<sub>4</sub>**, `450 nm` core width) + **`50 nm` ALD CuO** waveguides engineered for **`850 nm`** optical operation (<i>n</i><sub>g</sub> = 2.05, <i>v</i><sub>g</sub> = 146.3 µm/ps, **≈ `34.2 ps`** flight time across a `5 mm` spiral path; ≈ `204.84 ps` full spiral reference).
 - **Physical Die Footprint:** **`9.93 mm × 18.87 mm`** (`9,929.9 µm × 18,867.0 µm`) Flip-Chip layout (`156` GDSII hierarchy cells, `14.7493 µm` lane pitch).
 - **Dual-Rail Crossbar Matrix:** **`144 × 144 × 2 = 41,472`** optical multiplier cells (`20,736` per bank across Bank A and Bank B), partitioned into **`4` independent laser power districts** (`36` channels per district, `144` channels total).
-- **Fibonacci Permutation & Electro-Optical I/O:** `144` **Golden-Angle (`137.508°`) Fibonacci spiral** waveguides (`stride 89 mod 144`, `gcd(89, 144) = 1`) paired with dual-bank TX/RX SerDes, DAC, and ADC rings totaling **`1,152` SerDes lanes** (`8` lanes/channel, `288` lanes/district) and verified end-to-end against our cycle-accurate HDL **VIPPO Optical Twin** (`22/22`, `9/9`, and `18/18` XSim `PASS`).
+- **Fibonacci Permutation & Electro-Optical I/O:** `144` **Golden-Angle (`137.508°`) Fibonacci spiral** waveguides (coprime stride-89 modular permutation across all `144` waveguides) paired with dual-bank TX/RX SerDes, DAC, and ADC rings totaling **`1,152` SerDes lanes** (`8` lanes/channel, `288` lanes/district) and verified end-to-end against our cycle-accurate HDL **VIPPO Optical Twin** (`22/22`, `9/9`, and `18/18` XSim `PASS`).
 
 ```mermaid
 flowchart TB
     L1["Layer 1: 850 nm VCSEL Optical Excitation & Coupling<br/>4 Power Districts x 36 Ch = 144 Channels | LASER_EN1..3 & HFM"]
-    L2["Layer 2: Programmable Photonic Waveguide Plane (HOCS_LIGHTFORGE_V2_SIPH)<br/>450 nm Si3N4 + 50 nm ALD CuO | 41,472 Dual-Rail Cells | 144 Fibonacci Spirals (~34.2 ps)"]
-    L3["Layer 3: Flip-Chip Electro-Optical I/O & Thermo-Optic Trim (9.93 x 18.87 mm)<br/>1,152 SerDes Lanes (TX/RX) | DAC/ADC Rings | 12-Bit Heater Trim (<= 0.08 deg)"]
+    L2["Layer 2: Programmable Photonic Waveguide Plane (HOCS_LIGHTFORGE_V2_SIPH)<br/>450 nm Si₃N₄ + 50 nm ALD CuO | 41,472 Dual-Rail Cells | 144 Fibonacci Spirals (≈ 34.2 ps)"]
+    L3["Layer 3: Flip-Chip Electro-Optical I/O & Thermo-Optic Trim (9.93 x 18.87 mm)<br/>1,152 SerDes Lanes (TX/RX) | DAC/ADC Rings | 12-Bit Heater Trim (≤ 0.08°)"]
     L4["Layer 4: Noise-Isolated 4-Layer Carrier PCB & Kria K26 SoM (xck26)<br/>Digital (SYS) vs Low-Noise Analog (ANA/RX_ANA) Rails | 288b Dual-Rail Bridge & HOCS Aegis"]
     L1 -->|"Vertical Optical Coupling"| L2
     L2 -->|"Flip-Chip Electro-Optical Bonds"| L3
@@ -71,7 +71,7 @@ flowchart TB
     subgraph DIE["HOCS Flip-Chip Photonic Die (9.93 x 18.87 mm | 156 GDS Cells)"]
         direction TB
         SERDES["Dual-Bank Optical I/O Perimeter<br/>1,152 SerDes Lanes | TX/RX DAC & ADC"]
-        VIPPO_D["Si3N4 + 50nm CuO VIPPO Matrix<br/>41,472 Cells | 144 Fibonacci Spirals | ~34.2 ps Flight"]
+        VIPPO_D["Si₃N₄ + 50 nm CuO VIPPO Matrix<br/>41,472 Cells | 144 Fibonacci Spirals | ≈ 34.2 ps Flight"]
         SERDES <-->|4 Laser Districts x 36 Ch| VIPPO_D
     end
 ```
@@ -85,8 +85,8 @@ Project LightForge integrates **`PhotonX-OS`** — our bare-metal microkernel OS
 | Dimension | Physical Domain | Architecture & Parameterization |
 | :---: | :--- | :--- |
 | **`D1`** | **Spatial Channels** | `144` physical waveguides partitioned across `4` Districts × `36` Channels |
-| **`D2`** | **Differential Phase** | Dual-Rail Bank A &amp; Bank B differential optical encoding (`0` to `2π`) |
-| **`D3`** | **Optical Wavelength** | `850 nm` VCSEL multi-laser districts (`450 nm` `Si₃N₄` core + `50 nm` ALD `CuO`, `n_g = 2.05`, `v_g ≈ 146.2 µm/ps`) |
+| **`D2`** | **Differential Phase** | Dual-Rail Bank A &amp; Bank B differential optical encoding (0 to 2π) |
+| **`D3`** | **Optical Wavelength** | `850 nm` VCSEL multi-laser districts (`450 nm` Si<sub>3</sub>N<sub>4</sub> core + `50 nm` ALD CuO, <i>n</i><sub>g</sub> = 2.05, <i>v</i><sub>g</sub> ≈ `146.2 µm/ps`) |
 | **`D4`** | **Fibonacci Spiral** | Golden-Angle (`137.508°`) phase indexing precomputed into `O(1)` trigonometric lookup tables (zero runtime `sin`/`cos` overhead) |
 | **`D5`** | **Amplitude Precision** | Multi-format AI tensor quantizer (`INT4`, `INT8`, `FP8`) &amp; `112G PAM4` signaling |
 | **`D6`** | **Temporal Burst** | Aligned `36-byte` (`288-bit`) streaming DMA time slices (`18B` Bank A + `18B` Bank B) |
@@ -101,7 +101,7 @@ flowchart LR
     LSS --> RING["Lock-Free Zero-Copy DMA Ring<br/>64B Cache-Line Aligned"]
     RING --> AEGIS_G["HOCS Aegis Auth &<br/>4-District Power Gate"]
     AEGIS_G --> BR288["288-Bit Dual-Rail Bridge<br/>36B Frames | 1-Cycle CRC32"]
-    BR288 --> OPT41["850 nm 41,472-Cell Crossbar<br/>Si3N4 + CuO VIPPO"]
+    BR288 --> OPT41["850 nm 41,472-Cell Crossbar<br/>Si₃N₄ + CuO VIPPO"]
     OPT41 --> PURGE["Trash / EMI Purge &<br/>Closed-Loop Calibration Telemetry"]
 ```
 
@@ -171,9 +171,9 @@ sequenceDiagram
 
 Integrates three hardware coprocessors alongside the 288-bit bridge inside a single routed Zynq UltraScale+ bitstream:
 
-1. **4-District Thermo-Optic Phase-Lock PID (`12 DSP48E2`):** Continuously drives 12-bit micro-heater DAC trims with anti-windup clamping to stabilize waveguide refractive-index drift (`dn/dT`) within **`±0.08°`**.
+1. **4-District Thermo-Optic Phase-Lock PID (`12 DSP48E2`):** Continuously drives 12-bit micro-heater DAC trims with anti-windup clamping to stabilize waveguide refractive-index drift (*dn/dT*) within **`±0.08°`**.
 2. **Gemma 1152 Optical Matrix Tiler (`8 × 144` passes):** Accumulates partial optical dot-products (`20,736` MACs per tile pass), applies bit-shift scaling + nonlinear activation (Linear, ReLU, or Gemma Piecewise SiLU), and emits quantized `INT8` output rows.
-3. **112G PAM4 Gray-Coded PRBS-31 Engine:** Generates `x^31 + x^28 + 1` streams mapped onto Gray-coded `{-3, -1, +1, +3}` PAM4 levels with hardware symbol/bit error counting.
+3. **112G PAM4 Gray-Coded PRBS-31 Engine:** Generates *x*<sup>31</sup> + *x*<sup>28</sup> + 1 streams mapped onto Gray-coded `−3, −1, +1, +3` PAM4 levels with hardware symbol/bit error counting.
 
 ```mermaid
 flowchart LR
@@ -181,7 +181,7 @@ flowchart LR
         direction TB
         WG["Waveguide Thermal Drift (dn/dT)"] --> PIDC["4-District PID (12 DSP48E2)<br/>Anti-Windup Clamp"]
         PIDC --> DAC["12-Bit Micro-Heater DAC Trim"]
-        DAC --> LOCK["Phase Lock (<= 0.08 deg)"]
+        DAC --> LOCK["Phase Lock (≤ 0.08°)"]
         LOCK --> WG
     end
     subgraph GEMM_PIPE["Gemma 1152 Optical GEMM Pipeline"]
@@ -192,7 +192,7 @@ flowchart LR
     end
     subgraph PAM4_LINK["112G PAM4 Integrity Engine"]
         direction TB
-        PRBS["PRBS-31 Generator<br/>x^31 + x^28 + 1"] --> GRAY["Gray-Coded PAM4 Mapper<br/>Levels -3, -1, +1, +3"]
+        PRBS["PRBS-31 Generator<br/>x³¹ + x²⁸ + 1"] --> GRAY["Gray-Coded PAM4 Mapper<br/>Levels −3, −1, +1, +3"]
         GRAY --> BER["Real-Time Symbol & Bit<br/>Error Separator"]
     end
 ```

@@ -28,7 +28,7 @@ All metrics reported below were directly measured on **AMD Xilinx Vivado 2026.1*
 
 Evaluated post-route on KV260 Base 288-Bit Dual-Rail SoC (`xck26-sfvc784-2LV-c`, `report_power` + `report_design_analysis`):
 
-| Operating Corner | Ambient Temp | Airflow | Toggle Activity | Total Power | Dynamic | Static | Junction Temp (`Tj`) | Headroom (`100°C` Trip) |
+| Operating Corner | Ambient Temp | Airflow | Toggle Activity | Total Power | Dynamic | Static | Junction Temp (<i>T</i><sub>j</sub>) | Headroom (`100 °C` Trip) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Lab Nominal** | `25.0 °C` | `250 LFM` | Default (`12.5%`) | **`2.888 W`** | `2.587 W` | `0.301 W` | **`31.7 °C`** | `68.3 °C` |
 | **Server Rack** | `55.0 °C` | `500 LFM` | `20.0%` | **`3.023 W`** | — | — | **`60.6 °C`** | `39.4 °C` |
@@ -43,6 +43,6 @@ Evaluated post-route on KV260 Base 288-Bit Dual-Rail SoC (`xck26-sfvc784-2LV-c`,
 | Verification Suite | Simulation Horizon | Assertions | Key Verified Milestones |
 | :--- | :---: | :---: | :--- |
 | **Bridge + VIPPO Twin Suite** | `250 MHz` | **`22 / 22 PASS`** | Aegis unlock, IEEE 802.3 CRC32, Zero-Loss Skid under stall, Trash Shield, Watchdog |
-| **Photonic Coprocessor Suite** | `3,982 ns` | **`9 / 9 PASS`** | 4-District PID lock (`<= 0.08°`), Gemma SiLU GEMM tiling, PAM4 Gray-slip 1-bit invariant |
+| **Photonic Coprocessor Suite** | `3,982 ns` | **`9 / 9 PASS`** | 4-District PID lock (≤ 0.08°), Gemma SiLU GEMM tiling, PAM4 Gray-slip 1-bit invariant |
 | **8-Phase Mega Stress Suite** | `100,258 ns` | **`18 / 18 PASS`** | `128` forged keys rejected, `2,048` LFSR-stalled beats, `134.16M` optical MACs (`808` rows), `16,384` PRBS-31 symbols |
 | **V3.0 TITAN Supercomputer** | `11,786 ns` | **`8 / 8 PASS`** | 256-row 32-URAM + 32-BRAM burst, 2,048-cycle 8-cluster fire, 32-district lock, `8 × 112G PAM4` (`896 Gbps`) |

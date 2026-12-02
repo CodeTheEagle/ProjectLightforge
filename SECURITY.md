@@ -10,7 +10,7 @@
 | **2. Physical Silicon Isolation (`AMD IDF`)** | Dedicated Pblock floorplan partitioning separating the Red Enclave (`X1Y3:X2Y3`, `CONTAIN_ROUTING=1`) from untrusted AXI DMA logic (`X0Y0:X2Y1`) across an empty `Y2` row | Red `4,129` cells \| `Y2` Fence **`0` crossing cells** \| Black `23,474` cells \| `WNS +0.119 ns` |
 | **3. `4.0 ns` Optical Laser Quench Interlock** | Runtime key tamper, lockout, or integrity fault pulls `laser_quench_n = 0` and zeroes `chip_laser_gate = 4'b0000` in one clock cycle | **`1` clock cycle (`4.0 ns` @ `250 MHz`)** quench; global 1-cycle quench across 8 TITAN clusters |
 | **4. Inline Bus & Signal Integrity Shield** | 1-cycle folded IEEE 802.3 CRC32 (TX &amp; RX), Dead-Bus (`all-0`), Photodiode Saturation (`all-1`), and Common-Mode EMI Trash Shield + DMA watchdog | **`2,048 / 2,048`** LFSR-stalled beats preserved with zero loss; deterministic fault purge |
-| **5. Hardware Over-Temperature Cutoff** | Embedded silicon thermal trip policy (`BITSTREAM.CONFIG.OVERTEMPSHUTDOWN ENABLE`) paired with 3-corner thermal characterization | Verified below `100°C` shutdown ceiling even at `75°C` passive air (`Tj = 97.8°C`, `2.2°C` headroom) |
+| **5. Hardware Over-Temperature Cutoff** | Embedded silicon thermal trip policy (`BITSTREAM.CONFIG.OVERTEMPSHUTDOWN ENABLE`) paired with 3-corner thermal characterization | Verified below `100 °C` shutdown ceiling even at `75 °C` passive air (<i>T</i><sub>j</sub> = 97.8 °C, `2.2 °C` headroom) |
 
 ### 4.0 ns Optical Laser Quench & Authentication Flow
 
