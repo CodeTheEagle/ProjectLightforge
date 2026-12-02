@@ -86,7 +86,61 @@ flowchart LR
     PS -->|"Real-Time Telemetry & Security Events"| HOST["Host Control Plane &<br/>Cluster Diagnostics Interface"]
 ```
 
-### 2. Core Hardware Subsystems
+### 2. Silicon-to-Board Hardware Stack (Photonic Die, Kria K26 SOM & Custom PCIe Carrier)
+
+Project LightForge co-designs the full vertical physical stack — uniting a custom **Flip-Chip Photonic Die (`HOCS_LIGHTFORGE_V2_SIPH`)**, an **AMD Kria K26 SOM (`xck26-sfvc784-2LV-c`)** compute/control module, and a **custom 4-layer PCIe x4 Carrier Board** (complementing our turnkey KV260 starter validation path).
+
+| Hardware Layer | Physical Identity & Envelope | Key Architectural Features & Interfaces |
+| :--- | :--- | :--- |
+| **Photonic Flip-Chip Die**<br/>*(GDSII Private IP)* | **`HOCS_LIGHTFORGE_V2_SIPH`**<br/>`9.93 mm × 18.87 mm` (`9,929.9 × 18,867.0 µm`)<br/>`156` GDS layout cells · `14.75 µm` lane pitch | **Si₃N₄ + 50 nm ALD CuO (VIPPO)** @ **850 nm** (`n_g = 2.05`, `~34.2 ps` flight across 5 mm spiral)<br/>**`144 × 144 × 2 = 41,472`** Dual-Rail optical cells across **4 power districts** (`36 ch/district`)<br/>**`1,152` SerDes lanes** (`8/ch`, `288/district`), TX/RX DAC &amp; ADC banks, `137.508°` Fibonacci spirals (`stride 89 mod 144`) |
+| **Compute &amp; Control SOM**<br/>*(Production Module)* | **AMD Xilinx Kria K26 SOM**<br/>`xck26-sfvc784-2LV-c` Zynq UltraScale+<br/>`12` Clock Regions (`X0Y0..X2Y3`) | Quad-core ARM Cortex-A53 PS8 + `128-bit` HP0 AXI DMA, **`117,120` LUTs**, **`234,240` FFs**, **`1,248` DSP48E2**, **`64` URAM288**, **`144` BRAM36**<br/>Hosts the `288-bit` Dual-Rail Bridge, **HOCS Aegis** IDF Enclave, Thermo-Optic PID, Optical GEMM &amp; `112G PAM4` cores |
+| **Custom PCIe x4 Carrier PCB**<br/>*(Gerbers Private IP)* | **`200.63 mm × 111.00 mm`** (`~200.6 × 111.0 mm`)<br/>**4-Layer PCB** (`Top`, `Inner1`, `Inner2`, `Bottom`)<br/>`231` components · `2,047` flying-probe pins | **PCIe x4** Gen host link (`PCIE_TX[0..3]`, `PCIE_RX[0..3]`) + `12V_IN` server power entry<br/>**Noise-Isolated Power Domains:** Dedicated `VCC_SOM` &amp; `0V85_CORE`; separate **Digital** (`3V3_SYS`, `1V8_SYS`, `1V2_SYS`) vs. **Low-Noise Analog / RX** (`3V3_ANA`, `1V8_ANA`, `3V3_RX_ANA`, `1V8_RX_ANA`) rails<br/>Laser SPI/HFM control (`LASER_SCLK/SDIO/SEN/HFM/EN1..3`), Heater DAC SPI (`DAC_SCLK/DIN/SYNC`), **JTAG**, **UART** &amp; `PS_POR_L` |
+
+#### Full-Stack Hardware & Isolated Power-Domain Connections
+
+```mermaid
+flowchart TB
+    HOST_SYS["Host Server Backplane<br/>PCIe x4 Lanes + 12V_IN Power"] -->|PCIE_TX/RX 0..3 & 12V_IN| PCB
+
+    subgraph PCB["HOCS Custom 4-Layer PCIe Carrier (200.6 x 111.0 mm | 231 Parts | 2,047 Pins)"]
+        direction LR
+        subgraph PWR["Noise-Isolated Multi-Domain Power Tree"]
+            direction TB
+            DIG["Digital System Rails<br/>VCC_SOM | 0V85_CORE | 3V3_SYS | 1V8_SYS | 1V2_SYS"]
+            ANA["Low-Noise Photonic Analog Rails<br/>3V3_ANA | 1V8_ANA | 3V3_RX_ANA | 1V8_RX_ANA"]
+        end
+        subgraph CTRL["Laser, Heater DAC & Debug Interfaces"]
+            direction TB
+            LSPI["Laser Bias & Modulation<br/>LASER_SCLK/SDIO/SEN/HFM + EN1..3"]
+            HSPI["Thermo-Optic Heater Bus<br/>DAC_SCLK | DAC_DIN | DAC_SYNC"]
+            DBG["Bring-Up & Console<br/>JTAG | UART | PS_POR_L | HOCS_IO"]
+        end
+    end
+
+    DIG -->|Clean Core & I/O Power| K26
+    DBG -->|Config & Telemetry| K26
+
+    subgraph K26["AMD Kria K26 SOM (xck26-sfvc784-2LV-c | 12 Clock Regions)"]
+        direction TB
+        PS8["Zynq PS8 Cortex-A53 + HP0 DMA<br/>& PCIe x4 Endpoint"]
+        PL["PL Fabric: 288b Dual-Rail Bridge<br/>HOCS Aegis Enclave | V2.5 PID/GEMM/PAM4"]
+        PS8 <-->|AXI4-Stream 250-300 MHz| PL
+    end
+
+    K26 -->|288b Dual-Rail TX/RX + laser_quench_n| DIE
+    HSPI -->|12-Bit Phase-Lock Trim| DIE
+    LSPI -->|4-District Gate| DIE
+    ANA -->|Low-Noise TIA/ADC Bias| DIE
+
+    subgraph DIE["HOCS Flip-Chip Photonic Die (9.93 x 18.87 mm | 156 GDS Cells)"]
+        direction TB
+        SERDES["Dual-Bank Optical I/O Perimeter<br/>1,152 SerDes Lanes | TX/RX DAC & ADC"]
+        VIPPO_D["Si3N4 + 50nm CuO VIPPO Matrix<br/>41,472 Cells | 144 Fibonacci Spirals | ~34.2 ps Flight"]
+        SERDES <-->|4 Laser Districts x 36 Ch| VIPPO_D
+    end
+```
+
+### 3. Core Hardware Subsystems
 
 - **288-Bit Dual-Rail AXI4-Stream Bridge (`V2.0`):** Adapts 128-bit Zynq HP0 DMA traffic into synchronous **288-bit Dual-Rail frames** (`144-bit Bank A` + `144-bit Bank B`) with a **zero-loss skid buffer**, **1-cycle folded IEEE 802.3 CRC32** engine, hardware **Dead-Bus / Saturation / Common-Mode EMI Trash Shield**, 4-district optical power gating (`1,152` SerDes enables), and programmable watchdog recovery.
 - **4-District Thermo-Optic Phase-Lock PID (`12 DSP48E2`):** Continuously drives 12-bit micro-heater DAC trims with anti-windup clamping to hold thermo-optic refractive-index drift (`dn/dT`) within **`±0.08°`**.
@@ -133,7 +187,7 @@ flowchart LR
 
 ---
 
-### 3. Verified Silicon Matrix (`Vivado 2026.1`, `xck26-sfvc784-2LV-c`)
+### 4. Verified Silicon Matrix (`Vivado 2026.1`, `xck26-sfvc784-2LV-c`)
 
 | Build / Verification Flow | Observed Silicon Metrics | Deliverable &amp; Status | Raw Report |
 | :--- | :--- | :--- | :--- |
@@ -145,11 +199,11 @@ flowchart LR
 
 ---
 
-### 4. Aegis Physical Silicon Isolation (`Red / Y2 Moat / Black`)
+### 5. Aegis Physical Silicon Isolation (`Red / Y2 Moat / Black`)
 
 ```mermaid
 flowchart TB
-    RED["RED ZONE — X1Y3:X2Y3<br/>Aegis 144-Bit Enclave + 4.0 ns Laser Quench + CRC32<br/>4,129 Leaf Cells | CONTAIN_ROUTING = 1"]
+    RED["RED ZONE — X1Y3:X2Y3<br/>HOCS Aegis 144-Bit Enclave + 4.0 ns Laser Quench + CRC32<br/>4,129 Leaf Cells | CONTAIN_ROUTING = 1"]
     MOAT["ISOLATION MOAT — X0Y2:X2Y2<br/>0 Crossing Logic Cells Verified Post-Route | WNS = +0.119 ns"]
     BLACK["BLACK ZONE — X0Y0:X2Y1<br/>Public Zynq AXI DMA + Width Converters + SmartConnect<br/>23,474 Leaf Cells"]
     RED ---|"Zero Logic Leakage"| MOAT
@@ -177,7 +231,7 @@ sequenceDiagram
 
 ---
 
-### 5. V3.0 TITAN (`8-Cluster Full-Die Supercomputer`, `12 / 12` Clock Regions)
+### 6. V3.0 TITAN (`8-Cluster Full-Die Supercomputer`, `12 / 12` Clock Regions)
 
 Verified **Vivado 2026.1 OOC Synthesis** (`0` errors): **`21,359 LUTs (18.24%)`** &bull; **`23,043 FFs (9.84%)`** &bull; **`352 DSP48E2 (28.21%)`** &bull; **`32 URAM288 (50.00%)`** &bull; **`32 BRAM36 (22.22%)`** &bull; **`8 × 112G PAM4 = 896 Gbps`**
 
@@ -212,7 +266,7 @@ flowchart LR
 
 ---
 
-### 6. Vivado XSim Hardware Endurance Suites
+### 7. Vivado XSim Hardware Endurance Suites
 
 - **Bridge + VIPPO Photonic Twin Suite:** **`22 / 22 PASS`** (Aegis challenge-response, CRC32, Zero-Loss Skid under heavy stall, Trash Shield, Watchdog recovery).
 - **Photonic Coprocessor Suite (`3,982 ns`):** **`9 / 9 PASS`** (4-District PID convergence `<= 0.08°`, Gemma SiLU GEMM, PAM4 Gray-coding single-bit invariant).

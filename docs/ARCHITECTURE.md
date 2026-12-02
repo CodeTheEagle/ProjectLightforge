@@ -1,10 +1,72 @@
 # LightForge Hardware Architecture
 
-This document summarizes the **Project LightForge (V2.0 / V2.5 / V3.0 TITAN)** hardware architecture targeting the **AMD Xilinx Kria KV260 (`xck26-sfvc784-2LV-c`)** coupled with HOCS Integrated's **144 × 144 Dual-Rail VIPPO (Si₃N₄ + CuO)** photonic crossbar die.
+This document summarizes the **Project LightForge (V2.0 / V2.5 / V3.0 TITAN)** hardware architecture targeting the **AMD Kria K26 SOM / KV260 (`xck26-sfvc784-2LV-c`)** coupled with HOCS Integrated's **144 × 144 Dual-Rail VIPPO (`Si₃N₄ + CuO`)** photonic crossbar die and **custom 4-layer PCIe x4 carrier board**.
 
 ---
 
-## 1. 288-Bit Dual-Rail AXI4-Stream Bridge (`V2.0`)
+## 1. Physical Hardware Stack: Photonic Die, Kria K26 SOM & 4-Layer PCIe Carrier
+
+### 1.1 HOCS Photonic Flip-Chip Die (`HOCS_LIGHTFORGE_V2_SIPH`)
+- **Material & Optical Band:** **Silicon Nitride (`Si₃N₄`) + `50 nm` ALD `CuO` (VIPPO)** photonic waveguides engineered for **`850 nm`** optical operation (`n_g = 2.05`, `v_g = 146.3 µm/ps`, **`~34.2 ps`** flight time across a `5 mm` spiral path; `~204.84 ps` full spiral reference).
+- **Physical Die Footprint:** **`9.93 mm × 18.87 mm`** (`9,929.9 µm × 18,867.0 µm`) Flip-Chip layout (`156` GDSII hierarchy cells, `14.7493 µm` lane pitch, optical fiducial targets `ALIGN_MARK_XBOX`).
+- **Dual-Rail Crossbar Matrix:** **`144 × 144 × 2 = 41,472`** optical multiplier cells (`20,736` per bank across Bank A and Bank B), partitioned into **`4` independent laser power districts** (`36` channels per district, `144` channels total).
+- **Fibonacci Permutation & Electro-Optical I/O:** `144` **Golden-Angle (`137.508°`) Fibonacci spiral** waveguides (`stride 89 mod 144`, `gcd(89, 144) = 1`) paired with dual-bank TX/RX SerDes, DAC, and ADC rings totaling **`1,152` SerDes lanes** (`8` lanes/channel, `288` lanes/district).
+
+### 1.2 AMD Kria K26 SOM (`xck26-sfvc784-2LV-c`)
+- **Compute & Control Fabric:** Zynq UltraScale+ MPSoC integrating quad-core ARM Cortex-A53 (`PS8`) with `128-bit` HP0 AXI DMA and **`12` Programmable Logic clock regions (`X0Y0..X2Y3`)** (`117,120` LUTs, `234,240` FFs, `1,248` DSP48E2, `64` URAM288, `144` BRAM36).
+- **Dual Carrier Compatibility:** Validated both on the **AMD Kria KV260** starter carrier (`250 MHz` turnkey and `300 MHz / 86.4 Gbps` overclock sign-off) and mounted onto the **HOCS Custom 4-Layer PCIe Carrier** via dedicated `VCC_SOM`, `PS_POR_L`, JTAG, UART, and `HOCS_IO` interfaces.
+
+### 1.3 Custom 4-Layer PCIe x4 Carrier Board
+- **Mechanical & Manufacturing Envelope:** Full-height **`200.63 mm × 111.00 mm`** 4-layer PCB (`TopLayer`, `InnerLayer1`, `InnerLayer2`, `BottomLayer`, PTH/NPTH/Via stack) spanning **`231` components** and **`2,047` flying-probe test pins**.
+- **Host Interface:** **PCIe x4** high-speed differential lanes (`PCIE_TX[0..3]_P/N`, `PCIE_RX[0..3]_P/N`) with `12V_IN` server backplane power input.
+- **Noise-Isolated Multi-Domain Power Tree:** Dedicated `VCC_SOM` and `0V85_CORE` supplies alongside physically separated **Digital Rails** (`3V3_SYS`, `1V8_SYS`, `1V2_SYS`) and **Low-Noise Photonic Analog / RX Rails** (`3V3_ANA`, `1V8_ANA`, `3V3_RX_ANA`, `1V8_RX_ANA`) to isolate sensitive photodiode TIA/ADC receivers from high-frequency digital switching noise.
+- **Photonic & Debug Buses:** Dedicated Laser SPI + high-frequency modulation & enables (`LASER_SCLK`, `LASER_SDIO`, `LASER_SEN`, `LASER_HFM`, `LASER_EN1..3`), Thermo-Optic Heater DAC SPI (`DAC_SCLK`, `DAC_DIN`, `DAC_SYNC`), `JTAG` (`TCK/TDI/TDO/TMS`), `UART` (`TX/RX`), and `PS_POR_L`.
+
+```mermaid
+flowchart TB
+    HOST_SYS["Host Server Backplane<br/>PCIe x4 Lanes + 12V_IN Power"] -->|PCIE_TX/RX 0..3 & 12V_IN| PCB
+
+    subgraph PCB["HOCS Custom 4-Layer PCIe Carrier (200.6 x 111.0 mm | 231 Parts | 2,047 Pins)"]
+        direction LR
+        subgraph PWR["Noise-Isolated Multi-Domain Power Tree"]
+            direction TB
+            DIG["Digital System Rails<br/>VCC_SOM | 0V85_CORE | 3V3_SYS | 1V8_SYS | 1V2_SYS"]
+            ANA["Low-Noise Photonic Analog Rails<br/>3V3_ANA | 1V8_ANA | 3V3_RX_ANA | 1V8_RX_ANA"]
+        end
+        subgraph CTRL["Laser, Heater DAC & Debug Interfaces"]
+            direction TB
+            LSPI["Laser Bias & Modulation<br/>LASER_SCLK/SDIO/SEN/HFM + EN1..3"]
+            HSPI["Thermo-Optic Heater Bus<br/>DAC_SCLK | DAC_DIN | DAC_SYNC"]
+            DBG["Bring-Up & Console<br/>JTAG | UART | PS_POR_L | HOCS_IO"]
+        end
+    end
+
+    DIG -->|Clean Core & I/O Power| K26
+    DBG -->|Config & Telemetry| K26
+
+    subgraph K26["AMD Kria K26 SOM (xck26-sfvc784-2LV-c | 12 Clock Regions)"]
+        direction TB
+        PS8["Zynq PS8 Cortex-A53 + HP0 DMA<br/>& PCIe x4 Endpoint"]
+        PL["PL Fabric: 288b Dual-Rail Bridge<br/>HOCS Aegis Enclave | V2.5 PID/GEMM/PAM4"]
+        PS8 <-->|AXI4-Stream 250-300 MHz| PL
+    end
+
+    K26 -->|288b Dual-Rail TX/RX + laser_quench_n| DIE
+    HSPI -->|12-Bit Phase-Lock Trim| DIE
+    LSPI -->|4-District Gate| DIE
+    ANA -->|Low-Noise TIA/ADC Bias| DIE
+
+    subgraph DIE["HOCS Flip-Chip Photonic Die (9.93 x 18.87 mm | 156 GDS Cells)"]
+        direction TB
+        SERDES["Dual-Bank Optical I/O Perimeter<br/>1,152 SerDes Lanes | TX/RX DAC & ADC"]
+        VIPPO_D["Si3N4 + 50nm CuO VIPPO Matrix<br/>41,472 Cells | 144 Fibonacci Spirals | ~34.2 ps Flight"]
+        SERDES <-->|4 Laser Districts x 36 Ch| VIPPO_D
+    end
+```
+
+---
+
+## 2. 288-Bit Dual-Rail AXI4-Stream Bridge (`V2.0`)
 
 - **Native Dual-Rail Framing:** Adapts 128-bit Zynq UltraScale+ PS8 HP0 AXI DMA streams into synchronous **288-bit Dual-Rail optical vectors** (`144-bit Bank A` + `144-bit Bank B`) at `250 MHz` (`72.0 Gbps` nominal, verified up to **`300 MHz` / `86.4 Gbps`**).
 - **Zero-Loss Skid Buffer:** Absorbs arbitrary downstream `m_axis_tready` backpressure stalls without dropping or overwriting a single 288-bit beat.
@@ -26,7 +88,7 @@ flowchart LR
 
 ---
 
-## 2. Aegis Physical Silicon Isolation (`Red / Fence / Black`)
+## 3. Aegis Physical Silicon Isolation (`Red / Fence / Black`)
 
 Using AMD Isolation Design Flow (IDF) Pblock floorplanning on `xck26-sfvc784-2LV-c`:
 
@@ -62,7 +124,7 @@ sequenceDiagram
 
 ---
 
-## 3. Full-SoC V2.5 Unified Photonic Coprocessor Hub
+## 4. Full-SoC V2.5 Unified Photonic Coprocessor Hub
 
 Integrates three hardware coprocessors alongside the 288-bit bridge inside a single routed Zynq UltraScale+ bitstream:
 
@@ -94,7 +156,7 @@ flowchart LR
 
 ---
 
-## 4. LightForge V3.0 TITAN (`8-Cluster Full-Die Supercomputer`)
+## 5. LightForge V3.0 TITAN (`8-Cluster Full-Die Supercomputer`)
 
 Scales LightForge across **all 12 Clock Regions (`X0Y0..X2Y3`)** of the `xck26` silicon:
 
@@ -125,6 +187,6 @@ flowchart LR
 
 ---
 
-## 5. Edge Telemetry & Observability Architecture
+## 6. Edge Telemetry & Observability Architecture
 
 Real-time hardware counters (CRC32 integrity, trash/EMI shields, thermal PID locks, PRBS-31 BER, and Aegis quench events) stream deterministically from Zynq PS8 over standard host DMA and management interfaces into modular streaming telemetry and fleet observability backends.
