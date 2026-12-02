@@ -43,6 +43,6 @@ Scales LightForge across **all 12 Clock Regions (`X0Y0..X2Y3`)** of the `xck26` 
 
 ---
 
-## 5. Cloud Telemetry & Analytics Integration
+## 5. Edge Telemetry & Observability Architecture
 
-Real-time hardware counters (CRC32 integrity, trash/EMI shields, thermal PID locks, PRBS-31 BER, and Aegis quench events) stream from Zynq PS8 to cloud telemetry pipelines (**Kafka / ClickHouse / PostgreSQL**) for cluster-level observability and fleet diagnostics.
+Real-time hardware counters (CRC32 integrity, trash/EMI shields, thermal PID locks, PRBS-31 BER, and Aegis quench events) stream deterministically from Zynq PS8 over standard host DMA and management interfaces into modular streaming telemetry and fleet observability backends.

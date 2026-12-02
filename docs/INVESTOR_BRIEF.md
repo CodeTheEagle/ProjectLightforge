@@ -22,7 +22,7 @@ HOCS Integrated builds a vertically aligned hardware + firmware stack bridging *
 - **Deterministic Edge Efficiency:** Base 288-bit Dual-Rail bridge closes **300 MHz (`86.4 Gbps`)** with **`WNS = +0.017 ns`** (`0` failing endpoints out of `3,390`), while consuming **`2.888 W` at `25°C`** (`Tj = 31.7°C`) and **`3.023 W` in `55°C` edge server rack conditions** (`Tj = 60.6°C`).
 - **Defense-Grade Physical Hardware Moat:** Our Aegis Isolation Flow physically separates sensitive cryptographic key checks and the **`4.0 ns` hardware laser quench interlock (`laser_quench_n`)** across an empty silicon moat (**`0` crossing logic cells in `Y2`**).
 - **Scale-Out Horizon (`V3.0 TITAN`):** Proven in Vivado synthesis & multi-threaded XSim across all **12 Clock Regions** of the `xck26` die with **8 Compute Clusters**, **`352 DSP48E2`**, **`32 URAM288`**, **`32 BRAM36`**, and **`8 × 112G PAM4` (`896 Gbps` aggregate)**.
-- **Cloud Telemetry Readiness:** Built to emit continuous optical health, thermal lock, CRC32 integrity, and hardware security events directly into cloud streaming & analytics pipelines (**Apache Kafka, ClickHouse, PostgreSQL**).
+- **Cloud Telemetry Readiness:** Built to emit continuous optical health, thermal lock, CRC32 integrity, and hardware security events directly into high-throughput edge telemetry &amp; fleet observability pipelines.
 
 ---
 

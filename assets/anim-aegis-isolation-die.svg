@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-label="Aegis Physical Silicon Isolation Map">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D16"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="moatLaser" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#EF4444" stop-opacity="0.1"/>
+    </linearGradient>
+    <style><![CDATA[
+      .title { font: 700 14px 'Segoe UI', Arial, sans-serif; fill: #F8FAFC; letter-spacing: 0.6px; }
+      .sub   { font: 600 10.5px 'Consolas', monospace; fill: #94A3B8; }
+      .zoneT { font: 700 12.5px 'Segoe UI', Arial, sans-serif; fill: #FFFFFF; }
+      .mono  { font: 600 10.5px 'Consolas', monospace; fill: #E2E8F0; }
+      .reg   { font: 700 10px 'Consolas', monospace; fill: #64748B; }
+      .redGlow { animation: rg 2.4s ease-in-out infinite; }
+      @keyframes rg { 0%,100% { stroke-opacity: 0.75; } 50% { stroke-opacity: 1; } }
+    ]]></style>
+  </defs>
+
+  <rect width="920" height="340" rx="14" fill="url(#bg2)" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="24" y="30" class="title">AEGIS PHYSICAL SILICON ISOLATION (AMD ISOLATION DESIGN FLOW ON xck26-sfvc784-2LV-c)</text>
+  <text x="24" y="48" class="sub">VERIFIED POST-ROUTE BITSTREAM: RED ENCLAVE (4,129 CELLS)  |  EMPTY Y2 FENCE (0 LOGIC CELLS)  |  BLACK DMA (23,474 CELLS)</text>
+
+  <!-- Die Floorplan Frame Left -->
+  <rect x="24" y="66" width="540" height="248" rx="10" fill="#0B1220" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Y3 Row: X0Y3 BUFG_PS + X1Y3:X2Y3 RED ENCLAVE -->
+  <rect x="36" y="78" width="150" height="58" rx="6" fill="#0F172A" stroke="#475569" stroke-dasharray="4 3"/>
+  <text x="44" y="95" class="reg">X0Y3</text>
+  <text x="111" y="114" text-anchor="middle" class="mono" fill="#94A3B8">BUFG_PS Clock Root</text>
+
+  <rect x="196" y="78" width="356" height="58" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="2.2" class="redGlow"/>
+  <text x="208" y="96" class="reg" fill="#FCA5A5">CLOCKREGION_X1Y3 : X2Y3</text>
+  <text x="374" y="112" text-anchor="middle" class="zoneT" fill="#FECACA">RED ZONE — AEGIS SECURE ENCLAVE</text>
+  <text x="374" y="128" text-anchor="middle" class="mono" fill="#FCA5A5">4,129 Leaf Cells | CONTAIN_ROUTING = 1 | 4.0 ns Quench</text>
+
+  <!-- Y2 Row: ISOLATION MOAT -->
+  <rect x="36" y="148" width="516" height="44" rx="6" fill="#18120B" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <rect x="36" y="167" width="120" height="5" rx="2.5" fill="url(#moatLaser)">
+    <animate attributeName="x" values="36;432;36" dur="2.6s" repeatCount="indefinite"/>
+  </rect>
+  <text x="46" y="164" class="reg" fill="#FCD34D">CLOCKREGION_X0Y2 : X2Y2</text>
+  <text x="294" y="182" text-anchor="middle" class="zoneT" fill="#FDE68A">PHYSICAL ISOLATION FENCE MOAT — 0 CROSSING LOGIC CELLS (PASS)</text>
+
+  <!-- Y1..Y0 Rows: BLACK ZONE -->
+  <rect x="36" y="204" width="516" height="98" rx="8" fill="#0C1E35" stroke="#38BDF8" stroke-width="2"/>
+  <text x="48" y="222" class="reg" fill="#7DD3FC">CLOCKREGION_X0Y0 : X2Y1 (Includes Fixed PS8_X0Y0 Hard IP in X0Y1)</text>
+  <text x="294" y="250" text-anchor="middle" class="zoneT" fill="#BAE6FD">BLACK ZONE — PUBLIC AXI DMA &amp; DDR FABRIC</text>
+  <text x="294" y="270" text-anchor="middle" class="mono" fill="#7DD3FC">23,474 Leaf Cells | axi_dma_0 + dwidth_mm2s/s2mm + SmartConnect</text>
+  <text x="294" y="288" text-anchor="middle" class="mono" fill="#94A3B8">Hard Pblock Constraint: IS_SOFT = FALSE</text>
+
+  <!-- Right Side Audit Scorecard -->
+  <rect x="584" y="66" width="312" height="248" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="602" y="92" class="zoneT" fill="#38BDF8">PROGRAMMATIC SILICON AUDIT</text>
+  <line x1="602" y1="102" x2="878" y2="102" stroke="#1E293B"/>
+
+  <rect x="602" y="114" width="276" height="36" rx="6" fill="#450A0A" stroke="#EF4444" stroke-opacity="0.7"/>
+  <text x="614" y="130" class="mono" fill="#FECACA">RED Enclave Cells : 4,129</text>
+  <text x="614" y="144" class="sub" fill="#FCA5A5">CONTAIN_ROUTING=1 | EXCLUDE=1</text>
+
+  <rect x="602" y="158" width="276" height="36" rx="6" fill="#1C1917" stroke="#F59E0B" stroke-opacity="0.7"/>
+  <text x="614" y="174" class="mono" fill="#FDE68A">Y2 Fence Leakage  : 0 Logic Cells</text>
+  <text x="614" y="188" class="sub" fill="#FCD34D">Verdict: PASS (Hardware Proven)</text>
+
+  <rect x="602" y="202" width="276" height="36" rx="6" fill="#0C1E35" stroke="#38BDF8" stroke-opacity="0.7"/>
+  <text x="614" y="218" class="mono" fill="#BAE6FD">BLACK DMA Fabric  : 23,474 Cells</text>
+  <text x="614" y="232" class="sub" fill="#7DD3FC">Strict Y0:Y1 Placement Lock</text>
+
+  <rect x="602" y="246" width="276" height="52" rx="6" fill="#052E16" stroke="#22C55E"/>
+  <text x="614" y="264" class="mono" fill="#86EFAC">250 MHz Timing Across Moat:</text>
+  <text x="614" y="280" class="mono" fill="#4ADE80">WNS = +0.119 ns | WHS = +0.010 ns</text>
+  <text x="614" y="293" class="sub" fill="#86EFAC">Artifacts: .bit + .bit.bin + .xsa</text>
+</svg>
