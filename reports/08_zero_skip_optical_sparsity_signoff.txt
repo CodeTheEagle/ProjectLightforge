@@ -1,0 +1,42 @@
+================================================================================
+ HOCS ZERO-SKIP DYNAMIC OPTICAL SPARSITY - POST-ROUTE & GATE-LEVEL SDF SIGN-OFF
+================================================================================
+ Target Silicon        : AMD Xilinx Kria K26 / KV260 (xck26-sfvc784-2LV-c @ 250 MHz)
+ Architecture          : Dynamic Optical Sparsity Gate + Pipelined Gemma GEMM
+ Verification Tools    : Vivado 2026.1 Post-Route P&R + XSim RTL & Slow/Fast SDF
+================================================================================
+
+[1] POST-ROUTE TIMING, DRC & SILICON UTILIZATION (250 MHz / 4.000 ns)
+--------------------------------------------------------------------------------
+  * Setup Slack (WNS)          : +0.329 ns (0 failing endpoints)
+  * Hold Slack  (WHS)          : +0.112 ns (0 failing endpoints)
+  * Post-Route DRC             : 0 violations (Clean)
+  * Total Subsystem Resources  : 2,560 CLB LUTs | 1,456 CLB Flip-Flops | 0 DSP
+  * Zero-Skip Gate Overhead    : Only 255 LUTs & 263 Flip-Flops (0.22% of xck26)
+
+[2] 3-REGIME POST-ROUTE DYNAMIC POWER & VCSEL DUTY-CYCLE REDUCTION
+--------------------------------------------------------------------------------
+  * Dense Baseline (0% Sparse) : 0.056 W dynamic logic | 100.0% VCSEL duty
+  * 50.0% Sparse LLM Regime    : 0.032 W dynamic logic (-42.9%) | 50.0% VCSEL duty
+  * 62.5% Sparse Gemma Regime  : 0.026 W dynamic logic (-53.6%) | 37.5% VCSEL duty
+                                 (62.5% dynamic VCSEL laser duty-cycle saved)
+
+[3] HARDWARE VERIFICATION SIGN-OFF: 30 / 30 PASS (0 FAIL)
+--------------------------------------------------------------------------------
+  * Behavioral RTL (XSim)             : 10 / 10 PASS (0 FAIL)
+  * Post-Route SDF SLOW (-sdfmax)     : 10 / 10 PASS (0 FAIL)
+  * Post-Route SDF FAST (-sdfmin)     : 10 / 10 PASS (0 FAIL)
+
+[4] VERIFIED HARDWARE CAPABILITIES ACROSS ALL 3 CORNERS
+--------------------------------------------------------------------------------
+  [1] Reset & idle dark-state VCSEL optical laser gating (zero idle emissions)
+  [2] Dense 0% sparse bit-exact INT8 output parity (Linear, ReLU, Piecewise SiLU)
+  [3] 50.0% sparse execution: 0 LSB parity error, 50% VCSEL laser duty reduction
+  [4] 62.5% LLM sparse execution: 0 LSB parity error, 62.5% laser duty saved
+  [5] All-zero row fast-path: 100% tile & accumulator bypass (0 laser fires)
+  [6] Last-tile zero flush: preserves exact row outputs when trailing tiles drop
+  [7] Granular per-district 1-cycle (4.0 ns) dynamic VCSEL gate masking (4-ch grp)
+  [8] Programmable near-zero deadband threshold skipping sub-threshold noise
+  [9] Unconditional Ring -1 Aegis override: 1-cycle (4.0 ns) laser quench priority
+ [10] Sustained 1,024-tile mixed-sparsity endurance (21,233,664 equivalent MACs)
+================================================================================
