@@ -1,0 +1,191 @@
+<div align="center">
+
+<img src="assets/hocs-integrated-logo.jpg" alt="HOCS Integrated - BEYOND SILICON." width="340" />
+
+<h2>OXPU: Hybrid Optical-Electronic AI Compute Architecture</h2>
+
+<p>
+  <strong>Pre-Seed Deep-Tech Silicon &middot; Full-SoC V2.5 &amp; V3.0 TITAN Post-Route</strong><br/>
+  <strong>Release:</strong> <code>v2.5.0</code> &middot;
+  <strong>Founders:</strong> Muhammed Yusuf Çobanoğlu (CEO), Sinan Taşdelen (COO), Mikail Yusuf Urğun (CSO), Mert Poyraz Akcan (CTO)<br/>
+  <a href="mailto:yusuf@hocsintegrated.com"><strong>yusuf@hocsintegrated.com</strong></a> &bull;
+  <a href="https://hocsintegrated.com"><strong>hocsintegrated.com</strong></a>
+</p>
+
+<p>
+  <a href="docs/WHITEPAPER_OXPU_OVERVIEW.md"><strong>Whitepaper</strong></a> &middot;
+  <a href="docs/DATASHEET.md"><strong>Datasheet</strong></a> &middot;
+  <a href="docs/ARCHITECTURE.md"><strong>Architecture</strong></a> &middot;
+  <a href="docs/TITAN_V3_SCALE_OUT.md"><strong>V3.0 TITAN</strong></a> &middot;
+  <a href="docs/BENCHMARKS.md"><strong>Benchmarks</strong></a> &middot;
+  <a href="docs/VERIFICATION_METHODOLOGY.md"><strong>Verification</strong></a> &middot;
+  <a href="docs/FAQ_INVESTORS.md"><strong>Investor FAQ</strong></a> &middot;
+  <a href="SECURITY.md"><strong>Security</strong></a>
+</p>
+
+</div>
+
+---
+
+### Post-Route Silicon Proofs (AMD Vivado 2026.1 Device View)
+
+<div align="center">
+  <img src="assets/vivado_xck26_v25_routed_die.png" alt="AMD Vivado v2026.1 Post-Route Device View - Full-SoC V2.5 on xck26 at 250 MHz" width="100%" />
+  <p><sub><em>Full-SoC V2.5 on <code>xck26-sfvc784-2LV-c</code> at 250 MHz (<code>WNS +0.079 ns</code>, 12,714 LUTs / 10.86%): ~89% of die fabric remains unpopulated headroom. UI chrome, paths, and hierarchy labels are omitted.</em></sub></p>
+</div>
+
+<div align="center">
+  <img src="assets/vivado_xck26_titan_8cluster_die.png" alt="AMD Vivado v2026.1 Post-Route Device View - V3.0 TITAN 8-Cluster Full Die across 12 Clock Regions" width="100%" />
+  <p><sub><em>V3.0 TITAN 8-Cluster Full-Die Post-Route P&amp;R across all 12 Clock Regions of <code>xck26-sfvc784-2LV-c</code> (22,494 LUTs / 19.21%, 352 DSP48E2, 32 URAM288, 32 BRAM36, 0 DRC errors, 143.37 MHz Fmax). UI chrome and hierarchy labels are omitted.</em></sub></p>
+</div>
+
+| Full-SoC V2.5 Closure (250 MHz) | Gate-Level SDF &amp; Cross-ISA | Physical Security &amp; Failover | V3.0 TITAN Full-Die Post-Route |
+| :---: | :---: | :---: | :---: |
+| **Closed (0 / 51,685 Fail)** | **80/80 + 30/30 + 30/30 SDF** | **0 Cross-Moat Cells** | **12/12 Regions (0 DRC Errors)** |
+| `WNS +0.079 ns` \| `WHS +0.010 ns` \| 2.902 W | Slow (`-sdfmax`) &amp; Fast (`-sdfmin`) + `RV64` 12/12 | Red 4,129 \| Moat 0 \| 4.0 ns Quench &amp; Failover | 22,494 LUTs (80.79% Free) \| 352 DSP \| 32 URAM \| 143.37 MHz |
+
+---
+
+## 1. Engineering Thesis &amp; `Project LightForge`
+
+<div align="center">
+  <img src="assets/lightforge-logo.png" alt="Project LightForge" width="260" />
+</div>
+
+**HOCS Integrated** (*Beyond Silicon.*) builds **OXPU (Optical Crossbar Processing Unit)** to resolve three structural bottlenecks in high-density AI compute:
+
+1. **Copper Interconnect Power:** Moving tensor operands over electrical traces consumes more switching energy and heat than matrix arithmetic.
+2. **Thermo-Optic Phase Drift:** A 50 C rack swing induces > 2,590 deg of waveguide phase drift (*dn/dT*), requiring continuous sub-degree hardware tracking.
+3. **Physical Security &amp; Fault Resilience:** Host software cannot catch sub-microsecond probing, fault injection, or optical emitter degradation in real time.
+
+**Project LightForge (V2.0 / V2.5 / V3.0 TITAN)** couples an 850 nm VCSEL + 200 mm CMOS-compatible Si3N4 **VIPPO** (*Vertically Integrated Packaging Photonic Optics*) 144 x 144 Dual-Rail crossbar with a deterministic AMD Xilinx Kria K26 (`xck26-sfvc784-2LV-c`) digital control plane running `PhotonX-OS` (`ARM64` + `RV64IMAC`) and `LSS-6D` over a fabricated Rev 1 4-layer FR-4 PCIe carrier board.
+
+> **IP Firewall &amp; NDA Access:** This public repository (`CodeTheEagle/ProjectLightforge`, `v2.5.0`) publishes sanitized Vivado 2026.1, Post-Route Gate-Level SDF, and QEMU `RV64` reports plus black-box architectural monographs. Core Verilog RTL, `.xdc` constraints, Flip-Chip GDSII layouts, 4-layer PCB Gerbers/BOM, register maps, keys, and `PhotonX-OS` / `LSS-6D` sources remain protected inside **`CodeTheEagle/HocsIntegrated`**. Read-only NDA access: [yusuf@hocsintegrated.com](mailto:yusuf@hocsintegrated.com).
+
+---
+
+## 2. Due-Diligence Highlights
+
+- **Full-SoC V2.5 250 MHz Timing Closure (5 Cores On-Die):** Closed together in Vivado 2026.1 (`WNS +0.079 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns`, `0 / 51,685` failing endpoints, 2.902 W), shipping `.bit`, `Bootgen v2026.1` byte-swapped `.bit.bin`, `.xsa`, `.hwh`, and KV260 `xmutil` bundle ([`04`](reports/04_full_soc_v25_scorecard.txt)).
+- **80/80 Gate-Level SDF + 12/12 `RV64` Parity:** Passed 7 hardware suites across Slow (`-sdfmax`) and Fast (`-sdfmin`) netlists (tamper quench, 134.16M Gemma optical MACs, 25 to 75 C 14-bit `Mod-360` PID) plus 44/44 post-closure regression and 12/12 `PhotonX-OS RV64IMAC` QEMU parity ([`06`](reports/06_gate_level_sdf_and_qemu_signoff.txt)).
+- **6-Layer `HOCS Aegis` + `Ring -1` Silicon Supervisor:** 4-stage `HOCS-Boot` locks PMP/EL3 key protection beneath `PhotonX-OS` (`Ring 0`), trapping `mcause=2` / `mcause=5` privilege breaches into the 4.0 ns laser quench (`12/12 PASS`, [`07`](reports/07_ring_m1_supervisor_signoff.txt); physical silicon moat `0` crossing cells, [SECURITY.md](SECURITY.md)).
+- **`Zero-Skip` Dynamic Optical Sparsity (250 MHz Closed, 30/30 SDF):** 1-cycle per-district VCSEL laser gate and zero-row fast-path close at 250 MHz (`WNS +0.329 ns`, `WHS +0.112 ns`, `255` LUT / `263` FF overhead = 0.22% of die), cutting dynamic logic power 42.9%-53.6% (0.056 W -> 0.026 W) and VCSEL duty 50.0%-62.5% with `0 LSB` error ([`08`](reports/08_zero_skip_optical_sparsity_signoff.txt)).
+- **Self-Healing Optical Failover (250 MHz Closed, 30/30 SDF):** 1-cycle (4.0 ns) channel quarantine and zero-drop circular failover across 1/2/3-district faults + 4/4 dark fail-safe (`WNS +1.475 ns`, `WHS +0.114 ns`, `65` LUTs, `278` FFs, 0.291 W, [`09`](reports/09_self_healing_optical_failover_signoff.txt)).
+- **V3.0 TITAN 8-Cluster Full-Die Post-Route (All 12 Clock Regions):** Routed cleanly across `X0Y0..X2Y3` using 22,494 LUTs (19.21%, 80.79% free), 25,133 FFs (10.73%), 352 DSP48E2 (28.21%), 32 URAM288 (50.00%), 32 BRAM36 (22.22%), `0` DRC errors, `WHS +0.055 ns`, `143.37 MHz` Fmax (`WNS -0.308 ns` vs 150 MHz), `8/8` XSim stress PASS, and 0.849 W (25 C) / 1.239 W (75 C) ([`10`](reports/10_v30_titan_fulldie_postroute_signoff.txt)).
+- **Rev 1 Carrier PCB & Patent Filing:** Bare 4-layer FR-4 PCIe carrier fabricated (PCI-SIG Gen2 & IPC-2152 SI/via pass); National patent application filed with international PCT planned.
+
+| Scaling Dimension | Verified Today (Rev 1 / V2.5) | Scale-Out (V3.0 TITAN &amp; Gen-2) | Architecture Basis |
+| :--- | :--- | :--- | :--- |
+| **AI Model Width (`d_model`)** | 144 native; 1,152 (`8 x 144`, 134.16M MACs) | 2,048 / 4,096 / 8,192+ streaming tiles | `32` URAM288 + `32` BRAM36 on-die accumulation |
+| **Compute &amp; Memory Fabric** | 12,714 LUT (10.86%), 12 DSP, 72-86.4 Gbps | 22,494 LUT (19.21%), 352 DSP, 896 Gbps optical cap | 80.79% of K26 LUTs remain free across 12 regions |
+| **Host Interface** | Kria K26 SoM (PCIe Gen2 x4 bring-up) | PCIe Gen4/Gen5 x8-x16 FPGA/ASIC + 4U mesh | Unchanged 288b AXI &amp; `LSS-6D` DMA ring ABI |
+| **Thermal Operating Swing** | 25 to 75 C (> 2,590 deg locked `<= +/- 0.08 deg`) | Rack 55-75 C (< 4 W V2.5 / 1.24 W TITAN) | 14-bit `Mod-360` PID + automatic 360-deg flyback |
+| **Wafer &amp; Packaging** | Flip-Chip GDSII (200 mm Si3N4) + Bare FR-4 PCB | 200 mm MPW -> pilot wafer lots + Gen-2 PMICs | Decoupled passive Si3N4 + commodity 850 nm VCSELs |
+
+---
+
+## 3. Architecture &amp; Hardware Stack
+
+### 3.1 End-to-End Hybrid Compute Pipeline
+
+```mermaid
+flowchart LR
+    PS["Kria K26 PS8 + PhotonX-OS<br/>ARM64 / RV64 Microkernel & AXI DMA"] -->|"AXI4-Stream 128b to 288b Dual-Rail"| BR["288-Bit Dual-Rail Bridge<br/>HOCS Aegis & Integrity Shield"]
+    BR -->|"Zero-Loss Skid + CRC32 + Failover"| DIE["850 nm VCSEL 144x144 VIPPO<br/>Optical Crossbar (Patent-Pending)"]
+    BR -->|"Isolated Pipeline + 4.0 ns Quench"| HUB["Full-SoC V2.5 Hub (Closed at 250 MHz)<br/>14-Bit Mod-360 PID + Gemma GEMM + 112G PAM4"]
+    HUB --> PID["14-Bit Mod-360 PID<br/>25 to 75 C Lock (<= +-0.08 deg)"]
+    HUB --> GEMM["Zero-Skip + Gemma 1152 GEMM<br/>& Piecewise SiLU INT8 Tiler"]
+    HUB --> PAM4["112G PAM4 Gray-Coded<br/>PRBS-31 BER Engine"]
+```
+
+### 3.2 Silicon-to-Board Stack
+
+| Hardware Layer | Physical Identity &amp; Envelope | Key Interfaces &amp; Design |
+| :--- | :--- | :--- |
+| **Photonic Flip-Chip Die** *(Private IP)* | 200 mm CMOS-compatible Si3N4 reticle | 850 nm VCSEL arrays vertically coupled onto Si3N4 (proprietary EO stack under NDA), 144 x 144 Dual-Rail crossbar (4 districts x 36 ch), TX/RX SerDes, DAC/ADC rings |
+| **Compute &amp; Control SoM** | AMD Xilinx Kria K26 (`xck26-sfvc784-2LV-c`, 12 Clock Regions) | Quad Cortex-A53 PS8 + 128-bit HP0 AXI DMA, 117,120 LUTs, 234,240 FFs, 1,248 DSP48E2, 64 URAM288, 144 BRAM36, `Bootgen v2026.1` `xmutil` bundle |
+| **Carrier PCIe PCB** *(Bare PCB Built)* | Standard PCIe 4-layer FR-4 (epoxy-filled via-in-pad + PTH) | PCIe Gen2 x4 (PCI-SIG impedance pass) + IPC-2152 via resonance `> 6.8 GHz`; physically separated Digital System vs Low-Noise Analog/RX rails |
+
+```mermaid
+flowchart TB
+    L1["Layer 1: 850 nm VCSEL Optical Excitation & Coupling<br/>4 Power Districts x 36 Ch = 144 Channels | High-Freq Modulation & Bias"]
+    L2["Layer 2: Programmable Photonic Waveguide Plane<br/>200 mm CMOS-Compatible Si3N4 + Proprietary EO Stack | 144x144 Dual-Rail Crossbar"]
+    L3["Layer 3: Flip-Chip Electro-Optical I/O & Thermo-Optic Trim<br/>Dual-Bank TX/RX SerDes | DAC/ADC Rings | 14-Bit Mod-360 Trim (<= +-0.08 deg)"]
+    L4["Layer 4: Fabricated Rev 1 4-Layer FR-4 Carrier & Kria K26 SoM (xck26)<br/>Noise-Isolated Analog/Digital Domains | Full-SoC V2.5 Closed at 250 MHz | HOCS Aegis"]
+    L1 -->|"Vertical Optical Coupling"| L2
+    L2 -->|"Flip-Chip Electro-Optical Bonds"| L3
+    L3 -->|"Differential Signals & Heater SPI"| L4
+```
+
+---
+
+## 4. Verified Silicon &amp; Gate-Level Matrix (Vivado 2026.1 + XSim SDF + QEMU)
+
+| Build / Verification Flow | Observed Metrics | Deliverable &amp; Status | Raw Report |
+| :--- | :--- | :--- | :--- |
+| **Full-SoC V2.5 (250 MHz, 5 Cores)** | `WNS +0.079 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns` (`0 / 51,685` fail), 12,714 LUTs (10.86%), 18,084 FFs, 5 BRAM, 12 DSP, 2.902 W | Closed `.bit` / `.bit.bin` / `.xsa` / `.hwh` + `xmutil` | [`04`](reports/04_full_soc_v25_scorecard.txt) |
+| **KV260 Base 288b SoC (250 MHz)** | `WNS +0.170 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns` (`0 / 45,678` fail), 8,825 LUTs (7.54%), 2.888 W (*T*<sub>j</sub> = 31.7 C) | Routed `.bit` / `.xsa` / `.hwh` | [`01`](reports/01_kv260_signoff_report.txt) |
+| **Fmax Overclock Sweep (300 MHz)** | 300 MHz (86.4 Gbps) PASS (`WNS +0.017 ns`, `WHS +0.062 ns`, Fmax 301.6 MHz, `0 / 3,390` fail) | Routed 300 MHz Checkpoint | [`02`](reports/02_fmax_overclock_scorecard.txt) |
+| **HOCS Aegis Physical Isolation (`IDF`)** | Red Enclave: 4,129-4,207 cells \| Silicon Moat: 0 crossing cells \| Black Fabric: 23,474 \| `WNS +0.119/+0.135 ns` | Routed `.bit` + Moat Audit PASS | [`03`](reports/03_aegis_isolation_scorecard.txt) |
+| **3-Corner Thermal &amp; Congestion** | 25 C: 2.958 W (31.9 C) \| 55 C: 3.094 W (60.7 C) \| 75 C: 3.645 W (98.3 C < 100 C trip) | Post-Route Power &amp; Congestion | [`05`](reports/05_thermal_congestion_scorecard.txt) |
+| **7-Suite Gate-Level SDF &amp; `RV64` QEMU** | `80 / 80 PASS` SDF Slow/Fast (tamper quench, 134.16M MACs, 896G TITAN, 25->75 C PID) + `44/44` RTL + `12/12` `RV64` | Full Hardware Sign-Off | [`06`](reports/06_gate_level_sdf_and_qemu_signoff.txt) |
+| **Ring -1 Supervisor (`HOCS-Boot`)** | `12 / 12 PASS` (`RV64IMAC` QEMU): 4-stage boot, PMP lock, live `mcause=2/5` trap -> 4.0 ns quench | Hardware Privilege Isolation | [`07`](reports/07_ring_m1_supervisor_signoff.txt) |
+| **Zero-Skip Optical Sparsity (250 MHz)** | `WNS +0.329 ns`, `WHS +0.112 ns`, `30 / 30` RTL &amp; SDF Slow/Fast, -53.6% logic power, -62.5% VCSEL duty (`0 LSB` err) | Closed Subsystem &amp; Power Audit | [`08`](reports/08_zero_skip_optical_sparsity_signoff.txt) |
+| **Self-Healing Optical Failover (250 MHz)** | `WNS +1.475 ns`, `WHS +0.114 ns`, `30 / 30` RTL &amp; SDF Slow/Fast, 65 LUTs / 278 FFs, 1-cycle (4.0 ns) zero-drop quarantine | Closed Subsystem &amp; Failover SDF | [`09`](reports/09_self_healing_optical_failover_signoff.txt) |
+| **V3.0 TITAN Full-Die Post-Route (12/12 Regions)** | 22,494 LUTs (19.21%), 25,133 FFs, 352 DSP, 32 URAM, 32 BRAM, `0` DRC errors, `WHS +0.055 ns`, 143.37 MHz Fmax (`8/8` XSim) | Routed 12-Region Checkpoint &amp; Die | [`10`](reports/10_v30_titan_fulldie_postroute_signoff.txt) |
+
+---
+
+## 5. Curated Reading Tracks &amp; Technical Library (`26` References + `10` Sign-Off Reports)
+
+### Recommended Reading Paths by Role
+- **Investors, Incubator Screening Committees &amp; VC Partners:** Start with the [16-Pillar Institutional Diligence Dossier](docs/INSTITUTIONAL_DILIGENCE_DOSSIER.md) and flagship [OXPU Whitepaper](docs/WHITEPAPER_OXPU_OVERVIEW.md), review the [Executive Investor Brief](docs/INVESTOR_BRIEF.md) and [Semiconductor Datasheet](docs/DATASHEET.md), then inspect [Scaling &amp; Economics](docs/SCALABILITY.md), [Deployment Profiles](docs/TCO_AND_DEPLOYMENT_PROFILES.md), and the [44-Question Diligence FAQ](docs/FAQ_INVESTORS.md).
+- **Silicon, FPGA &amp; Photonic Architects:** Read [Hardware Architecture](docs/ARCHITECTURE.md), [Optical Physics &amp; VIPPO](docs/OPTICAL_PHYSICS_AND_VIPPO.md), [Vivado Timing Closure Case Study](docs/TIMING_CLOSURE_CASE_STUDY.md), [Thermo-Optic Physics &amp; Reliability](docs/THERMAL_PHYSICS_AND_RELIABILITY.md), [High-Speed Signaling &amp; 112G PAM4](docs/HIGH_SPEED_SIGNALING_AND_PAM4.md), and [V3.0 TITAN Scale-Out](docs/TITAN_V3_SCALE_OUT.md).
+- **Security Auditors &amp; ML Infrastructure Engineers:** Review [Security Policy &amp; Aegis](SECURITY.md), [Security Threat Model](docs/SECURITY_THREAT_MODEL.md), [PhotonX-OS &amp; LSS-6D](docs/PHOTONX_OS_AND_LSS6D.md), [Transformer Mapping &amp; Optical Tiling](docs/TRANSFORMER_MAPPING_AND_TILING.md), [Fault Tolerance &amp; Zero-Skip Sparsity](docs/FAULT_TOLERANCE_AND_SPARSITY.md), and [Host Developer &amp; Linux Integration](docs/DEVELOPER_AND_INTEGRATION_GUIDE.md).
+
+### Core Architecture, Physics &amp; Hardware Monographs
+| Document | Audience | Contents |
+| :--- | :---: | :--- |
+| [docs/WHITEPAPER_OXPU_OVERVIEW.md](docs/WHITEPAPER_OXPU_OVERVIEW.md) | **All Technical Readers** | System-level OXPU whitepaper: copper energy asymmetry, hybrid execution model, `VIPPO`, `Mod-360`, `Aegis` &amp; Gen-1 to Gen-3 scale |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | **Hardware &amp; Systems Engineers** | Vertical stack: 850 nm VIPPO die, K26 SoM, fabricated Rev 1 FR-4 carrier, `PhotonX-OS`, `LSS-6D`, `Mod-360`, Sparsity, Failover &amp; TITAN |
+| [docs/OPTICAL_PHYSICS_AND_VIPPO.md](docs/OPTICAL_PHYSICS_AND_VIPPO.md) | **Photonic &amp; Packaging Architects** | Interconnect energy physics, 850 nm VCSEL + 200 mm Si3N4 VIPPO decoupling, KGD yield model, Dual-Rail differential signaling &amp; `Mod-360` flyback |
+| [docs/TRANSFORMER_MAPPING_AND_TILING.md](docs/TRANSFORMER_MAPPING_AND_TILING.md) | **ML Systems Architects** | Mapping Transformers (`144` to `8,192`-dim) onto `144 x 144` passes, Piecewise SiLU/`INT8`, prefill vs decode SRAM caching &amp; `Zero-Skip` savings |
+| [docs/HIGH_SPEED_SIGNALING_AND_PAM4.md](docs/HIGH_SPEED_SIGNALING_AND_PAM4.md) | **High-Speed SerDes Engineers** | `288-bit` zero-loss skid buffering (`301.6 MHz`), single-cycle CRC32, Dead-Bus/Sat/EMI shield, Gray-coded `112G PAM4` &amp; `PRBS-31` telemetry |
+| [docs/THERMAL_PHYSICS_AND_RELIABILITY.md](docs/THERMAL_PHYSICS_AND_RELIABILITY.md) | **Thermal &amp; Fleet Engineers** | *dn/dT* phase physics (`> 2,590 deg` drift), `Mod-360` auto flyback (`<= +/- 0.08 deg`), 3-corner air-cooled thermal budgets &amp; 1-cycle failover uptime |
+| [docs/TIMING_CLOSURE_CASE_STUDY.md](docs/TIMING_CLOSURE_CASE_STUDY.md) | **FPGA Implementation Engineers** | Full Vivado 2026.1 closure log (`-5.051 -> +0.079 ns`), pipeline cuts, subsystem closure margins &amp; 12-region V3.0 TITAN routing analysis |
+| [docs/FAULT_TOLERANCE_AND_SPARSITY.md](docs/FAULT_TOLERANCE_AND_SPARSITY.md) | **Silicon &amp; Reliability Engineers** | `Zero-Skip` dynamic VCSEL gating (`-53.6%` logic power, `-62.5%` laser duty) and `Self-Healing` 1-cycle (`4.0 ns`) district quarantine &amp; failover |
+| [docs/TITAN_V3_SCALE_OUT.md](docs/TITAN_V3_SCALE_OUT.md) | **Scale-Out &amp; SoC Architects** | 8-cluster, 12-region post-route die map (`19.21%` LUTs, `352` DSP, `32` URAM, `0` DRC, `143.37 MHz` Fmax), Rev-2 pipeline path &amp; Gen-2/Gen-3 rack scaling |
+| [docs/HARDWARE_BRINGUP_AND_QUALIFICATION.md](docs/HARDWARE_BRINGUP_AND_QUALIFICATION.md) | **Board &amp; Test Engineers** | Rev 1 4-layer FR-4 PCB compliance (`PCI-SIG Gen2`, `IPC-2152 > 6.8 GHz`), isolated power domains, 4-gate bench bring-up &amp; `Bootgen` bundle |
+
+### System Software, Security, Verification &amp; Reports
+| Document | Audience | Contents |
+| :--- | :---: | :--- |
+| [docs/PHOTONX_OS_AND_LSS6D.md](docs/PHOTONX_OS_AND_LSS6D.md) | **Kernel &amp; Compiler Engineers** | 4-stage `HOCS-Boot`, 5-level (`Ring -1` to `Ring 3` incl. RO `Ring 2` telemetry) hierarchy, `LSS-6D`, `64B` DMA &amp; `RV64`/`ARM64` parity |
+| [docs/DEVELOPER_AND_INTEGRATION_GUIDE.md](docs/DEVELOPER_AND_INTEGRATION_GUIDE.md) | **ML Infrastructure Engineers** | Standard Linux `xmutil` &amp; UIO zero-copy memory mapping, PyTorch/ONNX graph partitioner, bounded watchdog recovery &amp; cross-ISA portability |
+| [SECURITY.md](SECURITY.md) | **Security &amp; Audit** | 6-layer `HOCS Aegis` + `Ring -1` security architecture, Silicon Moat Device View (`0` crossing cells), `4.0 ns` quench &amp; NDA policy |
+| [docs/SECURITY_THREAT_MODEL.md](docs/SECURITY_THREAT_MODEL.md) | **Security Architects &amp; Auditors** | 6-vector threat matrix (Ring 3 escape, Ring 0 tamper, DMA probing, fault injection, bypass, thermal) mapped to verified SDF/QEMU evidence |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | **Hardware Engineers** | Vivado 2026.1 timing progression, resource utilization, multi-corner power/thermal, SDF Slow/Fast, `RV64` &amp; carrier SI tables |
+| [docs/VERIFICATION_METHODOLOGY.md](docs/VERIFICATION_METHODOLOGY.md) | **Principal Engineers &amp; Auditors** | 5-tier verification pyramid: RTL (`44/44`), P&amp;R (`+0.079 ns`), SDF Slow/Fast (`80/80` + `30/30` + `30/30`), `RV64` (`12/12` + `12/12`) &amp; PCB SI |
+| [reports/](reports/) | **Auditors &amp; Juries** | Sanitized Vivado 2026.1, Post-Route Gate-Level SDF &amp; `RV64` QEMU sign-off scorecards (`01..10`) |
+
+### Strategy, Foundry Supply Chain, Economics &amp; Reference
+| Document | Audience | Contents |
+| :--- | :---: | :--- |
+| [docs/INSTITUTIONAL_DILIGENCE_DOSSIER.md](docs/INSTITUTIONAL_DILIGENCE_DOSSIER.md) | **Screening Committees &amp; VCs** | Structured 16-pillar institutional overview: silicon strategy, IP protection, 24-month milestones, partnerships, exit paths &amp; honest risk/gap disclosure |
+| [docs/DATASHEET.md](docs/DATASHEET.md) | **Investors, OEMs &amp; Engineers** | Single-page semiconductor datasheet: optical/electrical specs, multi-corner power, `HOCS Aegis` &amp; sign-off summary |
+| [docs/INVESTOR_BRIEF.md](docs/INVESTOR_BRIEF.md) | **Investors &amp; Partners** | Executive Brief, OXPU thesis, scalability summary, IP governance &amp; NDA Data Room index |
+| [docs/FAQ_INVESTORS.md](docs/FAQ_INVESTORS.md) | **VC Partners &amp; Juries** | 44 institutional due-diligence Q&amp;As across physics, tiling, yield, failover, software, security, CPO, 24-month execution &amp; governance |
+| [docs/SCALABILITY.md](docs/SCALABILITY.md) | **Investors &amp; Principal Architects** | Multi-axis scaling: optical tiling, `80.79%` K26 LUT headroom, PCIe Gen4/5 host path, `Mod-360` thermal lock &amp; 200 mm Si3N4 foundry model |
+| [docs/FOUNDRY_AND_PACKAGING_ECOSYSTEM.md](docs/FOUNDRY_AND_PACKAGING_ECOSYSTEM.md) | **Foundry &amp; OSAT Partners** | 3-lane VIPPO decoupling, KGD yield protection, CPO ecosystem tailwinds &amp; PCIe `PRBS-31` production screening |
+| [docs/COMPETITIVE_POSITIONING.md](docs/COMPETITIVE_POSITIONING.md) | **Investors &amp; Architects** | 8-axis engineering comparison across Copper GPUs, Monolithic 1550 nm Photonics &amp; Hybrid VIPPO OXPU |
+| [docs/TCO_AND_DEPLOYMENT_PROFILES.md](docs/TCO_AND_DEPLOYMENT_PROFILES.md) | **Infra Buyers &amp; Investors** | Air-cooled rack thermal profiles, workload arithmetic intensity (dense prefill, sparse LLM, decode) &amp; Rev 1 -&gt; pilot -&gt; Gen-2 wafer path |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | **Program &amp; Strategy** | 5-phase commercialization roadmap with technical &amp; commercial exit gates |
+| [docs/GLOSSARY.md](docs/GLOSSARY.md) | **All Readers** | Standardized definitions for OXPU, VIPPO, `Mod-360`, `HOCS Aegis`, `Ring -1`, `LSS-6D`, `Zero-Skip`, `Self-Healing`, `TITAN` &amp; SDF timing terms |
+
+---
+
+<div align="center">
+
+<sub>&copy; 2026 <strong>HOCS Integrated</strong> (<em>Beyond Silicon.</em>) | OXPU &amp; Project LightForge (V2.0 / V2.5 / V3.0 TITAN &middot; v2.5.0)<br/>Co-Founders: Muhammed Yusuf Çobanoğlu (CEO), Sinan Taşdelen (COO), Mikail Yusuf Urğun (CSO), Mert Poyraz Akcan (CTO) &bull; <a href="mailto:yusuf@hocsintegrated.com">yusuf@hocsintegrated.com</a> &bull; <a href="https://hocsintegrated.com/ekip.html">hocsintegrated.com/ekip.html</a></sub>
+
+</div>
