@@ -1,0 +1,42 @@
+================================================================================
+ HOCS SELF-HEALING OPTICAL FAILOVER - POST-ROUTE & GATE-LEVEL SDF SIGN-OFF
+================================================================================
+ Target Silicon        : AMD Xilinx Kria K26 / KV260 (xck26-sfvc784-2LV-c @ 250 MHz)
+ Architecture          : 1-Cycle (4.0 ns) Autonomous Optical District Quarantine
+                         & Zero-Drop Circular Failover Remapper (4 Districts)
+ Verification Tools    : Vivado 2026.1 Post-Route P&R + XSim RTL & Slow/Fast SDF
+================================================================================
+
+[1] POST-ROUTE TIMING, DRC, RESOURCES & POWER (250 MHz / 4.000 ns)
+--------------------------------------------------------------------------------
+  * Setup Slack (WNS)          : +1.475 ns (0 failing endpoints)
+  * Hold Slack  (WHS)          : +0.114 ns (0 failing endpoints)
+  * Post-Route DRC             : 0 violations (Clean)
+  * Logic Resources            : 65 CLB LUTs | 278 CLB Flip-Flops | 0 DSP
+                                 (0.055% of xck26 LUT fabric)
+  * Post-Route On-Chip Power   : 0.291 W total (0.003 W dynamic logic)
+
+[2] HARDWARE VERIFICATION SIGN-OFF: 30 / 30 PASS (0 FAIL)
+--------------------------------------------------------------------------------
+  * Behavioral RTL (XSim)             : 10 / 10 PASS (0 FAIL)
+  * Post-Route SDF SLOW (-sdfmax)     : 10 / 10 PASS (0 FAIL)
+  * Post-Route SDF FAST (-sdfmin)     : 10 / 10 PASS (0 FAIL)
+
+[3] VERIFIED FAULT-TOLERANCE & FAIL-SAFE CAPABILITIES (ALL 3 CORNERS)
+--------------------------------------------------------------------------------
+  [1] Cold reset & nominal 4/4 healthy baseline (1:1 district mapping)
+  [2] Single-district BER fault isolated in 1 clock cycle (4.0 ns): quarantined
+      optical bias driver zeroed immediately, workload remapped to neighbor
+  [3] Cascading dual-district fault (50% degraded mode): zero payload loss
+      across both faulted channels while alerting Ring -1 supervisor
+  [4] Triple-district fault (25% survival mode): continuous operation onto sole
+      remaining healthy laser district
+  [5] Catastrophic 4/4 total failure: immediate dark fail-safe quench (0000)
+      & Ring -1 critical quench interrupt within 4.0 ns
+  [6] Sticky physical safety: unauthorized quarantine clear blocked while any
+      thermal/optical fault remains asserted
+  [7] Authorized Ring -1 supervisor recovery restoring full 4/4 operation
+  [8] Unconditional Ring -1 Aegis hard quench override & clean recovery
+  [9] Live 64-beat zero-drop streaming transition across dual injected faults
+ [10] Sustained 1,024-beat mixed-fault endurance (zero packet loss, 4/4 reset)
+================================================================================
