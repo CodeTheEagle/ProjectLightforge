@@ -2,7 +2,7 @@
 
 ## 1. HOCS Vexis & Ring -1 Hardware Security Architecture
 
-**Project LightForge** enforces physical, cryptographic, bus-level, privilege-ring, and fault-failover protections directly inside hardware via the **HOCS Vexis** security enclave and **Ring -1 Hardware Silicon Supervisor**:
+**Project LightForge** enforces physical, cryptographic, bus-level, privilege-ring, and fault-failover protections directly inside hardware via the **HOCS Vexis** (*Vertical Axis*) security enclave and **Ring -1 Hardware Silicon Supervisor**:
 
 | Defense Layer | Mechanism | Verified Quantitative Evidence |
 | :--- | :--- | :--- |
