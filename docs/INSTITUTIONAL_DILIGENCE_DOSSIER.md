@@ -171,4 +171,4 @@ HOCS separates **Verified EDA/Emulation Proof** from **Unretired Physical Risks*
 
 ---
 
-**Next:** [44-Question Due-Diligence FAQ](FAQ_INVESTORS.md) &middot; [Executive Investor Brief](INVESTOR_BRIEF.md) &middot; [Index](../README.md)
+**Next:** [58-Question Due-Diligence FAQ](FAQ_INVESTORS.md) &middot; [Executive Investor Brief](INVESTOR_BRIEF.md) &middot; [Index](../README.md)
