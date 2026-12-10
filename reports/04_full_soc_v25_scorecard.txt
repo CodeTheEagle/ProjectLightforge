@@ -1,0 +1,32 @@
+================================================================================
+ HOCS INTEGRATED - FULL-SOC V2.5 SILICON SIGN-OFF SCORECARD (5 CORES ON-DIE)
+================================================================================
+ Generated At          : 2026-12-07 10:48:30 (Incremental Build: 42m:18s)
+ Target Silicon        : AMD Xilinx Kria KV260 (xck26-sfvc784-2LV-c @ 250 MHz)
+ Tooling               : Vivado v2026.1 (64-bit) + Bootgen v2026.1
+--------------------------------------------------------------------------------
+ * Setup Slack (WNS)   : +0.079 ns  (TNS: 0.000 ns | 0 / 51,685 failing paths)
+ * Hold Slack  (WHS)   : +0.010 ns  (THS: 0.000 ns | 0 / 51,685 failing paths)
+ * Pulse Width (WPWS)  : +0.500 ns  (TPWS: 0.000 ns | 0 / 19,480 failing paths)
+ * Constraint Status   : All user specified timing constraints are met.
+ * Post-Route DRC      : 0 Errors / 0 Critical Warnings
+ * CLB LUTs Used       : 12,714 / 117,120 (10.86%)
+ * CLB Registers Used  : 18,084 / 234,240 (7.72%)
+ * Block RAM Tiles     : 5 / 144 (3.47%)
+ * DSP48E2 Slices Used : 12 / 1,248 (0.96%)
+ * On-Chip Power       : 2.902 W
+--------------------------------------------------------------------------------
+ INTEGRATED SUBSYSTEMS & UPGRADES:
+   YELLOW  = 288-Bit Dual-Rail AXI Bridge + HOCS Aegis Enclave
+             (Hardware Bus Integrity, Saturation & Common-Mode EMI Shield)
+   RED     = 4-District 14-Bit Mod-360 Thermo-Optic Phase-Lock PID + DSPs
+             (25 -> 75 C tracking with automatic 360-deg optical flyback)
+   MAGENTA = Gemma 1152 Optical Matrix Tiler (Pipelined INT8/SiLU Activation)
+   GREEN   = 112G PAM4 Gray-Coded PRBS-31 BER Engine
+   CYAN    = Zynq PS8 + 128-bit AXI DMA + SmartConnect + Width Converters
+--------------------------------------------------------------------------------
+ DEPLOYMENT BUNDLE READY (SANITIZED OUTPUT):
+   * Routed FPGA Bitstream, XSA Hardware Platform, HWH Handoff & Routed DCP
+   * Bootgen v2026.1 byte-swapped FPGA binary + Device Tree Overlay for Kria
+     Ubuntu xmutil deployment
+================================================================================

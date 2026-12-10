@@ -1,0 +1,15 @@
+================================================================================
+ HOCS LIGHTFORGE V2.0 - SILICON FMAX OVERCLOCK & BANDWIDTH SWEEP SCORECARD
+================================================================================
+ Generated At : 2026-11-27 22:31:56 (Runtime: 01m:42s)
+ Device       : AMD Xilinx Kria KV260 (xck26-sfvc784-2LV-c)
+ Core         : 288-Bit Dual-Rail AXI4-Stream Bridge Core (Single-Cycle IEEE 802.3 CRC32)
+--------------------------------------------------------------------------------
+ Target (MHz) | Period (ns) | WNS (ns)  | WHS (ns)  | Meas Fmax | 288b Gbps | Verdict
+--------------+-------------+-----------+-----------+-----------+-----------+--------
+   250 MHz    |    4.000    |   +0.398  |   +0.058  |  277.6 MHz|   72.0    |  PASS
+   300 MHz    |    3.333    |   +0.017  |   +0.062  |  301.6 MHz|   86.4    |  PASS
+--------------------------------------------------------------------------------
+ HIGHEST PASSING CLOCK : 300 MHz (Peak Throughput: 86.4 Gbps @ 288-bit Dual-Rail)
+ Deliverable Status    : Routed 300 MHz Checkpoint Closed (Private Repo / NDA)
+================================================================================

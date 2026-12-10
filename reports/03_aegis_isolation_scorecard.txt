@@ -1,0 +1,16 @@
+================================================================================
+ HOCS AEGIS ENCLAVE - PHYSICAL SILICON ISOLATION AUDIT (IDF)
+================================================================================
+ Generated At          : 2026-11-27 20:01:42 (Runtime: 02m:44s)
+ Target Silicon        : AMD Xilinx Kria KV260 (xck26-sfvc784-2LV-c @ 250 MHz)
+--------------------------------------------------------------------------------
+ SILICON FLOORPLAN PARTITIONING:
+   * RED ENCLAVE          : 4129 leaf cells (Isolated Routing Enforced)
+   * SILICON MOAT         : PASS (ZERO LOGIC CROSSING SILICON MOAT)
+   * BLACK FABRIC         : 23474 leaf cells (Host AXI DMA + Control Fabric)
+--------------------------------------------------------------------------------
+ TIMING & SECURITY CLOSURE:
+   * Setup Slack (WNS)      : 0.119 ns
+   * Hold Slack  (WHS)      : 0.010 ns
+   * Reports                : Sanitized Floorplan & Isolation Audit (NDA Data Room)
+================================================================================
