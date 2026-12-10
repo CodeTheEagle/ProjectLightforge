@@ -1,5 +1,5 @@
 ================================================================================
- HOCS AEGIS ENCLAVE - PHYSICAL SILICON ISOLATION AUDIT (IDF)
+ HOCS VEXIS ENCLAVE - PHYSICAL SILICON ISOLATION AUDIT (IDF)
 ================================================================================
  Generated At          : 2026-11-27 20:01:42 (Runtime: 02m:44s)
  Target Silicon        : AMD Xilinx Kria KV260 (xck26-sfvc784-2LV-c @ 250 MHz)

@@ -17,7 +17,7 @@ To illuminate all 12 K26 clock regions concurrently without overflowing LUT or D
 | :--- | :--- | :--- | :--- |
 | **Left Compute Column** | `X0` Region Stack (4 clusters) | Even systolic optical GEMM tilers, 14-bit `Mod-360` PIDs, and PAM4 PRBS-31 checkers | Logic + `4 x 44` DSP48E2 |
 | **Center Compute & Cache Column** | `X1` Region Stack (4 clusters) | Odd systolic clusters paired with local BRAM36 activation caches | Logic + `4 x 44` DSP48E2 + `16` BRAM36 |
-| **Right Vault & Bridge Column** | `X2` Region Stack | Shared on-die weight vault + master 288b Dual-Rail AXI bridge & Aegis interlock | `32` URAM288 (`50%`) + `16` BRAM36 |
+| **Right Vault & Bridge Column** | `X2` Region Stack | Shared on-die weight vault + master 288b Dual-Rail AXI bridge & Vexis interlock | `32` URAM288 (`50%`) + `16` BRAM36 |
 
 - **32 Autonomous Optical Districts:** Scaling from `1` cluster (`4` districts) to `8` clusters expands concurrent optical phase management to `32` independent thermal districts and `8 x 112G PAM4` telemetry engines (**896.0 Gbps aggregate optical link capacity**).
 - **Persistent Weight Residency:** Integrating `32 x URAM288` (`50.00%` of K26 UltraRAM) alongside `32 x BRAM36` caches transformer weights directly on-die to minimize external PCIe weight fetches during autoregressive decode.

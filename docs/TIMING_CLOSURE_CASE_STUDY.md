@@ -8,12 +8,12 @@ Closing `250 MHz` (`4.000 ns` clock period) on AMD Xilinx `-2LV` Zynq UltraScale
 
 | Milestone Stage | Target Period | Setup Slack (`WNS`) | Hold Slack (`WHS`) | Failing Paths | Key Architectural Action |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **KV260 Base 288b SoC** | `250 MHz` (`4.000 ns`) | **`+0.170 ns`** | **`+0.010 ns`** | `0 / 45,678` | Closed Zynq PS8 HP0 DMA + 288b Dual-Rail Skid + CRC32 + Aegis ([`01`](../reports/01_kv260_signoff_report.txt)) |
+| **KV260 Base 288b SoC** | `250 MHz` (`4.000 ns`) | **`+0.170 ns`** | **`+0.010 ns`** | `0 / 45,678` | Closed Zynq PS8 HP0 DMA + 288b Dual-Rail Skid + CRC32 + Vexis ([`01`](../reports/01_kv260_signoff_report.txt)) |
 | **Bridge OOC Overclock Sweep** | `300 MHz` (`3.333 ns`) | **`+0.017 ns`** | **`+0.062 ns`** | `0 / 3,390` | Proved `301.6 MHz` (`86.4 Gbps`) peak fabric headroom ([`02`](../reports/02_fmax_overclock_scorecard.txt)) |
 | **14-Bit `Mod-360` PID (OOC)** | `250 MHz` (`4.000 ns`) | **`+0.157 ns`** | **`+0.090 ns`** | `0 / 1,656` | Replaced wide single-cycle arithmetic with balanced DSP pipeline stages |
 | **Full-SoC V2.5 *(Initial Integration)*** | `250 MHz` (`4.000 ns`) | **`-5.051 ns`** | `+0.010 ns` | Violated | Combined 5 cores (`1152`-dim GEMM + 14b PID + PAM4 + Bridge) in one clock domain |
 | **Full-SoC V2.5 *(Final Closure)*** | `250 MHz` (`4.000 ns`) | **`+0.079 ns`** | **`+0.010 ns`** | **`0 / 51,685`** | Balanced GEMM activation/quantization register boundaries + re-closed PID ([`04`](../reports/04_full_soc_v25_scorecard.txt)) |
-| **HOCS Aegis Isolated Rebuild (`IDF`)** | `250 MHz` (`4.000 ns`) | **`+0.135 ns`** | **`+0.010 ns`** | `0` crossing cells | Enforced isolated routing across empty Silicon Moat (`4,207` Red \| `23,474` Black) ([`03`](../reports/03_aegis_isolation_scorecard.txt)) |
+| **HOCS Vexis Isolated Rebuild (`IDF`)** | `250 MHz` (`4.000 ns`) | **`+0.135 ns`** | **`+0.010 ns`** | `0` crossing cells | Enforced isolated routing across empty Silicon Moat (`4,207` Red \| `23,474` Black) ([`03`](../reports/03_vexis_isolation_scorecard.txt)) |
 | **`Zero-Skip` Sparsity Subsystem (`V2.6`)** | `250 MHz` (`4.000 ns`) | **`+0.329 ns`** | **`+0.112 ns`** | `0` fail / `0` DRC | Separated 1-cycle district magnitude gate from pipelined GEMM core ([`08`](../reports/08_zero_skip_optical_sparsity_signoff.txt)) |
 | **`Self-Healing` Failover (`09`)** | `250 MHz` (`4.000 ns`) | **`+1.475 ns`** | **`+0.114 ns`** | `0` fail / `0` DRC | Compact `65`-LUT / `278`-FF quarantine & circular remapper ([`09`](../reports/09_self_healing_optical_failover_signoff.txt)) |
 | **V3.0 TITAN (`8` Clusters, `12/12` Regions)** | `150 MHz` (`6.667 ns`) | `-0.308 ns` (`143.37 MHz` Fmax) | **`+0.055 ns`** | `0` hold / `0` DRC | Full-die 12-region P&R (`22,494` LUTs, `352` DSP, `32` URAM) ([`10`](../reports/10_v30_titan_fulldie_postroute_signoff.txt)) |

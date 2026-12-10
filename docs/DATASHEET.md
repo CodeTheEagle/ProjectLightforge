@@ -8,7 +8,7 @@ Hybrid Optical-Electronic AI Accelerator Platform (144 x 144 Dual-Rail VIPPO + K
 
 ## 1. Product Overview
 
-**Project LightForge (V2.5 Closed Bitstream & V3.0 TITAN Post-Route)** is HOCS Integrated's first **OXPU (Optical Crossbar Processing Unit)** platform, pairing an 850 nm VCSEL + 200 mm CMOS-compatible Si3N4 (`VIPPO`) optical matrix core with a deterministic 250 MHz AMD Xilinx Kria K26 digital control plane running `PhotonX-OS`, `LSS-6D`, and the 6-layer **HOCS Aegis** + **Ring -1** security architecture.
+**Project LightForge (V2.5 Closed Bitstream & V3.0 TITAN Post-Route)** is HOCS Integrated's first **OXPU (Optical Crossbar Processing Unit)** platform, pairing an 850 nm VCSEL + 200 mm CMOS-compatible Si3N4 (`VIPPO`) optical matrix core with a deterministic 250 MHz AMD Xilinx Kria K26 digital control plane running `PhotonX-OS`, `LSS-6D`, and the 6-layer **HOCS Vexis** + **Ring -1** security architecture.
 
 <div align="center">
   <img src="../assets/vivado_xck26_v25_routed_die.png" alt="AMD Vivado v2026.1 Post-Route Device View - Full-SoC V2.5 on xck26 at 250 MHz" width="100%" />
@@ -46,12 +46,12 @@ Hybrid Optical-Electronic AI Accelerator Platform (144 x 144 Dual-Rail VIPPO + K
 
 ---
 
-## 4. Security & Integrity Subsystem (`HOCS Aegis` & `Ring -1`)
+## 4. Security & Integrity Subsystem (`HOCS Vexis` & `Ring -1`)
 
 | Security Mechanism | Hardware Behavior | Verified Standard / Evidence |
 | :--- | :--- | :--- |
 | **Challenge-Response Gate** | Hardware token gate; unauthenticated transforms blocked | `128 / 128` forged keys blocked; tamper quench verified in SDF Slow/Fast |
-| **Physical Isolation (`AMD IDF`)** | Empty silicon isolation moat separating Red Enclave (4,129-4,207 cells) from AXI DMA (23,474) | `0` crossing logic cells post-route (`WNS +0.119/+0.135 ns`; [Aegis Die View](../assets/vivado_xck26_aegis_moat_die.png)) |
+| **Physical Isolation (`AMD IDF`)** | Empty silicon isolation moat separating Red Enclave (4,129-4,207 cells) from AXI DMA (23,474) | `0` crossing logic cells post-route (`WNS +0.119/+0.135 ns`; [Vexis Die View](../assets/vivado_xck26_vexis_moat_die.png)) |
 | **`Ring -1` Silicon Supervisor** | 4-stage `HOCS-Boot` locks PMP/EL3 key vault below `PhotonX-OS` (`Ring 0`) & `LSS-6D` (`Ring 3`) | `12 / 12 PASS` `RV64IMAC` QEMU (`mcause=2/5` breaches trigger 4.0 ns quench) |
 | **Optical Laser Quench & Failover** | 1-cycle (4.0 ns at 250 MHz) hardware quench + circular district failover quarantine | Quench overrides Zero-Skip & failover; `30/30` Self-Healing SDF PASS |
 | **Inline Integrity Shield** | Single-cycle IEEE 802.3 CRC32 (TX/RX) + Dead-Bus / Saturation / EMI shield | `2,048 / 2,048` LFSR-stalled beats zero-loss; bounded DMA timeout recovery |

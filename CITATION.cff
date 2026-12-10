@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you reference HOCS Integrated OXPU or Project LightForge benchmarks and hardware architecture, please cite it using the metadata below."
-title: "HOCS Integrated OXPU & Project LightForge: 288-Bit Dual-Rail Photonic Crossbar, PhotonX-OS & HOCS Aegis Enclave Architecture"
+title: "HOCS Integrated OXPU & Project LightForge: 288-Bit Dual-Rail Photonic Crossbar, PhotonX-OS & HOCS Vexis Enclave Architecture"
 authors:
   - family-names: "Çobanoğlu"
     given-names: "Muhammed Yusuf"

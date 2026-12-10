@@ -27,7 +27,7 @@ Because Rev-1 prototype brings in tensors over PCIe Gen2 x4 (`~1.6-1.8 GB/s`) wh
 | **Transformer Prefill (Dense GEMM)** | `8 x 144` passes (`1,152`-dim) streaming through on-die accumulators | High MACs/byte transferred (`165,888` MACs per output vector) amortizes DAC/ADC overhead | **134.16M MACs** verified in V2.5 (`WNS +0.079 ns`) |
 | **Sparse / Pruned LLM & ReLU Inference** | Per-district classification + zero-row accumulator bypass | Cuts digital logic power **-42.9% to -53.6%** (`0.056 W -> 0.026 W`) and VCSEL active duty **-50.0% to -62.5%** | **Zero-Skip** closed at 250 MHz (`WNS +0.329 ns`, `30/30` SDF) |
 | **Autoregressive Decode (Multi-Layer)** | Persistent weight caching inside `32 x URAM288` (`50%` K26) + `32 x BRAM36` | Reduces repeated external PCIe weight transfers between token generation steps | **V3.0 TITAN** post-route (`0` DRC, `8/8` XSim PASS) |
-| **Continuous High-Load Sovereign Nodes** | Redundant 4-district optical lanes + isolated silicon moat (`0` crossing cells) | 1-cycle (`4.0 ns`) channel quarantine sustains execution under partial VCSEL wear | **Self-Healing** (`65` LUTs, `30/30` SDF) + **Aegis** (`03`, `07`) |
+| **Continuous High-Load Sovereign Nodes** | Redundant 4-district optical lanes + isolated silicon moat (`0` crossing cells) | 1-cycle (`4.0 ns`) channel quarantine sustains execution under partial VCSEL wear | **Self-Healing** (`65` LUTs, `30/30` SDF) + **Vexis** (`03`, `07`) |
 
 ---
 

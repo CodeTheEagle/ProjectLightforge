@@ -36,7 +36,7 @@
   [6] Sticky physical safety: unauthorized quarantine clear blocked while any
       thermal/optical fault remains asserted
   [7] Authorized Ring -1 supervisor recovery restoring full 4/4 operation
-  [8] Unconditional Ring -1 Aegis hard quench override & clean recovery
+  [8] Unconditional Ring -1 Vexis hard quench override & clean recovery
   [9] Live 64-beat zero-drop streaming transition across dual injected faults
  [10] Sustained 1,024-beat mixed-fault endurance (zero packet loss, 4/4 reset)
 ================================================================================

@@ -40,7 +40,7 @@ Bring-up intentionally separates **electrical safety**, **digital SoM boot**, **
 | :---: | :--- | :--- | :--- |
 | **Gate 1** | **Bare-Board Electrical Screening** | Continuity/short audit (`GND-to-rail > 10 kOhm`), isolated return verification across Digital vs Analog planes | Prevents short circuits prior to SMT population |
 | **Gate 2** | **Power-First Staged SMT & Ripple Audit** | Populate power conversion stages first; verify DC accuracy and `< 1%` peak-to-peak switching ripple on oscilloscope | Protects Kria K26 SoM and VCSEL arrays from transients |
-| **Gate 3** | **KV260 `Bootgen v2026.1` & SPI Loopback** | Load `.bit` / `.bit.bin` via `xmutil` / JTAG (`xck26`); confirm `PhotonX-OS` UART boot, Aegis key challenge, and SPI heater DAC waveforms | Proves physical FPGA-to-PCB control integrity |
+| **Gate 3** | **KV260 `Bootgen v2026.1` & SPI Loopback** | Load `.bit` / `.bit.bin` via `xmutil` / JTAG (`xck26`); confirm `PhotonX-OS` UART boot, Vexis key challenge, and SPI heater DAC waveforms | Proves physical FPGA-to-PCB control integrity |
 | **Gate 4** | **850 nm VIPPO Optical Coupling & BER Bench** | Align Flip-Chip 850 nm VCSEL + Si3N4 optics; run `112G PAM4 PRBS-31` BER telemetry and 25->75 C heater lock check | Validates closed-loop electro-optical AI execution |
 
 ---

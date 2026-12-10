@@ -17,7 +17,7 @@
  * On-Chip Power       : 2.902 W
 --------------------------------------------------------------------------------
  INTEGRATED SUBSYSTEMS & UPGRADES:
-   YELLOW  = 288-Bit Dual-Rail AXI Bridge + HOCS Aegis Enclave
+   YELLOW  = 288-Bit Dual-Rail AXI Bridge + HOCS Vexis Enclave
              (Hardware Bus Integrity, Saturation & Common-Mode EMI Shield)
    RED     = 4-District 14-Bit Mod-360 Thermo-Optic Phase-Lock PID + DSPs
              (25 -> 75 C tracking with automatic 360-deg optical flyback)

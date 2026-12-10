@@ -38,7 +38,7 @@ To minimize host CPU overhead during streaming inference:
 ## 3. Graph Offload Boundary & Host Deadlock Immunity
 
 - **Execution Provider Partitioning:** Linear projections (`d_model = 144`, `1,152`, `2048+`), linear/MLP blocks, and quantized `INT4/INT8/FP8` matmuls execute on OXPU; scalar operations (`Softmax`, `LayerNorm`, token sampling) stay cleanly on host CPU/GPU via standard ONNX/PyTorch graph partitioning.
-- **Deterministic Bounded Watchdog Recovery:** Every AXI/DMA burst is guarded by a hardware countdown watchdog. If physical tamper interlocks (`HOCS Aegis` `4.0 ns` quench) or external laser faults block handshake completion, hardware cleanly aborts the stalled beat, notifies `PhotonX-OS` via interrupt, and restores clean bus responsiveness (`4/4` QEMU & SDF freeze-recovery checks PASS).
+- **Deterministic Bounded Watchdog Recovery:** Every AXI/DMA burst is guarded by a hardware countdown watchdog. If physical tamper interlocks (`HOCS Vexis` `4.0 ns` quench) or external laser faults block handshake completion, hardware cleanly aborts the stalled beat, notifies `PhotonX-OS` via interrupt, and restores clean bus responsiveness (`4/4` QEMU & SDF freeze-recovery checks PASS).
 
 ---
 

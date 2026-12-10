@@ -50,7 +50,7 @@ Without modifying the Rev-1 unpipelined cross-die broadcast bus, the 12-region s
 ```mermaid
 flowchart LR
     G1["Gen-1: LightForge Rev 1 Bring-Up<br/>Kria K26 SoM + 4-Layer FR-4 Carrier<br/>PCIe Gen2 x4 Host | 250-300 MHz Core<br/>Bare PCB Fabricated | Bitstream Closed"]
-    G2["Gen-2: Enterprise PCIe Accelerator Card<br/>High-Transceiver FPGA / ASIC Controller<br/>PCIe Gen4/Gen5 x8-x16 | 8-Cluster TITAN<br/>Reuses 288b Dual-Rail & Aegis IP"]
+    G2["Gen-2: Enterprise PCIe Accelerator Card<br/>High-Transceiver FPGA / ASIC Controller<br/>PCIe Gen4/Gen5 x8-x16 | 8-Cluster TITAN<br/>Reuses 288b Dual-Rail & Vexis IP"]
     G3["Gen-3: Multi-Card 4U Node & Rack Fabric<br/>Optical Card-to-Card 850 nm / 112G PAM4<br/>Bypasses Long Copper Backplane Retimers<br/>Multi-Chip Collective Tiling"]
     G1 -->|"Same 288b AXI & LSS-6D ABI"| G2
     G2 -->|"Optical Inter-Node Links"| G3
@@ -101,4 +101,4 @@ A 50 C rack-to-hotspot swing induces > 2,590 deg (`7.2 x 2pi`) of waveguide phas
 | **3. Thermo-Optic Drift (25 to 75 C)** | Uncompensated *dn/dT* breaks optical interference within a few degrees. | 14-bit `Mod-360` PID + automatic `360-deg` flyback holds `<= +/- 0.08 deg` lock across SDF Slow/Fast & `RV64`. |
 | **4. DAC/ADC & Laser Power Overhead** | E/O/E efficiency requires weight reuse, quantization, and sparse gating. | Supports INT4/INT8/FP8, `Zero-Skip` district gating (`-53.6%` logic power, `-62.5%` laser duty), and 1-cycle failover. |
 | **5. Hardware Execution Readiness** | Silicon & SDF sign-off (`80/80` + `30/30` + `30/30`) + V3.0 TITAN P&R + bare Rev 1 PCB done. | Staged power-first SMT assembly, KV260 `xmutil` bring-up, and `850 nm` benchtop coupling active next. |
-| **6. Physical Bus Tampering / Probing** | Software firewalls cannot stop sub-microsecond fault injection. | **HOCS Aegis** (`0` moat crossing cells, `4.0 ns` quench) + **Ring -1** PMP isolation (`12/12` trap pass). |
+| **6. Physical Bus Tampering / Probing** | Software firewalls cannot stop sub-microsecond fault injection. | **HOCS Vexis** (`0` moat crossing cells, `4.0 ns` quench) + **Ring -1** PMP isolation (`12/12` trap pass). |

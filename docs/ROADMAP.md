@@ -18,7 +18,7 @@ flowchart LR
 
 | Phase | Program Scope & Deliverables | Technical & Commercial Exit Gates | Status |
 | :---: | :--- | :--- | :---: |
-| **1A** | **V2.0 Base Bridge, 300 MHz Overclock & HOCS Aegis IDF** | `WNS +0.170 ns` (250 MHz), 86.4 Gbps (300 MHz), `0` cells in silicon isolation moat (`4.0 ns` quench) | **Completed** |
+| **1A** | **V2.0 Base Bridge, 300 MHz Overclock & HOCS Vexis IDF** | `WNS +0.170 ns` (250 MHz), 86.4 Gbps (300 MHz), `0` cells in silicon isolation moat (`4.0 ns` quench) | **Completed** |
 | **1B** | **Full-SoC V2.5 250 MHz Closure & `Bootgen v2026.1`** | 5-Core SoC closed (`WNS +0.079 ns`, `0/51,685` fail), 14b `Mod-360` PID + pipelined Gemma GEMM, `.bit`/`.bit.bin`/`.xsa` | **Completed** |
 | **1C** | **Gate-Level SDF (`-sdfmax`/`-sdfmin`) & Cross-ISA Firmware** | `80/80` 7-suite SDF, `30/30` Zero-Skip SDF (`-53.6%` power), `30/30` Self-Healing SDF, `12/12` `RV64` `Ring -1` QEMU | **Completed** |
 | **1D** | **V3.0 TITAN 8-Cluster Full-Die Post-Route P&R & Bare Rev 1 PCB** | 12/12 clock regions routed (`22,494` LUTs, `352` DSP48E2, `32` URAM288, `0` DRC errors, `8/8` XSim); bare 4-layer FR-4 PCB fabricated | **Completed** |

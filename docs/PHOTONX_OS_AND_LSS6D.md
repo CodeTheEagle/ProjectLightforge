@@ -2,7 +2,7 @@
 
 This specification documents the system software architecture, boot-time hardware key sealing (`HOCS-Boot`), 5-level privilege separation (`Ring -1` to `Ring 3`), and 6-dimensional Zero-Copy tensor runtime (`LSS-6D`) driving **Project LightForge**. Source implementations remain strictly private inside `CodeTheEagle/HocsIntegrated`; only external behavioral contracts and verified QEMU/hardware outputs are published here.
 
-> Related documents: [Security Policy & Aegis](../SECURITY.md) | [Security Threat Model](SECURITY_THREAT_MODEL.md) | [`07_ring_m1_supervisor_signoff.txt`](../reports/07_ring_m1_supervisor_signoff.txt)
+> Related documents: [Security Policy & Vexis](../SECURITY.md) | [Security Threat Model](SECURITY_THREAT_MODEL.md) | [`07_ring_m1_supervisor_signoff.txt`](../reports/07_ring_m1_supervisor_signoff.txt)
 
 ---
 
@@ -14,7 +14,7 @@ Before unprivileged AI workloads or OS kernel drivers interact with optical lane
 | :---: | :--- | :--- |
 | **Stage 0** | **PMU / Silicon Root** | Power-domain sequence check (`Digital` vs `Low-Noise Analog/RX`), silicon identity check, initial dark optical state |
 | **Stage 1** | **FSBL / Early Bootloader** | Bitstream integrity validation, Kria K26 PS-PL reset alignment, PMP/EL3 security region setup |
-| **Stage 2** | **`Ring -1` Silicon Supervisor** | Seals private key vault inside hardware PMP/EL3, verifies Aegis enclave state, locks supervisor introspection before dropping privilege |
+| **Stage 2** | **`Ring -1` Silicon Supervisor** | Seals private key vault inside hardware PMP/EL3, verifies Vexis enclave state, locks supervisor introspection before dropping privilege |
 | **Stage 3** | **`Ring 0` (`PhotonX-OS`) & `Ring 3` (`LSS-6D`)** | Launches zero-copy Dual-Rail DMA rings and user-space tensor runtime with zero direct access to sealed hardware secrets |
 
 ---

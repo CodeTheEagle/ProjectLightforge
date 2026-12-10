@@ -31,7 +31,7 @@ flowchart TD
 
 ### Tier 2: Physical Synthesis, Place & Route & Isolation Sign-Off
 - **Full-SoC V2.5 250 MHz Closure:** 5 subsystems closed inside `xck26-sfvc784-2LV-c` with `WNS +0.079 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns`, and `0 / 51,685` failing endpoints (`12,714` LUTs, `18,084` FFs, 5 BRAM, 12 DSP48E2, 2.902 W).
-- **Overclock & Silicon Moat (`AMD IDF`):** 288b bridge closes 300 MHz (86.4 Gbps, `301.6 MHz` Fmax, `WNS +0.017 ns`); IDF isolation separates Red Enclave from Black AXI DMA with `0` crossing logic cells (`WNS +0.119/+0.135 ns`, [Aegis Die View](../assets/vivado_xck26_aegis_moat_die.png)).
+- **Overclock & Silicon Moat (`AMD IDF`):** 288b bridge closes 300 MHz (86.4 Gbps, `301.6 MHz` Fmax, `WNS +0.017 ns`); IDF isolation separates Red Enclave from Black AXI DMA with `0` crossing logic cells (`WNS +0.119/+0.135 ns`, [Vexis Die View](../assets/vivado_xck26_vexis_moat_die.png)).
 - **Zero-Skip Sparsity & Self-Healing Failover:** Zero-Skip closes 250 MHz (`WNS +0.329 ns`, `WHS +0.112 ns`, `-53.6%` logic power, [`08`](../reports/08_zero_skip_optical_sparsity_signoff.txt)); Self-Healing closes 250 MHz (`WNS +1.475 ns`, `WHS +0.114 ns`, `65` LUTs, 1-cycle quarantine, [`09`](../reports/09_self_healing_optical_failover_signoff.txt)).
 - **V3.0 TITAN 8-Cluster Full-Die Post-Route P&R:** Routes all 12 clock regions (`22,494` LUTs / 19.21%, `25,133` FFs, `352` DSP48E2, `32` URAM288, `32` BRAM36) with `0` DRC errors, `WHS +0.055 ns`, `143.37 MHz` Fmax (`WNS -0.308 ns` vs 150 MHz), and `0.849 W` (25 C) / `1.239 W` (75 C) ([`10`](../reports/10_v30_titan_fulldie_postroute_signoff.txt)).
 
@@ -48,7 +48,7 @@ HOCS runs `write_verilog -mode timesim` + `write_sdf` post-route verification ac
 | **Suite 6: 14-Bit `Mod-360` PID (25->75 C)** | Post-Route SDF Slow (`-sdfmax`) | `4 / 4 PASS` | Locks `<= +/- 0.08 deg` across 40/55/65/75 C (bit-exact DAC) |
 | **Suite 7: 14-Bit `Mod-360` PID (25->75 C)** | Post-Route SDF Fast (`-sdfmin`) | `4 / 4 PASS` | Fast-corner hold-safe PID execution |
 | **Supreme 7-Suite Total** | **7 / 7 Suites** | **`80 / 80 PASS`** | **0 Failures** ([`06`](../reports/06_gate_level_sdf_and_qemu_signoff.txt)) |
-| **Zero-Skip Sparsity Suite** | RTL + **SDF Slow & Fast** | **`30 / 30 PASS`** | `0 LSB` error, `-62.5%` laser saving, 4.0 ns Aegis override ([`08`](../reports/08_zero_skip_optical_sparsity_signoff.txt)) |
+| **Zero-Skip Sparsity Suite** | RTL + **SDF Slow & Fast** | **`30 / 30 PASS`** | `0 LSB` error, `-62.5%` laser saving, 4.0 ns Vexis override ([`08`](../reports/08_zero_skip_optical_sparsity_signoff.txt)) |
 | **Self-Healing Failover Suite** | RTL + **SDF Slow & Fast** | **`30 / 30 PASS`** | 1-cycle quarantine, zero-drop 1/2/3-fault failover + 4/4 dark fail-safe ([`09`](../reports/09_self_healing_optical_failover_signoff.txt)) |
 
 ### Tier 4: Bare-Metal Firmware & Cross-ISA Parity (`12 / 12` + `12 / 12 PASS`)

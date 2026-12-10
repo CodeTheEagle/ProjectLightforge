@@ -1,8 +1,8 @@
 # Security & IP Protection Policy
 
-## 1. HOCS Aegis & Ring -1 Hardware Security Architecture
+## 1. HOCS Vexis & Ring -1 Hardware Security Architecture
 
-**Project LightForge** enforces physical, cryptographic, bus-level, privilege-ring, and fault-failover protections directly inside hardware via the **HOCS Aegis** security enclave and **Ring -1 Hardware Silicon Supervisor**:
+**Project LightForge** enforces physical, cryptographic, bus-level, privilege-ring, and fault-failover protections directly inside hardware via the **HOCS Vexis** security enclave and **Ring -1 Hardware Silicon Supervisor**:
 
 | Defense Layer | Mechanism | Verified Quantitative Evidence |
 | :--- | :--- | :--- |
@@ -13,11 +13,11 @@
 | **5. Hardware Over-Temperature Cutoff** | Embedded silicon thermal trip policy paired with multi-corner thermal characterization | Verified below 100 C shutdown ceiling even at 75 C still air (*T*<sub>j</sub> = `97.8-98.3 C` in V2.5, `82.9 C` in TITAN) |
 | **6. Ring -1 Silicon Supervisor & `HOCS-Boot`** | 4-stage `HOCS-Boot` (PMU -> FSBL -> `Ring -1` -> `Ring 0..3`) locks PMP/EL3 key protection before booting `PhotonX-OS`; illegal kernel/user faults trap to `Ring -1` | `12 / 12 PASS` on `RV64IMAC` QEMU (`mcause=2` illegal CSR & `mcause=5` PMP breaches trapped with `4.0 ns` quench, [`07`](reports/07_ring_m1_supervisor_signoff.txt)) |
 
-### Post-Route HOCS Aegis Silicon Isolation (AMD Vivado 2026.1)
+### Post-Route HOCS Vexis Silicon Isolation (AMD Vivado 2026.1)
 
 <div align="center">
-  <img src="assets/vivado_xck26_aegis_moat_die.png" alt="AMD Vivado v2026.1 Post-Route HOCS Aegis Silicon Moat Isolation on xck26 at 250 MHz" width="100%" />
-  <p><sub><em>AMD Vivado v2026.1 post-route Device View of HOCS Aegis Physical Isolation on <code>xck26-sfvc784-2LV-c</code> at 250 MHz (WNS +0.135 ns). The RED Aegis Enclave (upper fabric) is separated from the CYAN Black AXI DMA Fabric (lower region) by an unpopulated Silicon Moat (0 crossing logic cells). UI chrome, paths, and hierarchy labels are omitted.</em></sub></p>
+  <img src="assets/vivado_xck26_vexis_moat_die.png" alt="AMD Vivado v2026.1 Post-Route HOCS Vexis Silicon Moat Isolation on xck26 at 250 MHz" width="100%" />
+  <p><sub><em>AMD Vivado v2026.1 post-route Device View of HOCS Vexis Physical Isolation on <code>xck26-sfvc784-2LV-c</code> at 250 MHz (WNS +0.135 ns). The RED Vexis Enclave (upper fabric) is separated from the CYAN Black AXI DMA Fabric (lower region) by an unpopulated Silicon Moat (0 crossing logic cells). UI chrome, paths, and hierarchy labels are omitted.</em></sub></p>
 </div>
 
 ### 5-Level Hardware & Telemetry Privilege Hierarchy (Ring -1 to Ring 3) & 4.0 ns Quench
@@ -34,17 +34,17 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     participant Host as Ring 0 / Ring 3 Host
-    participant Aegis as Ring -1 / Aegis Enclave (Red Zone)
+    participant Vexis as Ring -1 / Vexis Enclave (Red Zone)
     participant Laser as Optical Laser Bias Driver
 
     alt Authorized Hardware Challenge-Response
-        Host->>Aegis: Submit Hardware Challenge Token
-        Aegis->>Laser: Enable Optical Bias & Dynamic District Gate
-        Aegis-->>Host: Unlock 288b Dual-Rail & Optical I/O
+        Host->>Vexis: Submit Hardware Challenge Token
+        Vexis->>Laser: Enable Optical Bias & Dynamic District Gate
+        Vexis-->>Host: Unlock 288b Dual-Rail & Optical I/O
     else Forged Key, Privilege Violation, or Bus Tamper
-        Host->>Aegis: Invalid Key / PMP Breach / Illegal CSR
-        Aegis->>Laser: Assert Hardware Quench (1 cycle / 4.0 ns)
-        Aegis-->>Host: Trap Fault, Raise Interrupt & Quarantine Channel
+        Host->>Vexis: Invalid Key / PMP Breach / Illegal CSR
+        Vexis->>Laser: Assert Hardware Quench (1 cycle / 4.0 ns)
+        Vexis-->>Host: Trap Fault, Raise Interrupt & Quarantine Channel
     end
 ```
 

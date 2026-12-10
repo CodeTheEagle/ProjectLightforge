@@ -14,7 +14,7 @@ Deep neural networks after ReLU activation or magnitude pruning contain 50% to 6
 1. **1-Cycle District Magnitude Classifier:** Before each GEMM tile enters the optical modulator bank, hardware inspects all 4 optical districts (`36` channels/district) simultaneously against zero and a programmable near-zero deadband threshold.
 2. **Per-District Laser Power Gating (`4.0 ns` response):** Idle or sub-threshold districts pull their VCSEL enable bits low within 1 clock cycle (`0001`, `0011`, `0101`, `1010` dynamic bitmasks transitioning back to `0000` dark idle state).
 3. **All-Zero Row Fast-Path Bypass:** When an entire tensor row passes classification as zero/deadband, GEMM accumulation logic is bypassed completely while output accumulators emit deterministic exact zero results.
-4. **Hard Aegis Override Priority:** Whenever `Ring -1` or **HOCS Aegis** asserts the optical quench line, all 4 district laser gates force `4'b0000` within `4.0 ns` regardless of incoming tensor magnitude.
+4. **Hard Vexis Override Priority:** Whenever `Ring -1` or **HOCS Vexis** asserts the optical quench line, all 4 district laser gates force `4'b0000` within `4.0 ns` regardless of incoming tensor magnitude.
 
 ### Measured Post-Route & SDF Sign-Off Results (`xck26`, 250 MHz)
 

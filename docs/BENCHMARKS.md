@@ -63,7 +63,7 @@ Metrics below were directly measured on **AMD Xilinx Vivado 2026.1** targeting *
 - **Bare-Metal `PhotonX-OS` (`RV64IMAC`, QEMU `11.1.0`, GCC `13.4.0`):** `12 / 12 PASS (0 FAIL)` covering `64B`-aligned Zero-Copy DMA rings, forged-key quench recovery, and bit-exact firmware-vs-SDF 14-bit DAC parity across 40/55/65/75 C.
 - **`HOCS-Boot` & `Ring -1` Silicon Supervisor (`RV64IMAC`, QEMU `11.1.0`):** `12 / 12 PASS (0 FAIL)` covering 4-stage boot drop (`Stage 0..3`), hardware PMP protection, and live `mcause=2` / `mcause=5` Ring 0/3 breach traps asserting 4.0 ns quench ([`07`](../reports/07_ring_m1_supervisor_signoff.txt)).
 - **Zero-Skip Dynamic Optical Sparsity (250 MHz + Slow/Fast SDF):** `30 / 30 PASS (0 FAIL)` (`10/10` RTL + `10/10` `-sdfmax` + `10/10` `-sdfmin`, [`08`](../reports/08_zero_skip_optical_sparsity_signoff.txt)): `0 LSB` error (`0% / 50% / 62.5% / 100%` sparse), `21.23M` MAC endurance, `-42.9%` (`0.032 W`) to `-53.6%` (`0.026 W`) vs `0.056 W` dense dynamic power, and `50.0%-62.5%` VCSEL duty reduction.
-- **Self-Healing Optical Failover (250 MHz + Slow/Fast SDF):** `30 / 30 PASS (0 FAIL)` (`10/10` RTL + `10/10` `-sdfmax` + `10/10` `-sdfmin`, [`09`](../reports/09_self_healing_optical_failover_signoff.txt)): 1-cycle (`4.0 ns`) district quarantine and zero-drop circular failover across 1/2/3-district faults + 4/4 dark fail-safe + Aegis override.
+- **Self-Healing Optical Failover (250 MHz + Slow/Fast SDF):** `30 / 30 PASS (0 FAIL)` (`10/10` RTL + `10/10` `-sdfmax` + `10/10` `-sdfmin`, [`09`](../reports/09_self_healing_optical_failover_signoff.txt)): 1-cycle (`4.0 ns`) district quarantine and zero-drop circular failover across 1/2/3-district faults + 4/4 dark fail-safe + Vexis override.
 
 ---
 

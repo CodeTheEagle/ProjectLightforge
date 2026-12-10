@@ -19,7 +19,7 @@ flowchart TB
         TILE["Zero-Copy DMA & Tile Scheduler<br/>(PhotonX-OS + LSS-6D + Ring -1)"]
         NONLIN["Digital Post-Processing<br/>Scaling + ReLU / Piecewise SiLU + INT8"]
         THERM["14-Bit Mod-360 Thermal PID<br/>Continuous 25->75 C Lock (<= +-0.08 deg)"]
-        SEC["HOCS Aegis & Failover<br/>0-Cell Moat + 4.0 ns Quench + Quarantine"]
+        SEC["HOCS Vexis & Failover<br/>0-Cell Moat + 4.0 ns Quench + Quarantine"]
     end
     subgraph OPTICAL["VIPPO Photonic Matrix Plane (200 mm Si3N4 + 850 nm VCSEL)"]
         XBAR["144 x 144 Differential Dual-Rail Crossbar<br/>(4 Districts x 36 Channels | 20,736 MACs / Beat)"]
@@ -44,7 +44,7 @@ Running idle or faulted optical channels blindly destroys efficiency and availab
 - **`Zero-Skip` Sparsity Gate:** Inspects each `36`-channel district magnitude in `1` clock cycle (`4.0 ns`), powers down empty VCSEL districts dynamically, and fast-paths all-zero tensor rows without waking accumulators (`-53.6%` digital logic dynamic power, `-62.5%` VCSEL duty, `0 LSB` error).
 - **`Self-Healing` Failover:** Quarantines degraded BER or thermal districts within `4.0 ns` and circularly remaps payloads onto healthy neighbors across `4/4 -> 3/4 -> 2/4 -> 1/4` capacity modes (`0/4` total fault forces instant `0000` dark fail-safe + `Ring -1` interrupt).
 
-### 2.4 Hardware-Rooted Trust (`HOCS Aegis` + `Ring -1`)
+### 2.4 Hardware-Rooted Trust (`HOCS Vexis` + `Ring -1`)
 Security begins below the operating system kernel. **4-stage `HOCS-Boot`** seals private key storage inside hardware `PMP`/`EL3` registers (`Ring -1`) before launching `PhotonX-OS` (`Ring 0`) and `LSS-6D` (`Ring 3`). On the FPGA die itself, **AMD IDF** enforces a `0`-crossing-cell **Silicon Moat** around the cryptographic Red Enclave, holding hard `4.0 ns` optical quench priority over all sparsity and failover logic.
 
 ---
@@ -56,7 +56,7 @@ Traditional silicon teams burn initial venture capital on premature ASIC spins b
 | Architecture Program Tier | Verified Physical State | Measured Timing, Resource & Sign-Off Metrics |
 | :--- | :--- | :--- |
 | **Full-SoC V2.5 (5 Cores On-Die)** | Post-Route Closed `.bit` + `Bootgen v2026.1` | `250.0 MHz`, `WNS +0.079 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns`, `0 / 51,685` fail, `12,714` LUTs (`10.86%`), `2.902 W` |
-| **Bridge Overclock & Aegis IDF** | Post-Route Checkpoints | `300.0 MHz` (`86.4 Gbps`, `WNS +0.017 ns`); **Silicon Moat:** `0` crossing cells (`WNS +0.135 ns`) |
+| **Bridge Overclock & Vexis IDF** | Post-Route Checkpoints | `300.0 MHz` (`86.4 Gbps`, `WNS +0.017 ns`); **Silicon Moat:** `0` crossing cells (`WNS +0.135 ns`) |
 | **7-Suite Gate-Level SDF & `RV64`** | Post-Route `-sdfmax` / `-sdfmin` + `QEMU 11.1.0` | `80 / 80` SDF PASS (`134.16M` MACs, `25->75 C` PID), `44 / 44` RTL PASS, `12 / 12` `RV64` + `12 / 12` `Ring -1` PASS |
 | **`Zero-Skip` & `Self-Healing`** | Post-Route P&R + Slow/Fast SDF | `Zero-Skip`: `WNS +0.329 ns`, `30/30` SDF (`-53.6%` dyn); `Self-Healing`: `WNS +1.475 ns`, `65` LUTs, `30/30` SDF |
 | **V3.0 TITAN (8 Clusters, 12/12 Regions)** | Post-Route Full-Die P&R + XSim Stress | `22,494` LUTs (`19.21%`, `80.79%` free), `352` DSP48E2, `32` URAM288, `0` DRC errors, `WHS +0.055 ns`, `143.37 MHz` Fmax, `0.849 W` (25 C), `8/8` XSim |

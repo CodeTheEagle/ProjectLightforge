@@ -42,7 +42,7 @@ Hyperscalers and major switch vendors are investing billions into **Co-Packaged 
 ## 4. Built-In Production Screening Without Exotic Bench Racks
 
 Scaling beyond hand-tuned lab units requires fast automated ATE (Automated Test Equipment) pass/fail telemetry over standard host buses (`PCIe` / `xmutil`):
-1. **Digital Control Screening:** `250 MHz` closed bitstreams (`Full-SoC V2.5` + `Aegis IDF`) verify register signatures, challenge-response lockouts (`128/128`), and `64B` DMA transfers automatically.
+1. **Digital Control Screening:** `250 MHz` closed bitstreams (`Full-SoC V2.5` + `Vexis IDF`) verify register signatures, challenge-response lockouts (`128/128`), and `64B` DMA transfers automatically.
 2. **Inline Link Margin via `PRBS-31 PAM4`:** Built-in `112G PAM4` Gray-coded `PRBS-31` generators and checkers measure live symbol vs. bit errors across every district over PCIe, flagging weak optical bonds before shipment.
 3. **Closed-Loop Thermal Sweep Calibration:** Host calibration sweeps read `14-bit Mod-360` telemetry while stepping on-board heaters, storing sealed trim curves inside `Ring -1` hardware storage without exposing tuning algorithms externally.
 

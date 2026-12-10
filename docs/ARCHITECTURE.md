@@ -1,6 +1,6 @@
 # LightForge Hardware Architecture
 
-This specification covers the **HOCS Integrated OXPU (Optical Crossbar Processing Unit)** and **Project LightForge (`V2.0` / `V2.5` / `V3.0 TITAN`)** Rev 1 platform: **AMD Kria K26 SoM / KV260 (`xck26-sfvc784-2LV-c`)** control plane (`PhotonX-OS` + `LSS-6D`), **144 x 144 850 nm VCSEL Dual-Rail VIPPO** (*Vertically Integrated Packaging Photonic Optics*) on 200 mm Si3N4 photonics, **HOCS Aegis** enclave, and the fabricated 4-layer FR-4 PCIe carrier board.
+This specification covers the **HOCS Integrated OXPU (Optical Crossbar Processing Unit)** and **Project LightForge (`V2.0` / `V2.5` / `V3.0 TITAN`)** Rev 1 platform: **AMD Kria K26 SoM / KV260 (`xck26-sfvc784-2LV-c`)** control plane (`PhotonX-OS` + `LSS-6D`), **144 x 144 850 nm VCSEL Dual-Rail VIPPO** (*Vertically Integrated Packaging Photonic Optics*) on 200 mm Si3N4 photonics, **HOCS Vexis** enclave, and the fabricated 4-layer FR-4 PCIe carrier board.
 
 > Related documents: [Scaling & Economics Architecture](SCALABILITY.md) and [5-Tier Verification Methodology](VERIFICATION_METHODOLOGY.md).
 
@@ -19,7 +19,7 @@ flowchart TB
     L1["Layer 1: 850 nm VCSEL Optical Excitation & Coupling<br/>4 Power Districts x 36 Ch = 144 Channels | Bias & High-Freq Modulation"]
     L2["Layer 2: Programmable Photonic Waveguide Plane<br/>200 mm CMOS-Compatible Si3N4 + Proprietary EO Stack | 144x144 Dual-Rail Crossbar"]
     L3["Layer 3: Flip-Chip Electro-Optical I/O & Thermo-Optic Trim<br/>Dual-Bank TX/RX SerDes, DAC & ADC Rings | 14-Bit Mod-360 Trim (<= +-0.08 deg)"]
-    L4["Layer 4: Noise-Isolated 4-Layer FR-4 Carrier PCB & Kria K26 SoM (xck26)<br/>Digital vs Low-Noise Analog Power Domains | 288b Dual-Rail Bridge & HOCS Aegis"]
+    L4["Layer 4: Noise-Isolated 4-Layer FR-4 Carrier PCB & Kria K26 SoM (xck26)<br/>Digital vs Low-Noise Analog Power Domains | 288b Dual-Rail Bridge & HOCS Vexis"]
     L1 -->|"Vertical Optical Coupling"| L2
     L2 -->|"Flip-Chip Electro-Optical Bonds"| L3
     L3 -->|"Differential Signals & Heater SPI"| L4
@@ -58,7 +58,7 @@ flowchart TB
     subgraph K26["AMD Kria K26 SoM (xck26-sfvc784-2LV-c | 250 MHz WNS +0.079 ns)"]
         direction TB
         PS8["Zynq PS8 Cortex-A53 + HP0 DMA<br/>& PCIe Gen2 x4 Host Endpoint"]
-        PL["PL Fabric: 288b Dual-Rail Bridge<br/>HOCS Aegis Enclave | 14b PID | Gemma GEMM | 112G PAM4"]
+        PL["PL Fabric: 288b Dual-Rail Bridge<br/>HOCS Vexis Enclave | 14b PID | Gemma GEMM | 112G PAM4"]
         PS8 <-->|"AXI4-Stream 250-300 MHz"| PL
     end
 
@@ -131,10 +131,10 @@ flowchart LR
 
 ---
 
-## 4. HOCS Aegis & Ring -1 Hardware Security + Sparsity + Failover
+## 4. HOCS Vexis & Ring -1 Hardware Security + Sparsity + Failover
 
 1. **Hardware Challenge-Response Lock:** Holds AXI4-Stream handshake disabled and gates optical TX/RX lanes until authenticated (`128/128` forged keys blocked; tamper quench verified in Post-Route SDF Slow/Fast corners).
-2. **Physical Silicon Isolation (`AMD IDF`):** Separates the Red Enclave (4,129-4,207 leaf cells, isolated routing enforced) from Black AXI DMA (23,474 leaf cells) across an empty silicon isolation moat (`0` crossing cells post-route, `WNS +0.119/+0.135 ns`; [Aegis Die View](../assets/vivado_xck26_aegis_moat_die.png)).
+2. **Physical Silicon Isolation (`AMD IDF`):** Separates the Red Enclave (4,129-4,207 leaf cells, isolated routing enforced) from Black AXI DMA (23,474 leaf cells) across an empty silicon isolation moat (`0` crossing cells post-route, `WNS +0.119/+0.135 ns`; [Vexis Die View](../assets/vivado_xck26_vexis_moat_die.png)).
 3. **4.0 ns Optical Laser Quench:** Any tamper pulls the hardware quench line low and zeroes all district laser gates in 1 clock cycle (4.0 ns at 250 MHz), overriding both `Zero-Skip` and failover remapping.
 4. **Inline Bus Integrity Shield:** Single-cycle IEEE 802.3 CRC32 + Dead-Bus / Saturation / EMI Shield + bounded DMA watchdog recovery.
 5. **Hardware Over-Temperature Shutdown:** Bitstream-embedded silicon trip verified below 100 C even at 75 C still air.

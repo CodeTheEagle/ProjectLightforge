@@ -37,6 +37,6 @@
   [6] Last-tile zero flush: preserves exact row outputs when trailing tiles drop
   [7] Granular per-district 1-cycle (4.0 ns) dynamic VCSEL gate masking (4-ch grp)
   [8] Programmable near-zero deadband threshold skipping sub-threshold noise
-  [9] Unconditional Ring -1 Aegis override: 1-cycle (4.0 ns) laser quench priority
+  [9] Unconditional Ring -1 Vexis override: 1-cycle (4.0 ns) laser quench priority
  [10] Sustained 1,024-tile mixed-sparsity endurance (21,233,664 equivalent MACs)
 ================================================================================

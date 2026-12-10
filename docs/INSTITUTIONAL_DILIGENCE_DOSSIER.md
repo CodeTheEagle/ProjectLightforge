@@ -21,7 +21,7 @@ AI model compute requirements continue outscaling electrical interconnect physic
 
 HOCS builds **OXPU (Optical Crossbar Processing Unit)** under **Project LightForge (`V2.0` / `V2.5` / `V3.0 TITAN`)**:
 - **Optical Compute Core (`VIPPO`):** `144 x 144` Dual-Rail programmable optical crossbar (`4` districts x `36` channels) combining `850 nm` VCSEL arrays with a `200 mm` CMOS-compatible `Si3N4` waveguide plane.
-- **Role of Silicon (Gen-1 `Rev 1` Today):** Uses **AMD Xilinx Kria K26 SoM (`xck26-sfvc784-2LV-c`)** programmable logic + quad ARM Cortex-A53 `PS8` over a fabricated 4-layer FR-4 PCIe carrier to execute deterministic `288-bit` Zero-Copy DMA, `14-bit Mod-360` thermal PID, `Gemma` `8 x 144` optical tiling, `Zero-Skip` sparsity gating, `Self-Healing` failover, and `HOCS Aegis` + `Ring -1` security.
+- **Role of Silicon (Gen-1 `Rev 1` Today):** Uses **AMD Xilinx Kria K26 SoM (`xck26-sfvc784-2LV-c`)** programmable logic + quad ARM Cortex-A53 `PS8` over a fabricated 4-layer FR-4 PCIe carrier to execute deterministic `288-bit` Zero-Copy DMA, `14-bit Mod-360` thermal PID, `Gemma` `8 x 144` optical tiling, `Zero-Skip` sparsity gating, `Self-Healing` failover, and `HOCS Vexis` + `Ring -1` security.
 - **Role of Silicon (Gen-2 Scale-Out):** Migrates the unchanged `288-bit` AXI4-Stream & `LSS-6D` ABI onto high-transceiver **PCIe Gen4/Gen5 FPGA or structured CMOS ASIC controllers** hosting 8-cluster `V3.0 TITAN` (`352` DSP48E2, `32` URAM288, `896 Gbps` optical capacity).
 
 ---
@@ -33,7 +33,7 @@ HOCS builds **OXPU (Optical Crossbar Processing Unit)** under **Project LightFor
 | **VIPPO 3D Co-Packaging** | Decouples `200 mm Si3N4` wafers, `850 nm` VCSELs, and FR-4 electronics via KGD Flip-Chip mating | Patent-pending architecture; proprietary EO stack, layer parameters, and GDSII cell geometry private under NDA |
 | **14-Bit `Mod-360` Flyback** | Automatic modulo-`2pi` optical wrap maintains `<= +/- 0.08 deg` lock across `> 2,590 deg` (`25 -> 75 C`) drift | Closed-loop PID coefficients, pipeline schedules, and DAC calibration tables strictly private IP |
 | **Zero-Skip & Self-Healing** | `4.0 ns` per-district VCSEL power gate (`-53.6%` logic power) + `4.0 ns` circular failover (`65` LUTs) | Synthesizable RTL state machines & testbenches private inside `CodeTheEagle/HocsIntegrated` |
-| **HOCS Aegis + `Ring -1`** | `AMD IDF` Silicon Moat (`0` crossing cells), `128/128` challenge lock, `4.0 ns` quench, `Ring 2` RO telemetry | Floorplan `.xdc` constraints, key vaults, and `HOCS-Boot` / `PhotonX-OS` firmware private under NDA |
+| **HOCS Vexis + `Ring -1`** | `AMD IDF` Silicon Moat (`0` crossing cells), `128/128` challenge lock, `4.0 ns` quench, `Ring 2` RO telemetry | Floorplan `.xdc` constraints, key vaults, and `HOCS-Boot` / `PhotonX-OS` firmware private under NDA |
 
 Full technical breakdown: [OXPU Whitepaper](WHITEPAPER_OXPU_OVERVIEW.md) &middot; [Security Policy](../SECURITY.md).
 
@@ -104,7 +104,7 @@ Full proofs: [Benchmarks](BENCHMARKS.md) &middot; [Verification Methodology](VER
 HOCS monetizes across three progressive phases matching hardware readiness:
 1. **Phase A (Engineering Evaluation Kits & NRE Pilots):** Supply Kria K26 + `Rev 1`/`Gen-1` electro-optical PCIe evaluation units (`xmutil` + `LSS-6D` Linux stack) alongside paid NRE customization for early lighthouse server OEMs and sovereign AI testbeds.
 2. **Phase B (Commercial PCIe Gen4/Gen5 Accelerator Cards):** Direct & OEM server sales of high-throughput `8`-cluster `V3.0 TITAN` PCIe cards backed by multi-hundred-die `200 mm Si3N4` pilot wafer runs.
-3. **Phase C (Architectural & Subsystem IP Licensing):** High-margin licensing of `VIPPO` crossbar tiles, `Mod-360` control cores, `Zero-Skip` / `Self-Healing` optical controllers, and `HOCS Aegis` security blocks to Tier-1 hyperscale silicon teams.
+3. **Phase C (Architectural & Subsystem IP Licensing):** High-margin licensing of `VIPPO` crossbar tiles, `Mod-360` control cores, `Zero-Skip` / `Self-Healing` optical controllers, and `HOCS Vexis` security blocks to Tier-1 hyperscale silicon teams.
 
 ---
 
@@ -150,8 +150,8 @@ To maintain strict truthfulness in public documentation, speculative dollar reve
 
 ## 15. Strategic & Long-Term Exit Pathways
 
-Because HOCS pairs a patent-pending physical `VIPPO` architecture with production-minded FPGA/ASIC RTL (`Mod-360`, `Zero-Skip`, `Self-Healing`, `HOCS Aegis`), strategic value compounds across multiple institutional outcomes:
-1. **Strategic M&A by Tier-1 AI Silicon, Switch/CPO, or Hyperscale Leaders:** Compelling fit for major GPU, FPGA, networking CPO, or cloud hyperscaler platforms seeking vertical `850 nm` optical compute blocks without spending years solving thermo-optic stabilization (`Mod-360`) and physical security (`Aegis`) from scratch.
+Because HOCS pairs a patent-pending physical `VIPPO` architecture with production-minded FPGA/ASIC RTL (`Mod-360`, `Zero-Skip`, `Self-Healing`, `HOCS Vexis`), strategic value compounds across multiple institutional outcomes:
+1. **Strategic M&A by Tier-1 AI Silicon, Switch/CPO, or Hyperscale Leaders:** Compelling fit for major GPU, FPGA, networking CPO, or cloud hyperscaler platforms seeking vertical `850 nm` optical compute blocks without spending years solving thermo-optic stabilization (`Mod-360`) and physical security (`Vexis`) from scratch.
 2. **High-Margin IP & Core Licensing:** Standalone licensing of the `VIPPO` tile architecture, `LSS-6D` runtime ABI, and electro-optical control cores across OEMs.
 3. **Long-Term Standalone Scale / IPO:** Building the standard optical-electronic accelerator card & `4U` optical mesh category across enterprise AI infrastructure.
 
