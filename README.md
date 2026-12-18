@@ -17,6 +17,7 @@
   <a href="docs/DATASHEET.md"><strong>Datasheet</strong></a> &middot;
   <a href="docs/ARCHITECTURE.md"><strong>Architecture</strong></a> &middot;
   <a href="docs/TITAN_V3_SCALE_OUT.md"><strong>V3.0 TITAN</strong></a> &middot;
+  <a href="docs/CHIP_MULTIPHYSICS_VERIFICATION.md"><strong>3D FEA &amp; SPICE</strong></a> &middot;
   <a href="docs/BENCHMARKS.md"><strong>Benchmarks</strong></a> &middot;
   <a href="docs/VERIFICATION_METHODOLOGY.md"><strong>Verification</strong></a> &middot;
   <a href="docs/FAQ_INVESTORS.md"><strong>Investor FAQ</strong></a> &middot;
@@ -41,8 +42,20 @@
 
 | Full-SoC V2.5 Closure (250 MHz) | Gate-Level SDF &amp; Cross-ISA | Physical Security &amp; Failover | V3.0 TITAN Full-Die Post-Route |
 | :---: | :---: | :---: | :---: |
-| **Closed (0 / 51,685 Fail)** | **80/80 + 30/30 + 30/30 SDF** | **0 Cross-Moat Cells** | **12/12 Regions (0 DRC Errors)** |
-| `WNS +0.079 ns` \| `WHS +0.010 ns` \| 2.902 W | Slow (`-sdfmax`) &amp; Fast (`-sdfmin`) + `RV64` 12/12 | Red 4,129 \| Moat 0 \| 4.0 ns Quench &amp; Failover | 22,494 LUTs (80.79% Free) \| 352 DSP \| 32 URAM \| 143.37 MHz |
+| **Closed (0 / 51,685 Fail)** | **80/80 + 30/30 + 30/30 SDF** | **0 Cross-Moat Cells** | **12/12 Regions (`250 MHz` CLOSED)** |
+| `WNS +0.079 ns` \| `WHS +0.010 ns` \| 2.902 W | Slow (`-sdfmax`) &amp; Fast (`-sdfmin`) + `RV64` 12/12 | Red 4,129 \| Moat 0 \| 4.0 ns Quench &amp; Failover | Rev-2 `WNS +0.252 ns` (266.8 MHz Fmax) \| 896 Gbps \| 0 DRC |
+
+### Co-Package Multiphysics Proofs (`CalculiX 2.21` 3D FEA + `Ngspice 45.2` + `Build123d`)
+
+<div align="center">
+  <img src="assets/vippo_3d_package_assembly.png" alt="HOCS OXPU V2 3D VIPPO Co-Package Assembly" width="100%" />
+  <p><sub><em>Parametric 3D VIPPO co-package assembly (26 x 26 mm carrier, 9.98 x 19.57 mm photonic PIC, 25 um edge-coupler gap to 850 nm GaAs VCSEL array, control EIC chiplets, TIM, and Cu heat spreader).</em></sub></p>
+</div>
+
+<div align="center">
+  <img src="assets/ngspice_nrz_pam4_eye_diagram.png" alt="Ngspice 45.2 PRBS-7 30 Gbps NRZ and 56 Gbaud PAM4 RX Eye Diagrams" width="100%" />
+  <p><sub><em>Ngspice 45.2 PRBS-7 optical receiver eye diagrams: 30 Gbps NRZ baseline TIA (53.8 mV vertical eye) and 56 Gbaud PAM4 / 112 Gbps with shunt-peaking L=0.85 nH &amp; Cpd=35 fF (10.3 mV worst stacked eye). See <a href="docs/CHIP_MULTIPHYSICS_VERIFICATION.md">CHIP_MULTIPHYSICS_VERIFICATION.md</a> for CalculiX CTE &amp; thermal crosstalk FEA plots.</em></sub></p>
+</div>
 
 ---
 
@@ -71,7 +84,8 @@
 - **6-Layer `HOCS Vexis` (*Vertical Axis*) + `Ring -1` Silicon Supervisor:** 4-stage `HOCS-Boot` locks PMP/EL3 key protection beneath `PhotonX-OS` (`Ring 0`), trapping `mcause=2` / `mcause=5` privilege breaches into the 4.0 ns laser quench (`12/12 PASS`, [`07`](reports/07_ring_m1_supervisor_signoff.txt); physical silicon moat `0` crossing cells, [SECURITY.md](SECURITY.md)).
 - **`Zero-Skip` Dynamic Optical Sparsity (250 MHz Closed, 30/30 SDF):** 1-cycle per-district VCSEL laser gate and zero-row fast-path close at 250 MHz (`WNS +0.329 ns`, `WHS +0.112 ns`, `255` LUT / `263` FF overhead = 0.22% of die), cutting dynamic logic power 42.9%-53.6% (0.056 W -> 0.026 W) and VCSEL duty 50.0%-62.5% with `0 LSB` error ([`08`](reports/08_zero_skip_optical_sparsity_signoff.txt)).
 - **Self-Healing Optical Failover (250 MHz Closed, 30/30 SDF):** 1-cycle (4.0 ns) channel quarantine and zero-drop circular failover across 1/2/3-district faults + 4/4 dark fail-safe (`WNS +1.475 ns`, `WHS +0.114 ns`, `65` LUTs, `278` FFs, 0.291 W, [`09`](reports/09_self_healing_optical_failover_signoff.txt)).
-- **V3.0 TITAN 8-Cluster Full-Die Post-Route (All 12 Clock Regions):** Routed cleanly across `X0Y0..X2Y3` using 22,494 LUTs (19.21%, 80.79% free), 25,133 FFs (10.73%), 352 DSP48E2 (28.21%), 32 URAM288 (50.00%), 32 BRAM36 (22.22%), `0` DRC errors, `WHS +0.055 ns`, `143.37 MHz` Fmax (`WNS -0.308 ns` vs 150 MHz), `8/8` XSim stress PASS, and 0.849 W (25 C) / 1.239 W (75 C) ([`10`](reports/10_v30_titan_fulldie_postroute_signoff.txt)).
+- **V3.0 TITAN 8-Cluster Full-Die Post-Route (All 12 Clock Regions):** Rev-1 routed across `X0Y0..X2Y3` at `143.37 MHz` (`10`), and **V3.0 TITAN Rev-2 closed full `250.0 MHz` (`4.000 ns`) timing** using 23,156 LUTs (19.77%, 80.23% free), 33,232 FFs, 352 DSP48E2, 32 URAM288, 32 BRAM36, `0` DRC errors, `WNS +0.252 ns`, `WHS +0.055 ns`, `266.81 MHz` Fmax, `896.0 Gbps` PL-scaled BW, `8/8` XSim PASS, and 1.046 W (25 C) / 1.457 W (75 C) ([`11`](reports/11_v30_titan_rev2_250mhz_signoff.txt)).
+- **3D VIPPO Multiphysics (`CalculiX 2.21` FEA + `Ngspice 45.2`):** `25 C -> 75 C` facet slip drops from `0.226 um` (organic carrier) to `0.015 um` (`13.83 MPa` GaAs stress, `4.70x` FoS) with matched Si submount + V-groove; adjacent heater thermal crosstalk is `0.60%` (`0.45%` w/ air trench); external analog E-O front-end is `38.47 mW/lane` (`21.21 GHz` RX, `73.26 GHz` TX, [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt)).
 - **Rev 1 Carrier PCB & Patent Filing:** Bare 4-layer FR-4 PCIe carrier fabricated (PCI-SIG Gen2 & IPC-2152 SI/via pass); National patent application filed with international PCT planned.
 
 | Scaling Dimension | Verified Today (Rev 1 / V2.5) | Scale-Out (V3.0 TITAN &amp; Gen-2) | Architecture Basis |
@@ -134,9 +148,12 @@ flowchart TB
 | **Self-Healing Optical Failover (250 MHz)** | `WNS +1.475 ns`, `WHS +0.114 ns`, `30 / 30` RTL &amp; SDF Slow/Fast, 65 LUTs / 278 FFs, 1-cycle (4.0 ns) zero-drop quarantine | Closed Subsystem &amp; Failover SDF | [`09`](reports/09_self_healing_optical_failover_signoff.txt) |
 | **V3.0 TITAN Full-Die Post-Route (12/12 Regions)** | 22,494 LUTs (19.21%), 25,133 FFs, 352 DSP, 32 URAM, 32 BRAM, `0` DRC errors, `WHS +0.055 ns`, 143.37 MHz Fmax (`8/8` XSim) | Routed 12-Region Checkpoint &amp; Die | [`10`](reports/10_v30_titan_fulldie_postroute_signoff.txt) |
 
+| **V3.0 TITAN Rev-2 Full-Die (250 MHz)** | `WNS +0.252 ns`, `WHS +0.055 ns` (`266.81 MHz` Fmax), `23,156` LUTs, `352` DSP, `32` URAM, `0` DRC, `896 Gbps`, `1.046/1.457 W` | Closed 12-Region 250 MHz Sign-Off | [`11`](reports/11_v30_titan_rev2_250mhz_signoff.txt) |
+| **3D VIPPO CTE, Thermal Xtalk &amp; `Ngspice`** | `0.015 um` CTE slip (`4.70x` FoS), `0.45%` heater xtalk, `38.47 mW/lane` EO, `53.8 mV` 30G NRZ &amp; `10.3 mV` 56G PAM4 eyes | Real `CalculiX 2.21` + `Ngspice 45.2` | [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt) |
+
 ---
 
-## 5. Curated Reading Tracks &amp; Technical Library (`26` References + `10` Sign-Off Reports)
+## 5. Curated Reading Tracks &amp; Technical Library (`27` References + `12` Sign-Off Reports)
 
 ### Recommended Reading Paths by Role
 - **Investors, Incubator Screening Committees &amp; VC Partners:** Start with the [16-Pillar Institutional Diligence Dossier](docs/INSTITUTIONAL_DILIGENCE_DOSSIER.md) and flagship [OXPU Whitepaper](docs/WHITEPAPER_OXPU_OVERVIEW.md), review the [Executive Investor Brief](docs/INVESTOR_BRIEF.md) and [Semiconductor Datasheet](docs/DATASHEET.md), then inspect [Scaling &amp; Economics](docs/SCALABILITY.md), [Deployment Profiles](docs/TCO_AND_DEPLOYMENT_PROFILES.md), and the [58-Question Diligence FAQ](docs/FAQ_INVESTORS.md).
@@ -148,6 +165,7 @@ flowchart TB
 | :--- | :---: | :--- |
 | [docs/WHITEPAPER_OXPU_OVERVIEW.md](docs/WHITEPAPER_OXPU_OVERVIEW.md) | **All Technical Readers** | System-level OXPU whitepaper: copper energy asymmetry, hybrid execution model, `VIPPO`, `Mod-360`, `Vexis` &amp; Gen-1 to Gen-3 scale |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | **Hardware &amp; Systems Engineers** | Vertical stack: 850 nm VIPPO die, K26 SoM, fabricated Rev 1 FR-4 carrier, `PhotonX-OS`, `LSS-6D`, `Mod-360`, Sparsity, Failover &amp; TITAN |
+| [docs/CHIP_MULTIPHYSICS_VERIFICATION.md](docs/CHIP_MULTIPHYSICS_VERIFICATION.md) | **Packaging, Thermal &amp; SI Engineers** | `Build123d` 3D VIPPO STEP, `CalculiX 2.21` 25->75 C CTE &amp; thermal crosstalk FEA, `Ngspice 45.2` AC/eye plots &amp; TITAN Rev-2 250 MHz closure |
 | [docs/OPTICAL_PHYSICS_AND_VIPPO.md](docs/OPTICAL_PHYSICS_AND_VIPPO.md) | **Photonic &amp; Packaging Architects** | Interconnect energy physics, 850 nm VCSEL + 200 mm Si3N4 VIPPO decoupling, KGD yield model, Dual-Rail differential signaling &amp; `Mod-360` flyback |
 | [docs/TRANSFORMER_MAPPING_AND_TILING.md](docs/TRANSFORMER_MAPPING_AND_TILING.md) | **ML Systems Architects** | Mapping Transformers (`144` to `8,192`-dim) onto `144 x 144` passes, Piecewise SiLU/`INT8`, prefill vs decode SRAM caching &amp; `Zero-Skip` savings |
 | [docs/HIGH_SPEED_SIGNALING_AND_PAM4.md](docs/HIGH_SPEED_SIGNALING_AND_PAM4.md) | **High-Speed SerDes Engineers** | `288-bit` zero-loss skid buffering (`301.6 MHz`), single-cycle CRC32, Dead-Bus/Sat/EMI shield, Gray-coded `112G PAM4` &amp; `PRBS-31` telemetry |
@@ -166,7 +184,7 @@ flowchart TB
 | [docs/SECURITY_THREAT_MODEL.md](docs/SECURITY_THREAT_MODEL.md) | **Security Architects &amp; Auditors** | 6-vector threat matrix (Ring 3 escape, Ring 0 tamper, DMA probing, fault injection, bypass, thermal) mapped to verified SDF/QEMU evidence |
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | **Hardware Engineers** | Vivado 2026.1 timing progression, resource utilization, multi-corner power/thermal, SDF Slow/Fast, `RV64` &amp; carrier SI tables |
 | [docs/VERIFICATION_METHODOLOGY.md](docs/VERIFICATION_METHODOLOGY.md) | **Principal Engineers &amp; Auditors** | 5-tier verification pyramid: RTL (`44/44`), P&amp;R (`+0.079 ns`), SDF Slow/Fast (`80/80` + `30/30` + `30/30`), `RV64` (`12/12` + `12/12`) &amp; PCB SI |
-| [reports/](reports/) | **Auditors &amp; Juries** | Sanitized Vivado 2026.1, Post-Route Gate-Level SDF &amp; `RV64` QEMU sign-off scorecards (`01..10`) |
+| [reports/](reports/) | **Auditors &amp; Juries** | Sanitized Vivado 2026.1, Post-Route Gate-Level SDF, `RV64` QEMU, `CalculiX 2.21` FEA &amp; `Ngspice 45.2` sign-off scorecards (`01..12`) |
 
 ### Strategy, Foundry Supply Chain, Economics &amp; Reference
 | Document | Audience | Contents |

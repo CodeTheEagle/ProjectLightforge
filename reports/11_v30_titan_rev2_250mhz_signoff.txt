@@ -1,0 +1,30 @@
+================================================================================
+ HOCS LIGHTFORGE V3.0 TITAN REV-2 - 250.0 MHz FULL-DIE POST-ROUTE SCORECARD
+================================================================================
+ Tool Flow      : AMD Vivado 2026.1 (64-bit) Post-Route P&R + XSim Stress
+ Silicon Target : AMD Xilinx Kria KV260 / K26 SoM (xck26-sfvc784-2LV-c)
+ Region Scope   : Full 12-Region Fabric (X0Y0..X2Y3, OOC 250.0 MHz / 4.000 ns)
+ Runtime        : 31m:01s
+--------------------------------------------------------------------------------
+ [1] POST-ROUTE FULL-DIE SILICON UTILIZATION & DRC:
+   * CLB LUTs   : 23,156 / 117,120 (19.77% used, 80.23% headroom remaining)
+   * Flip-Flops : 33,232 / 234,240 (14.19%)
+   * DSP48E2    : 352 / 1,248      (28.21%, 8 Clusters x 44 DSPs)
+   * URAM288    : 32 / 64          (50.00%, Right-Column Weight Vault)
+   * BRAM36     : 32 / 144         (22.22%, X1 Odd Clusters + X2 Vault)
+   * DRC Status : 0 Errors | 0 Critical Warnings | 33 Advisory Warnings
+--------------------------------------------------------------------------------
+ [2] 250.0 MHz (4.000 ns) FULL-DIE POST-ROUTE TIMING & FMAX SIGN-OFF:
+   * Setup WNS     : +0.252 ns (Failing setup paths: 0 / 157,140 endpoints)
+   * Hold WHS      : +0.055 ns (Failing hold paths : 0 / 157,140 endpoints)
+   * Pulse WPWS    : +1.200 ns (Failing pulse paths: 0 / 33,648 endpoints)
+   * Achieved Fmax : 266.81 MHz | Status: CLOSED_250MHZ
+   * Optical Cap   : 896.0 Gbps (8 x 112G PAM4 Optical Fabric)
+   * PL Scaled BW  : 896.0 Gbps (250.00 MHz PL @ 8 clusters)
+--------------------------------------------------------------------------------
+ [3] 8-CLUSTER XSIM STRESS & 2-CORNER THERMAL SIGN-OFF (25% TOGGLE):
+   * XSim Return Code   : 0 | Assertions PASS=8 | FAIL=0
+   * Lock Verification  : 32/32 Thermal Districts Locked (0xFFFFFFFF), 8/8 PAM4 Zero-BER (0xFF)
+   * 25C Lab (250 LFM)  : Total=1.046 W | Dynamic=0.752 W | Static=0.294 W | Tj=27.4 C
+   * 75C Stress (0 LFM) : Total=1.457 W | Dynamic=0.752 W | Static=0.706 W | Tj=84.3 C
+================================================================================

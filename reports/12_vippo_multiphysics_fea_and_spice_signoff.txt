@@ -1,0 +1,43 @@
+================================================================================
+ HOCS OXPU V2 - 3D VIPPO CO-PACKAGE MULTIPHYSICS FEA & SPICE SIGN-OFF
+================================================================================
+ Solvers : Build123d 0.14.0 (STEP) | CalculiX CrunchiX 2.21 (3D FEA) | Ngspice 45.2 (SPICE)
+--------------------------------------------------------------------------------
+ [1] PARAMETRIC 3D VIPPO CO-PACKAGE ENVELOPE (Build123d STEP):
+   * Carrier Footprint  : 26.0 x 26.0 x 0.80 mm
+   * Photonic Die       : 9.980 x 19.573 x 0.725 mm (25 um edge-coupler gap)
+   * VCSEL Array        : 1.200 x 18.000 x 0.250 mm (850 nm GaAs edge-coupled)
+   * Flanking EICs      : 2 control/SerDes chiplets + 1.20 mm Cu heat spreader lid
+--------------------------------------------------------------------------------
+ [2] 3D THERMO-MECHANICAL CTE FEA (CalculiX C3D8, 25.0 C -> 75.0 C, +50 C):
+   * Baseline Organic Carrier (16 ppm/C) + Polymer Epoxy:
+     - Max Edge-Coupler Facet Slip : 0.226 um (dy=0.160 um, dx=0.177 um)
+     - GaAs Peak von Mises Stress  : 25.57 MPa (2.54x FoS vs 65 MPa fracture floor)
+     - Si/Si3N4 Peak Stress        : 63.94 MPa
+   * Matched Si Submount (3.2 ppm/C) + Passive V-Groove Stop:
+     - Max Edge-Coupler Facet Slip : 0.015 um (dy=0.006 um, dx=0.007 um)
+     - GaAs Peak von Mises Stress  : 13.83 MPa (4.70x FoS vs 65 MPa fracture floor)
+     - Si/Si3N4 Peak Stress        : 35.97 MPa
+--------------------------------------------------------------------------------
+ [3] 3D STEADY-STATE THERMAL CROSSTALK FEA (CalculiX DC3D8, 3.0 mW Heater @ X=0):
+   * No Isolation Trench (20 um adjacent core pitch, 25.0 C substrate sink):
+     - Active Heater Core Temp     : 66.15 C (+41.15 C)
+     - Neighbor Core Temp (+20 um) : 25.25 C (+0.25 C) -> 0.60% thermal crosstalk
+   * Deep Air Isolation Trench (6 um wide at X=7..13 um):
+     - Active Heater Core Temp     : 66.49 C (+41.49 C)
+     - Neighbor Core Temp (+20 um) : 25.19 C (+0.19 C) -> 0.45% thermal crosstalk (1.34x cut)
+--------------------------------------------------------------------------------
+ [4] ELECTRO-OPTICAL ANALOG FRONT-END & EYE DIAGRAMS (Ngspice 45.2):
+   * TX VCSEL Driver Domain (1.8 V, L_vippo=150 pH):
+     - DC Power / Active Lane      : 24.07 mW (13.37 mA)
+     - -3 dB Bandwidth             : 73.26 GHz | 10%-90% Rise Time: 3.58 ps
+   * RX Photodiode + Shunt-Feedback TIA (1.2 V, L_bump=120 pH, C_pd=60 fF):
+     - DC Power / Active Lane      : 14.40 mW (12.00 mA)
+     - -3 dB Bandwidth             : 21.21 GHz | 10%-90% Rise Time: 9.36 ps
+   * Combined Analog Front-End TDP : 38.47 mW/lane (5.54 W for 144 lanes @ 100% duty)
+     (Note: Separate from FPGA digital core power; scales down with Zero-Skip duty)
+   * PRBS-7 Multi-Bit RX Eye Openings:
+     - 30 Gbps NRZ (Baseline TIA, UI=33.33 ps)     : 53.8 mV min vertical eye opening
+     - 56 Gbaud PAM4 / 112 Gbps (L_peak=0.85 nH, C_pd=35 fF, UI=17.86 ps):
+       3 open stacked eyes = 10.5 mV / 10.3 mV / 10.4 mV (10.3 mV min eye)
+================================================================================
