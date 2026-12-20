@@ -6,15 +6,17 @@
 --------------------------------------------------------------------------------
  [1] THROUGHPUT & BANDWIDTH CONSERVATION PROOF (LOCKED >= 4.14 Tb/s FLOOR):
    * Baseline Optical I/O Floor  : 144 Lanes x 28.75 Gbps (CEI-28G-VSR) = 4.14 Tb/s (517.5 GB/s = 0.5175 TB/s)
-   * RX Noise BW vs TIA -3dB BW  : 20.125 GHz <= 21.21 GHz Ngspice 45.2 Shunt-FB TIA (Zero Roll-Off)
-   * Baseline Native INT4 Compute: 1192.32 TOPS Dense | 2384.64 TOPS Sparse (Zero-Skip)
+   * RX Noise BW vs TIA -3dB BW  : 20.125 GHz needed; Ngspice 45.2 TIA gives 21.21 GHz at C_pd = 60 fF (18-diode half bank 36 fF + 24 fF wiring budget); FAILS at 100 fF (18.45 GHz)
+   * Peak binary-input MAC rate  : 1192.32 TOPS (1 symbol = 1 MAC, 1-bit NRZ input)
+   * INT4 activations (bit-serial): 298.08 TOPS (4 symbols per operand)
+   * INT8 sliced (2 weight x 8 input bit passes): 74.52 TOPS
    * High-Speed PAM4 Ceiling     : 144 Lanes x 112.0 Gbps = 16.13 Tb/s (2.02 TB/s), 2322.43 TOPS Dense (4644.86 TOPS Sparse)
 --------------------------------------------------------------------------------
  [2] 850 nm POLARIZATION-LOCKED SINGLE-MODE VCSEL (3.0 mW, OPSR=20 dB) KCL BUS:
    * Naive 1:144 + Passive 144:1 SM Combiner @ 4.14 Tb/s : CellLoss=45.47 dB | ENOB=0.00 bits (RECIPROCITY TRAP)
    * Unbanked 1:144 Single-Ended KCL Bus @ 4.14 Tb/s     : CellLoss=23.89 dB | ColPwr=1.765 mW | SNR=24.71 dB | ENOB=3.81 bits
-   * HOCS 16x(36x36) Balanced KCL Bus @ 4.14 Tb/s (28.75G): CellLoss=17.87 dB | ColPwr=1.765 mW | Noise=2.89 uA | SNR=34.46 dB | ENOB=5.43 bits
-   * HOCS 16x(36x36) Balanced KCL Bus @ 16.13 Tb/s (112G): CellLoss=17.87 dB | ColPwr=1.765 mW | Noise=4.03 uA | SNR=31.57 dB | ENOB=4.95 bits
+   * HOCS 16x(36x36) Balanced KCL Bus @ 4.14 Tb/s (28.75G): CellLoss=17.87 dB | ColPwr=1.765 mW | Noise=3.22 uA | SNR=33.51 dB | ENOB=5.27 bits
+   * HOCS 16x(36x36) Balanced KCL Bus @ 16.13 Tb/s (112G): CellLoss=17.87 dB | ColPwr=1.765 mW | Noise=4.49 uA | SNR=30.62 dB | ENOB=4.79 bits
 --------------------------------------------------------------------------------
  [3] 144-LOOP COUPLED THERMO-OPTIC MIMO PID STABILITY (Z-PLANE EIGENVALUES):
    * No Isolation Trench (0.60% Xtalk)      : Max Spectral Radius |z|_max = 0.94864 < 1.00000 (STABLE)
@@ -22,8 +24,8 @@
    * Extreme 20.0% Crosstalk Stress Test    : Max Spectral Radius |z|_max = 0.96213 < 1.00000 (STABLE)
 --------------------------------------------------------------------------------
  [4] 1,000-DIE WAFER MONTE CARLO (+/-85 deg Raw Phase, +/-0.85 dB IL, OPSR 20 dB):
-   * Uncalibrated Wafer @ 4.14 Tb/s Floor   : Cosine=88.58% | NRMSE=47.64% | Top-1=31.4% | Yield(>=99.5%)=0.0%
-   * ATE G_cal 1-Pass @ 4.14 Tb/s Floor     : Cosine=99.61% | NRMSE=8.81% | Top-1=88.3% | Yield(>=99.5%)=100.0%
-   * HOCS G_cal + 2x4-Bit @ 4.14 Tb/s Floor : Cosine=99.798% (Min=99.781%) | NRMSE=6.36% | Top-1=91.17% | Yield(>=99.5%)=100.0%
-   * HOCS G_cal + 2x4-Bit @ 16.13 Tb/s PAM4 : Cosine=99.666% (Min=99.633%) | NRMSE=8.18% | Top-1=88.49% | Yield(>=99.5%)=100.0%
+   * Uncalibrated Wafer @ 4.14 Tb/s Floor   : Cosine=88.53% | NRMSE=47.70% | Top-1=31.4% | Yield(>=99.5%)=0.0%
+   * ATE G_cal 1-Pass @ 4.14 Tb/s Floor     : Cosine=99.58% | NRMSE=9.17% | Top-1=87.9% | Yield(>=99.5%)=100.0%
+   * HOCS G_cal + 2x4-Bit @ 4.14 Tb/s Floor : Cosine=99.764% (Min=99.741%) | NRMSE=6.88% | Top-1=90.31% | Yield(>=99.5%)=100.0%
+   * HOCS G_cal + 2x4-Bit @ 16.13 Tb/s PAM4 : Cosine=99.601% (Min=99.566%) | NRMSE=8.96% | Top-1=87.46% | Yield(>=99.5%)=100.0%
 ================================================================================

@@ -28,7 +28,7 @@
 
 ---
 
-### Post-Route Silicon Proofs (AMD Vivado 2026.1 Device View)
+### Post-Route FPGA Implementation Results (AMD Vivado 2026.1 Device View; no photonic silicon measured yet)
 
 <div align="center">
   <img src="assets/vivado_xck26_v25_routed_die.png" alt="AMD Vivado v2026.1 Post-Route Device View - Full-SoC V2.5 on xck26 at 250 MHz" width="100%" />
@@ -86,7 +86,7 @@
 - **Self-Healing Optical Failover (250 MHz Closed, 30/30 SDF):** 1-cycle (4.0 ns) channel quarantine and zero-drop circular failover across 1/2/3-district faults + 4/4 dark fail-safe (`WNS +1.475 ns`, `WHS +0.114 ns`, `65` LUTs, `278` FFs, 0.291 W, [`09`](reports/09_self_healing_optical_failover_signoff.txt)).
 - **V3.0 TITAN 8-Cluster Full-Die Post-Route (All 12 Clock Regions):** Rev-1 routed across `X0Y0..X2Y3` at `143.37 MHz` (`10`), and **V3.0 TITAN Rev-2 closed full `250.0 MHz` (`4.000 ns`) timing** using 23,156 LUTs (19.77%, 80.23% free), 33,232 FFs, 352 DSP48E2, 32 URAM288, 32 BRAM36, `0` DRC errors, `WNS +0.252 ns`, `WHS +0.055 ns`, `266.81 MHz` Fmax, `896.0 Gbps` PL-scaled BW, `8/8` XSim PASS, and 1.046 W (25 C) / 1.457 W (75 C) ([`11`](reports/11_v30_titan_rev2_250mhz_signoff.txt)).
 - **3D VIPPO Multiphysics (`CalculiX 2.21` FEA + `Ngspice 45.2`):** `25 C -> 75 C` facet slip drops from `0.226 um` (organic carrier) to `0.015 um` (`13.83 MPa` GaAs stress, `4.70x` FoS) with matched Si submount + V-groove; adjacent heater thermal crosstalk is `0.60%` (`0.45%` w/ air trench); external analog E-O front-end is `38.47 mW/lane` (`21.21 GHz` RX, `73.26 GHz` TX, [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt)).
-- **`4.14 Tb/s` Floor KCL Link Budget, `144`-Loop MIMO PID &amp; `1,000`-Die Monte Carlo:** `16 x (36 x 36)` KCL balanced PD column summing with `3.0 mW` polarization-locked (`OPSR 20 dB`) SM-VCSELs achieves **`5.43 bits` ENOB** at the **`4.14 Tb/s` (`144 x 28.75 Gbps` CEI-28G-VSR)** baseline floor (`4.95 bits` at `16.13 Tb/s` PAM4), `144`-loop MIMO PID spectral radius `|z|_max = 0.94851 < 1.000`, and **`99.798%` `INT8` cosine similarity (`100.0%` KGD yield)** across `1,000` simulated dies via `Ring -1` `G_cal` + `2 x 4-bit` bit-slicing ([`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt)).
+- **`4.14 Tb/s` Floor KCL Link Budget, `144`-Loop MIMO PID &amp; `1,000`-Die Monte Carlo:** `16 x (36 x 36)` KCL balanced PD column summing with `3.0 mW` polarization-locked (`OPSR 20 dB`) SM-VCSELs achieves **`5.27 bits` ENOB** at the **`4.14 Tb/s` (`144 x 28.75 Gbps` CEI-28G-VSR)** baseline floor (`4.79 bits` at `16.13 Tb/s` PAM4), `144`-loop MIMO PID spectral radius `|z|_max = 0.94851 < 1.000`, and **`99.764%` simulated `INT8` tensor cosine similarity (`100.0%` of `1,000` virtual dies above `99.5%`)** across `1,000` simulated dies via `Ring -1` `G_cal` + `2 x 4-bit` bit-slicing ([`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt)).
 - **Rev 1 Carrier PCB & Patent Filing:** Bare 4-layer FR-4 PCIe carrier fabricated (PCI-SIG Gen2 & IPC-2152 SI/via pass); National patent application filed with international PCT planned.
 
 | Scaling Dimension | Verified Today (Rev 1 / V2.5) | Scale-Out (V3.0 TITAN &amp; Gen-2) | Architecture Basis |
@@ -151,7 +151,7 @@ flowchart TB
 
 | **V3.0 TITAN Rev-2 Full-Die (250 MHz)** | `WNS +0.252 ns`, `WHS +0.055 ns` (`266.81 MHz` Fmax), `23,156` LUTs, `352` DSP, `32` URAM, `0` DRC, `896 Gbps`, `1.046/1.457 W` | Closed 12-Region 250 MHz Sign-Off | [`11`](reports/11_v30_titan_rev2_250mhz_signoff.txt) |
 | **3D VIPPO CTE, Thermal Xtalk &amp; `Ngspice`** | `0.015 um` CTE slip (`4.70x` FoS), `0.45%` heater xtalk, `38.47 mW/lane` EO, `53.8 mV` 30G NRZ &amp; `10.3 mV` 56G PAM4 eyes | Real `CalculiX 2.21` + `Ngspice 45.2` | [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt) |
-| **`4.14 Tb/s` KCL Budget, MIMO PID &amp; `1,000`-Die MC** | `16x(36x36)` KCL (`5.43b` ENOB @ `4.14 Tb/s`), MIMO PID `\|z\|_max = 0.94851 < 1.0`, `2x4-bit INT8` `99.798%` cosine (`100%` yield) | `NumPy` + `SciPy` Co-Design Sign-Off | [`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt) |
+| **`4.14 Tb/s` KCL Budget, MIMO PID &amp; `1,000`-Die MC** | `16x(36x36)` KCL (`5.27b` ENOB @ `4.14 Tb/s`), MIMO PID `\|z\|_max = 0.94851 < 1.0`, `2x4-bit INT8` `99.764%` cosine (`100%` yield) | `NumPy` + `SciPy` Co-Design Sign-Off | [`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt) |
 
 ---
 
@@ -168,7 +168,7 @@ flowchart TB
 | [docs/WHITEPAPER_OXPU_OVERVIEW.md](docs/WHITEPAPER_OXPU_OVERVIEW.md) | **All Technical Readers** | System-level OXPU whitepaper: copper energy asymmetry, hybrid execution model, `VIPPO`, `Mod-360`, `Vexis` &amp; Gen-1 to Gen-3 scale |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | **Hardware &amp; Systems Engineers** | Vertical stack: 850 nm VIPPO die, K26 SoM, fabricated Rev 1 FR-4 carrier, `PhotonX-OS`, `LSS-6D`, `Mod-360`, Sparsity, Failover &amp; TITAN |
 | [docs/CHIP_MULTIPHYSICS_VERIFICATION.md](docs/CHIP_MULTIPHYSICS_VERIFICATION.md) | **Packaging, Thermal &amp; SI Engineers** | `Build123d` 3D VIPPO STEP, `CalculiX 2.21` 25->75 C CTE &amp; thermal crosstalk FEA, `Ngspice 45.2` AC/eye plots &amp; TITAN Rev-2 250 MHz closure |
-| [docs/OPTICAL_PHYSICS_AND_VIPPO.md](docs/OPTICAL_PHYSICS_AND_VIPPO.md) | **Photonic &amp; Packaging Architects** | `4.14 Tb/s` KCL sub-banked SM-VCSEL budget (`5.43b` ENOB), `144`-loop MIMO PID (`\|z\|_max = 0.94851`), `1,000`-die `2x4-bit INT8` MC &amp; `Mod-360` |
+| [docs/OPTICAL_PHYSICS_AND_VIPPO.md](docs/OPTICAL_PHYSICS_AND_VIPPO.md) | **Photonic &amp; Packaging Architects** | `4.14 Tb/s` KCL sub-banked SM-VCSEL budget (`5.27b` ENOB), `144`-loop MIMO PID (`\|z\|_max = 0.94851`), `1,000`-die `2x4-bit INT8` MC &amp; `Mod-360` |
 | [docs/TRANSFORMER_MAPPING_AND_TILING.md](docs/TRANSFORMER_MAPPING_AND_TILING.md) | **ML Systems Architects** | Mapping Transformers (`144` to `8,192`-dim) onto `144 x 144` passes, Piecewise SiLU/`INT8`, prefill vs decode SRAM caching &amp; `Zero-Skip` savings |
 | [docs/HIGH_SPEED_SIGNALING_AND_PAM4.md](docs/HIGH_SPEED_SIGNALING_AND_PAM4.md) | **High-Speed SerDes Engineers** | `288-bit` zero-loss skid buffering (`301.6 MHz`), single-cycle CRC32, Dead-Bus/Sat/EMI shield, Gray-coded `112G PAM4` &amp; `PRBS-31` telemetry |
 | [docs/THERMAL_PHYSICS_AND_RELIABILITY.md](docs/THERMAL_PHYSICS_AND_RELIABILITY.md) | **Thermal &amp; Fleet Engineers** | *dn/dT* phase physics (`> 2,590 deg` drift), `Mod-360` auto flyback (`<= +/- 0.08 deg`), 3-corner air-cooled thermal budgets &amp; 1-cycle failover uptime |
