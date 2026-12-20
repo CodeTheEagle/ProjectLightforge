@@ -2,7 +2,7 @@
 
 This reference details the black-box physical operating principles of HOCS Integrated's **OXPU (Optical Crossbar Processing Unit)** optical matrix engine, **VIPPO (Vertically Integrated Packaging Photonic Optics)** assembly model, and continuous 25 to 75 C thermo-optic stabilization loop.
 
-> Related documents: [Hardware Architecture](ARCHITECTURE.md) | [Scaling & Economics](SCALABILITY.md) | [Security Threat Model](SECURITY_THREAT_MODEL.md)
+> Related documents: [Hardware Architecture](ARCHITECTURE.md) | [3D FEA & SPICE Verification](CHIP_MULTIPHYSICS_VERIFICATION.md) | [Scaling & Economics](SCALABILITY.md) | [Security Threat Model](SECURITY_THREAT_MODEL.md)
 
 ---
 
@@ -60,3 +60,47 @@ Refractive-index temperature sensitivity (*dn/dT*) is a primary operational haza
 - Because coherent optical interference repeats every full `2pi` (`360 deg`) period, tracking only requires locking modulo `360 deg` inside a deterministic 14-bit fixed-point hardware control loop closed at 250 MHz (`WNS +0.157 ns` OOC; `+0.079 ns` Full-SoC V2.5).
 - Whenever continuous heating drives a district actuator near its travel boundary, hardware executes an automatic **360-deg optical flyback**, wrapping phase headroom cleanly without dropping pipeline lock.
 - Internal PID coefficients, gain tables, and DAC calibration curves remain private IP inside `CodeTheEagle/HocsIntegrated`, while external post-route verification proves **`<= +/- 0.08 deg` steady-state phase lock across 40, 55, 65, and 75 C** in both Vivado Post-Route Gate-Level SDF Slow (`-sdfmax`) and Fast (`-sdfmin`) corners plus bit-exact `RV64` firmware parity (`06`).
+
+---
+
+## 5. Sub-Banked KCL Optical Link Budget, Single-Mode Polarization Lock & `4.14 Tb/s` Floor
+
+A common critique of large-radix (`144 x 144`) `850 nm` photonic crossbars involves three physical constraints: (a) multi-mode `850 nm` VCSELs suffer modal speckle noise when coupled into single-mode `Si3N4` waveguides, (b) single-mode `850 nm` VCSELs bound per-emitter optical launch power to `~2-3 mW`, and (c) passively splitting `1:144` (`21.58 dB`) and passively recombining `144:1` in single-mode waveguides incurs a second `21.58 dB` Liouville optical reciprocity penalty (`45.47 dB` total cell loss, collapsing receiver SNR to `0.00 bits` ENOB).
+
+OXPU eliminates both modal speckle and single-mode combiner reciprocity loss while locking aggregate optical throughput at or above the **`4.14 Tb/s` (`144 x 28.75 Gbps` CEI-28G-VSR NRZ)** minimum baseline floor:
+
+1. **`16 x (36 x 36)` Quadrant Sub-Crossbars + Photocurrent-Domain KCL Column Summing:** Each `144`-channel matrix axis is partitioned into `4 x 4` (`16`) optical sub-crossbars of `36 x 36` (`20,736` total crosspoints; `41,472` Dual-Rail cells). Optical fan-out per emitter is capped at `1:36` (`15.56 dB`). Crucially, column summation is performed in the **electrical photocurrent domain via Kirchhoff's Current Law (KCL)** across `36` miniature low-capacitance (`~2 fF`) crosspoint PIN photodiodes feeding a local shunt-feedback TIA (`0 dB` optical combiner reciprocity loss), while paired Bank A / Bank B balanced detection suppresses common-mode VCSEL Relative Intensity Noise (RIN) by `22 dB`.
+2. **Polarization-Locked (`OPSR >= 20 dB`) Single-Mode `850 nm` VCSELs (`3.0 mW`) + On-Chip `TE-Pass` Filter:** Oxide-relief / surface-grating single-mode `850 nm` VCSELs (`3.0 mW` launch, `>= 20 dB` Orthogonal Polarization Suppression Ratio) feed an adiabatic spot-size converter (`0.81 dB` coupling loss) and on-chip `TE-pass` polarizer (`0.04 dB` penalty). Any residual polarization fluctuation converts into common-mode amplitude ripple cancelled across the Dual-Rail balanced column bus rather than differential phase error.
+3. **First-Principles Link Budget From `4.14 Tb/s` Floor to `16.13 Tb/s` Ceiling:** At the `28.75 Gbps/lane` (`CEI-28G-VSR` NRZ) baseline floor (`144 x 28.75 Gbps = 4,140.0 Gbps = 4.14 Tb/s` = `517.5 GB/s`, delivering `1,192.32 TOPS` dense / `2,384.64 TOPS` `Zero-Skip` sparse), the `20.125 GHz` receiver noise bandwidth sits strictly inside the `Ngspice 45.2`-verified `21.21 GHz` RX TIA `-3 dB` passband ([`12`](../reports/12_vippo_multiphysics_fea_and_spice_signoff.txt)), yielding `17.87 dB` cell optical loss, `1.765 mW` aggregate column optical power, `2.89 uA_rms` integrated shot + TIA + residual RIN noise, `34.46 dB` SNR, and **`5.43 bits` physical column sub-bank ENOB** (`4.95 bits` at the `112.0 Gbps` PAM4 / `16.13 Tb/s` ceiling; [`13`](../reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt)).
+
+<div align="center">
+  <img src="../assets/subbanked_sm_vcsel_and_mimo_pid.png" alt="4.14 Tb/s to 16.13 Tb/s KCL Sub-Banked Column ENOB and 144-Loop MIMO PID Eigenvalue Locus" width="100%" />
+  <p><sub><em>Left: Physical column sub-bank ENOB across 144 lanes from the 4.14 Tb/s (28.75G NRZ) baseline floor (5.43 bits) to 16.13 Tb/s (112G PAM4, 4.95 bits) vs naive passive combiner reciprocity collapse. Right: 144-loop coupled Mod-360 thermal-PID Z-plane eigenvalue locus (max|z| = 0.94851 &lt; 1.000).</em></sub></p>
+</div>
+
+---
+
+## 6. 144-Loop Coupled Thermo-Optic MIMO PID Stability & Active Trim Power
+
+1. **Unconditional Multi-Loop (`144`-Channel) Z-Plane Stability (`|z|_max < 1.000`):** Independent single-input single-output (SISO) heater loops can oscillate if inter-channel thermal coupling shifts closed-loop poles outside the discrete unit circle. Importing the `CalculiX 2.21` 3D steady-state `*HEAT TRANSFER` coupling ratio at `20 um` waveguide pitch (`0.60%` without trench; `0.45%` with a deep air isolation trench; [`12`](../reports/12_vippo_multiphysics_fea_and_spice_signoff.txt)) into the full `288`-state (`144`-loop) discrete state-space plant matrix confirms a maximum spectral radius of **`|z|_max = 0.94851 < 1.00000`** (`0.94864` without trench; `0.96213 < 1.00000` even under an extreme `20.0%` thermal crosstalk stress sweep), guaranteeing asymptotic MIMO convergence without oscillation ([`13`](../reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt)).
+2. **Decoupling High-Speed Operand Modulation From Quasi-Static `Si3N4` Thermal Trim:** Because `Si3N4` has a lower thermo-optic coefficient (*dn/dT* `~ 2.45 x 10^-5 / K`) than crystalline silicon, OXPU never uses thermal heaters to switch high-speed tensor activations. Fast `28.75 - 112 Gbps` operand modulation executes on the low-capacitance active EO stack (under NDA) and VCSEL TX drivers (`24.07 mW/lane`, `73.26 GHz` `-3 dB` BW), whereas air-trench-isolated micro-heaters (`~3.0 mW` nominal per active trim zone) handle only slow ambient `Mod-360` bias stabilization.
+
+---
+
+## 7. Hardware-Software Co-Design: 1,000-Die Wafer Monte Carlo & `2 x 4-Bit` Bit-Sliced `INT8`
+
+To bridge analog photonic physics (`~5-bit` physical sub-bank ENOB and wafer-level lithography dispersion) to production Transformer accuracy without overclaiming raw `8-bit+` single-shot analog linearity, OXPU combines **`Ring -1` sealed factory/ATE calibration (`G_cal`)** with **`2 x 4-bit` bit-sliced digital reconstruction**:
+
+| Operating Mode (`N = 1,000` Simulated Dies, `144 x 144` GEMM) | Throughput Tier | Mean Tensor Cosine Similarity | Tensor NRMSE | Top-1 Argmax Match | Wafer KGD Yield (`>= 99.5%` Cosine) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Uncalibrated Raw Wafer** (`+/- 85 deg` phase, `+/- 0.85 dB` IL, `20 dB` OPSR) | `4.14 Tb/s` (`28.75G`) | `88.58%` | `47.64%` | `31.4%` | `0.0%` |
+| **Single-Pass ATE `G_cal` Trim** (`Ring -1` gain + `+/- 0.08 deg` PID lock) | `4.14 Tb/s` (`28.75G`) | `99.61%` | `8.81%` | `88.3%` | `100.0%` |
+| **HOCS `G_cal` + `2 x 4-Bit` Bit-Sliced `INT8` Reconstruction** | **`4.14 Tb/s` Floor** | **`99.798%`** (`99.781%` min) | **`6.36%`** | **`91.17%`** | **`100.0%`** |
+| **HOCS `G_cal` + `2 x 4-Bit` Bit-Sliced `INT8` Reconstruction** | **`16.13 Tb/s` (`112G` PAM4)** | **`99.666%`** (`99.633%` min) | **`8.18%`** | **`88.49%`** | **`100.0%`** |
+
+- **Why `2 x 4-Bit` Bit-Slicing Eliminates the Analog ENOB Bottleneck:** Decomposing signed `INT8` weights (`W = 16*W_hi + W_lo`) and activations (`X = 16*X_hi + X_lo`) into signed `4-bit` (`[-8..+7]`) nibbles keeps every optical sub-bank pass well inside the verified `5.43-bit` (`4.14 Tb/s`) to `4.95-bit` (`16.13 Tb/s`) physical ENOB envelope, while digital shift-and-add recombination (`256*P_HH + 16*(P_HL + P_LH) + P_LL`) executes deterministically inside the `250.0 MHz` timing-closed `xck26` DSP48E2/URAM fabric ([`11`](../reports/11_v30_titan_rev2_250mhz_signoff.txt), [`13`](../reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt)).
+
+<div align="center">
+  <img src="../assets/montecarlo_1000die_bitsliced_int8.png" alt="1,000-Die Wafer Monte Carlo Calibration and 2x4-Bit Bit-Sliced INT8 Accuracy" width="100%" />
+  <p><sub><em>1,000-die wafer Monte Carlo under +/-85 deg uncalibrated phase spread, +/-0.85 dB insertion-loss variation, and 20 dB VCSEL OPSR: Ring -1 G_cal calibration + 2x4-bit bit-sliced INT8 reaches 99.798% mean cosine similarity and 100.0% KGD yield at the 4.14 Tb/s baseline floor.</em></sub></p>
+</div>
