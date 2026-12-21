@@ -4,6 +4,8 @@ This master engineering ledger expands the original [30-innovation ledger](THIRT
 
 Every item carries an explicit verification tier tag (`[Vivado Post-Route]`, `[Vivado IDF]`, `[XSim SDF]`, `[CalculiX 3D FEA]`, `[Ngspice 45.2]`, `[Maxwell TMM]`, `[2D Poisson]`, `[SciPy Sim]`, `[Exact Proof]`, `[QEMU RV64]`, `[Bare PCB Built]`, `[Open Python]`, or `[Pre-Tapeout Design]`) so foundry, EDA, and diligence engineers can cleanly distinguish timing-closed FPGA deliverables from pre-tapeout photonic simulations.
 
+> **Patent & Scope Notice:** These 50 entries represent documented engineering innovations and architectural design features across Project LightForge, not 50 separate granted patents. Patentable claims are consolidated under HOCS Integrated's pending national filing and planned international PCT filings.
+
 ---
 
 ## Prestigious Subsystem Nomenclature
@@ -84,7 +86,7 @@ Deep-tech silicon-photonics platforms rarely survive a monolithic, unverified "b
 | **26** | **3-Corner Air-Cooled Rack Thermal Envelope (`25/55/75 C`)** | Uncharacterized junction runaway under rack heat load | `25 C: 2.958 W (31.9 C)` \| `55 C: 3.094 W (60.7 C)` \| `75 C: 3.645 W (98.3 C < 100 C)` `[Vivado Post-Route]` | [`05`](../reports/05_thermal_congestion_scorecard.txt) |
 | **27** | **Autonomous `4.0 ns` Thermal Cutoff Trip Guard** | Unchecked localized heating damaging optical/III-V dies | Hardware thermal cutoff below `100 C` Tj coupled to emitter shutoff `[Vivado Post-Route]` | [`THERMAL`](THERMAL_PHYSICS_AND_RELIABILITY.md) |
 | **28** | **Zero-Glitch Modulo-`2pi` Flyback Phase Wrapping** | Pipeline stalls during heater actuator reset boundaries | Wraps heater drive cleanly within a single control cycle with zero frame drop `[XSim SDF]` | [`06`](../reports/06_gate_level_sdf_and_qemu_signoff.txt) |
-| **29** | **Parametric `26 x 26 mm` 3D VIPPO Package Model** | Uncoupled CAD/thermal models missing assembly clearances | Parametric `9.98 x 19.57 mm` PIC, `25 um` gap, EICs, TIM & `1.20 mm` Cu lid `[Pre-Tapeout Design]` | [`CHIP_MP`](CHIP_MULTIPHYSICS_VERIFICATION.md) |
+| **29** | **Copper Heat Spreader (`1.20 mm`) + TIM Thermal Stack** | Thermo-mechanical stress cracking GaAs VCSEL emitters | **`13.83 MPa`** peak GaAs stress, **`4.70x`** FoS across `25..75 C` (`9.98 x 19.57 mm` PIC) `[CalculiX 3D FEA]` | [`12`](../reports/12_vippo_multiphysics_fea_and_spice_signoff.txt) |
 | **30** | **Passive-Aligned Known-Good-Die Screening Flow** | Edge-coupler wafer-level test difficulty before dicing | Electrical/probe KGD pre-screen + passive V-groove alignment stops for OSAT `[Pre-Tapeout Design]` | [`FOUNDRY`](FOUNDRY_AND_PACKAGING_ECOSYSTEM.md) |
 
 ## Pillar IV. Digital Control Plane, `HOCS TITAN`, `LSS-6D` & `HOCS Lazarus` (`31 - 40`)
@@ -100,7 +102,7 @@ Deep-tech silicon-photonics platforms rarely survive a monolithic, unverified "b
 | **37** | **`LSS-6D` Zero-Copy `64B`-Aligned DMA Ring Scheduler** | Unaligned host-to-accelerator copies hurting latency | 6-dimensional spatial/spectral/phase/precision/sparsity/cluster scheduling `[QEMU RV64]` | [`OS`](PHOTONX_OS_AND_LSS6D.md) |
 | **38** | **Dual-Corner Post-Route SDF (`-sdfmax` + `-sdfmin`)** | Ideal zero-delay RTL missing setup/hold corner bugs | `80/80` + `30/30` + `30/30` Slow/Fast corner back-annotated sign-off PASS `[XSim SDF]` | [`06`](../reports/06_gate_level_sdf_and_qemu_signoff.txt) |
 | **39** | **Standard AMD `xmutil` (`Bootgen v2026.1`) Packaging** | Brittle custom Linux kernel forks blocking deployment | Ships byte-swapped `.bit.bin`, `.xsa`, `.hwh`, `.dtsi` & `shell.json` bundle `[Vivado Post-Route]` | [`04`](../reports/04_full_soc_v25_scorecard.txt) |
-| **40** | **Staged Solver-Gated Verification Release Protocol** | Unauditable "big-bang" claims mixing sim & silicon status | Every public increment tied to closed solver reports & explicit verification tags `[Open Python]` | [`METHOD`](VERIFICATION_METHODOLOGY.md) |
+| **40** | **On-Die Piecewise-Linear `SiLU` Hardware Activation Unit** | Host CPU round-trips for non-linear Transformer layers | DSP-lean `INT8` `SiLU` fused inside `250 MHz` Gemma `1152` tiler pipeline `[XSim SDF]` | [`06`](../reports/06_gate_level_sdf_and_qemu_signoff.txt) |
 
 ## Pillar V. Security (`HOCS Vexis`), `PhotonX-OS` & Open Diligence (`41 - 50`)
 
@@ -114,8 +116,8 @@ Deep-tech silicon-photonics platforms rarely survive a monolithic, unverified "b
 | **46** | **Deterministic 4-Stage `HOCS-Boot` Chain of Trust** | Unverified firmware executing before PMP isolation locks | `PMU -> FSBL -> Ring -1 -> Ring 0/3` lock sequence before `PhotonX-OS` `[QEMU RV64]` | [`07`](../reports/07_ring_m1_supervisor_signoff.txt) |
 | **47** | **Cross-ISA `ARM64` + `RV64IMAC` Driver Parity Layer** | Vendor lock-in to a single host CPU instruction set | `12/12` `RV64IMAC` parity checks matching `xck26` Cortex-A53 ABI `[QEMU RV64]` | [`06`](../reports/06_gate_level_sdf_and_qemu_signoff.txt) |
 | **48** | **Zero-NDA Open 9-Suite Reproducibility Harness** | Closed-source black-box skepticism in deep-tech diligence | Single-command `NumPy`/`SciPy` reproduction of 9 mathematical proofs `[Open Python]` | [`.py`](../benchmarks/reproduce_oxpu_verification.py) |
-| **49** | **Staged Live KV260 Hardware Bring-Up Runner** | Unstructured manual bench testing lacking JSON audit trails | Ready-to-run `xmutil` + `/dev/uio0` MMIO telemetry script (`bring-up pending`) `[Open Python]` | [`.py`](../benchmarks/kv260_live_bench_runner.py) |
-| **50** | **Automated 6-Gate NDA & Technical-Integrity Audit** | Accidental secret/process leak or broken doc references | Scans `.md`, `.txt`, `.cff`, `.py` for IP leaks, raw artifacts, formatting & links `[Open Python]` | [`SECURITY`](../SECURITY.md) |
+| **49** | **Zero-Copy `64B`-Aligned UIO/AXI DMA Ring Descriptor** | Kernel page-copy overhead throttling tensor dispatch | Deterministic ring ABI bridging Linux host userspace directly to PL DMA `[QEMU RV64]` | [`OS`](PHOTONX_OS_AND_LSS6D.md) |
+| **50** | **Inline Dead-Bus, PD-Saturation & EMI Fault Shield** | Stuck optical rails or saturation corrupting MAC sums | `1,024`-beat fault-injection isolation before matrix accumulation `[XSim SDF]` | [`06`](../reports/06_gate_level_sdf_and_qemu_signoff.txt) |
 
 ---
 

@@ -23,6 +23,7 @@ Usage: python benchmarks/reproduce_oxpu_verification.py
 """
 
 import math
+import sys
 import numpy as np
 import scipy.linalg as la
 import scipy.sparse as sp
@@ -66,7 +67,7 @@ def check_2_hocs_modulo_crt_rrns():
         assert recon([x % m for m in moduli]) == x
 
     rng = np.random.default_rng(20261221)
-    xs = rng.integers(-half_M, half_M, size=5000)
+    xs = rng.integers(-half_M, half_M, size=10000)
     det = 0
     for x in xs:
         r = [int(x) % m for m in moduli]
@@ -75,7 +76,7 @@ def check_2_hocs_modulo_crt_rrns():
         r[ch] = (r[ch] + int(rng.integers(1, moduli[ch]))) % moduli[ch]
         if (recon(r) % 19) != r_red:
             det += 1
-    return M, math.log2(M), det / 50.0
+    return M, math.log2(M), det, 10000
 
 
 def check_3_2d_laplace():
@@ -314,23 +315,33 @@ def check_9_os_independent_mlp_ocr(i_cell_ua, i_noise_ua):
 
 if __name__ == "__main__":
     n_p, i8_e = check_1_int8_65536()
-    M_crt, bits_crt, rrns_pct = check_2_hocs_modulo_crt_rrns()
+    M_crt, bits_crt, rrns_det, rrns_total = check_2_hocs_modulo_crt_rrns()
     c_af, c_18 = check_3_2d_laplace()
     enob, ic_ua, in_ua, p_d, p_s, p_m = check_4_kcl_enob_and_power()
     rho = check_5_mimo_pid()
     r_db, b_rat, br_db, cc, cp = check_6_7_8_phi_wave()
     a_dig, a_opt = check_9_os_independent_mlp_ocr(ic_ua, in_ua)
 
+    rrns_pct = (100.0 * rrns_det) / float(rrns_total)
+    gates = [
+        (n_p == 65536 and i8_e == 0, f"[1] Exact INT8 (+8*sum(X) Restoration) : {n_p}/65536 pairs -> max_err = {i8_e} LSB"),
+        (M_crt == 53040 and rrns_det == rrns_total, f"[2] HOCS Modulo CRT/RRNS (13,15,16,17) : {M_crt:,}/{M_crt:,} ({bits_crt:.2f}b) -> 0 LSB | mod 19 det={rrns_det:,}/{rrns_total:,} ({rrns_pct:.2f}%)"),
+        (c_18 <= 60.0, f"[3] 2D Laplace 18-PD Half-Bank Load    : c_wire={c_af:.2f} aF/um -> C_total={c_18:.2f} fF (<= 60.00 fF)"),
+        (enob >= 5.0 and p_s <= 13.5, f"[4] 4.14 Tb/s KCL ENOB & Bias-Gated EO : ENOB={enob:.2f}b (>=5.0b) | Dense={p_d:.2f}W | 60% Zero-Skip={p_s:.2f}W (<=13.5W) | Mux={p_m:.2f}W"),
+        (rho < 0.96, f"[5] 144-Loop Coupled MIMO PID Locus    : max|z| = {rho:.5f} (< 0.96000)"),
+        (r_db <= -53.0, f"[6] Phi-Wave Maxwell 2x2 TMM (F7=13)   : R(850 nm) = {r_db:.2f} dB (<= -53.00 dB)"),
+        (b_rat >= 50.0, f"[7] Phi-Wave Golden-Euler Spiral Bend  : {b_rat:.1f}x bend-junction loss reduction @ R=25 um (>= 50.0x)"),
+        (br_db >= 11.0 and cp < cc, f"[8] Phi-Wave F12=144 Vogel Bragg/MIMO  : -{br_db:.2f} dB Bragg cut (>= 11.0 dB) | cond(H) {cc:.2f} -> {cp:.2f}"),
+        (a_opt >= 98.0 and abs(a_opt - a_dig) <= 1.5, f"[9] OS-Independent 2-Layer MLP OCR     : Digital INT8={a_dig:.2f}% | HOCS Optical INT8={a_opt:.2f}% ({a_opt-a_dig:+.2f}%)"),
+    ]
+    all_pass = all(ok for ok, _ in gates)
+    banner = "ALL 9 GATES PASS" if all_pass else "GATE FAILURE DETECTED"
+
     print("==============================================================================")
-    print(" HOCS OXPU - COMPLETE 9-SUITE OPEN REPRODUCIBILITY VERIFICATION (ALL PASS)")
+    print(f" HOCS OXPU - 9-SUITE OPEN REPRODUCIBILITY VERIFICATION ({banner})")
     print("==============================================================================")
-    print(f" [1] Exact INT8 (+8*sum(X) Restoration) : {n_p}/65536 pairs -> max_err = {i8_e} LSB")
-    print(f" [2] HOCS Modulo CRT/RRNS (13,15,16,17) : {M_crt:,}/{M_crt:,} ({bits_crt:.2f}b) -> 0 LSB | mod 19 det={rrns_pct:.2f}%")
-    print(f" [3] 2D Laplace 18-PD Half-Bank Load    : c_wire={c_af:.2f} aF/um -> C_total={c_18:.2f} fF (<= 60 fF)")
-    print(f" [4] 4.14 Tb/s KCL ENOB & Bias-Gated EO : ENOB={enob:.2f}b | Dense={p_d:.2f}W | 60% Zero-Skip={p_s:.2f}W | Mux={p_m:.2f}W")
-    print(f" [5] 144-Loop Coupled MIMO PID Locus    : max|z| = {rho:.5f} < 1.00000 (STABLE)")
-    print(f" [6] Phi-Wave Maxwell 2x2 TMM (F7=13)   : R(850 nm) = {r_db:.2f} dB")
-    print(f" [7] Phi-Wave Golden-Euler Spiral Bend  : {b_rat:.1f}x bend-junction loss reduction @ R=25 um")
-    print(f" [8] Phi-Wave F12=144 Vogel Bragg/MIMO  : -{br_db:.2f} dB Bragg cut | cond(H) {cc:.2f} -> {cp:.2f}")
-    print(f" [9] OS-Independent 2-Layer MLP OCR     : Digital INT8={a_dig:.2f}% | HOCS Optical INT8={a_opt:.2f}% ({a_opt-a_dig:+.2f}%)")
+    for ok, line in gates:
+        tag = "PASS" if ok else "FAIL"
+        print(f" [{tag}] {line}")
     print("==============================================================================")
+    sys.exit(0 if all_pass else 1)
