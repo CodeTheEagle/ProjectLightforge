@@ -17,9 +17,11 @@
   <a href="docs/DATASHEET.md"><strong>Datasheet</strong></a> &middot;
   <a href="docs/ARCHITECTURE.md"><strong>Architecture</strong></a> &middot;
   <a href="docs/TITAN_V3_SCALE_OUT.md"><strong>V3.0 TITAN</strong></a> &middot;
-  <a href="docs/GOLDEN_RATIO_PHOTONIC_ARCHITECTURE.md"><strong>Phi-Wave (Golden Ratio)</strong></a> &middot;
+  <a href="docs/GOLDEN_RATIO_PHOTONIC_ARCHITECTURE.md"><strong>Phi-Wave</strong></a> &middot;
+  <a href="docs/MODULO_RNS_ARCHITECTURE.md"><strong>HOCS Modulo</strong></a> &middot;
+  <a href="docs/THIRTY_ARCHITECTURAL_INNOVATIONS.md"><strong>30 Innovations</strong></a> &middot;
   <a href="docs/CHIP_MULTIPHYSICS_VERIFICATION.md"><strong>3D FEA &amp; SPICE</strong></a> &middot;
-  <a href="benchmarks/reproduce_oxpu_verification.py"><strong>Reproduce Script</strong></a> &middot;
+  <a href="benchmarks/reproduce_oxpu_verification.py"><strong>9-Suite Script</strong></a> &middot;
   <a href="docs/BENCHMARKS.md"><strong>Benchmarks</strong></a> &middot;
   <a href="docs/VERIFICATION_METHODOLOGY.md"><strong>Verification</strong></a> &middot;
   <a href="docs/FAQ_INVESTORS.md"><strong>Investor FAQ</strong></a> &middot;
@@ -32,7 +34,7 @@
 
 > **Verification Scope &amp; Physical Hardware Status:**
 > - **FPGA Digital Control Plane (`Vivado 2026.1` + `XSim SDF` + `QEMU RV64`):** Synthesized, placed, routed, and timing-closed at `250.0 MHz` for `xck26-sfvc784-2LV-c` (`Full-SoC V2.5` and 12-region `V3.0 TITAN Rev-2`).
-> - **Carrier PCB:** Bare Rev 1 4-layer FR-4 PCIe carrier board fabricated; SMT component assembly and live bench bring-up are upcoming milestones ([`ROADMAP.md`](docs/ROADMAP.md)).
+> - **Carrier PCB &amp; Live KV260 Runner:** Bare Rev 1 4-layer FR-4 PCIe carrier board fabricated (`PCI-SIG Gen2` / `IPC-2152` compliant); standalone hardware bring-up script [`benchmarks/kv260_live_bench_runner.py`](benchmarks/kv260_live_bench_runner.py) is staged for physical KV260 bench execution (not yet executed on physical hardware; [`ROADMAP.md`](docs/ROADMAP.md)).
 > - **Photonic Die &amp; Co-Package (`CalculiX 2.21`, `Ngspice 45.2`, `SciPy` 2D Laplace &amp; `1,000`-Die Monte Carlo):** Pre-tapeout multiphysics, parasitic, and circuit simulations; no physical photonic wafer has been fabricated or optically measured on a bench yet.
 
 ### Post-Route FPGA Implementation Results (AMD Vivado 2026.1 Device View; no photonic silicon measured yet)
@@ -100,6 +102,7 @@
 - **3D VIPPO Multiphysics (`CalculiX 2.21` FEA + 2D Laplace + `Ngspice 45.2`):** `25 C -> 75 C` facet slip drops from `0.226 um` (organic carrier) to `0.015 um` (`13.83 MPa` GaAs stress, `4.70x` FoS) with matched Si submount + V-groove; adjacent heater thermal crosstalk is `0.60%` (`0.45%` w/ air trench); 2D-Laplace-extracted `18`-PD half-bank RX load is **`57.81 fF`** (`21.29 GHz` `-3 dB` BW, **`88.8 mV`** `28.75G NRZ` eye; **`30.45 W` E-O analog TDP across `1,152` RX TIAs + `576` TX drivers in Full-Parallel Mode**, or **`7.61 W` across `288` TIAs + `144` TX in `4:1` Edge Mux Mode**, [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt)).
 - **`4.14 Tb/s` Floor KCL Budget, Exact `65,536/65,536` `INT8` (`+8*sum(X)`), `144`-Loop MIMO PID &amp; Open Reproducibility:** `16 x (36 x 36)` dual-half-bank KCL summing achieves **`5.27 bits` simulated ENOB** at **`4.14 Tb/s`** (`298.08 TOPS` `INT4` / `74.52 TOPS` `INT8` full-parallel), MIMO PID `|z|_max = 0.94851 < 1.000`, `65,536/65,536` exact `INT8` products (`0 LSB` error w/ `+8*(1_W @ X)` restoration), **`99.760%` tensor cosine**, and **`97.80%` trained 2-layer MLP task accuracy** (`99.00%` digital `INT8` ref, [`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt); standalone verification: [`benchmarks/reproduce_oxpu_verification.py`](benchmarks/reproduce_oxpu_verification.py)).
 - **`HOCS Phi-Wave` Golden-Ratio (`phi = 1.618034`, `F12 = 144`) Photonic Co-Design:** Maxwell `2x2` TMM `F7 = 13` `phi`-apodized facet suppresses `850 nm` Fresnel back-reflection to **`-55.57 dB`** (`<= -53.03 dB` across `25..75 C`), Golden-Euler spirals (`b = ln(phi)/(pi/2)`) cut `25 um` bend-transition loss **`54.8x`** (`0.0116 dB/turn`), and `137.508 deg` Vogel Golden-Angle actuator topology suppresses periodic spatial Bragg resonance by **`-11.48 dB`** ([`14`](reports/14_golden_ratio_phi_photonics_signoff.txt), [GOLDEN_RATIO_PHOTONIC_ARCHITECTURE.md](docs/GOLDEN_RATIO_PHOTONIC_ARCHITECTURE.md)).
+- **`HOCS Modulo` (`CRT/RRNS`), `Zero-Skip` RX TIA Bias-Gating &amp; `4x` Product Scaling:** Pairwise coprime `4`-bit moduli `m = {13, 15, 16, 17}` execute carry-free exact `15.69-bit` integer arithmetic (`53,040/53,040 -> 0 LSB` error) with `mod 19` RRNS `100%` single-channel optical glitch detection; `Ngspice 45.2` proves `Zero-Skip` RX TIA warm-standby bias-gating (`14.40 -> 0.78 mW`, `0.88 ns` wake `< 4.0 ns`) cuts `1,152`-TIA full-parallel E-O power from **`30.45 W` (`100%` dense) to `12.72 W` (`60%` sparse)** ([`15`](reports/15_modulo_rns_and_rx_tia_gating_signoff.txt), [MODULO_RNS_ARCHITECTURE.md](docs/MODULO_RNS_ARCHITECTURE.md)). Three-tier family keeps `OXPU-Edge` at the `4.14 Tb/s` NRZ floor (`298.08 / 74.52 TOPS`), scales `OXPU-Core` `4x` via `4-bit` Dual-Rail optical DAC symbols on the same `21.29 GHz` RX (`1,192.32 TOPS` dense `INT4` / `298.08 TOPS` exact `INT8`), and targets `16.13+ Tb/s` on `OXPU-Ultra` (`56 Gbaud`, `9-PD` RX). See the complete [30 Engineering Innovations Ledger](docs/THIRTY_ARCHITECTURAL_INNOVATIONS.md).
 - **Rev 1 Carrier PCB & Patent Filing:** Bare 4-layer FR-4 PCIe carrier fabricated (PCI-SIG Gen2 & IPC-2152 SI/via pass); National patent application filed with international PCT planned.
 
 | Scaling Dimension | Verified Today (Rev 1 / V2.5) | Scale-Out (V3.0 TITAN &amp; Gen-2) | Architecture Basis |
@@ -166,13 +169,14 @@ flowchart TB
 | **3D VIPPO CTE, 2D Laplace &amp; Sub-Bank `Ngspice`** | `0.015 um` CTE slip (`4.70x` FoS), `0.45%` xtalk, `57.81 fF` 18-PD RX (`21.29 GHz`, `88.8 mV` eye, `30.45 W` 1,152-TIA / `7.61 W` 288-TIA) | Pre-Tapeout FEA + SPICE Sim | [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt) |
 | **`4.14 Tb/s` KCL, `65,536` `INT8` &amp; MLP Task Sim** | `5.27b` ENOB @ `4.14 Tb/s` (`298.1/74.5 TOPS`), `65,536/65,536` `+8*sum(X)` `0 LSB`, `\|z\|_max = 0.94851`, `97.80%` MLP acc | Pre-Tapeout Co-Design + [`.py`](benchmarks/reproduce_oxpu_verification.py) | [`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt) |
 | **`Phi-Wave` Golden-Ratio (`phi`) Photonic Sim** | Maxwell `2x2` TMM `-55.57 dB` facet AR, `b=ln(phi)/(pi/2)` `54.8x` bend loss cut, `F12=144` `137.508 deg` `-11.48 dB` Bragg cut | Pre-Tapeout Maxwell/Poisson Sim | [`14`](reports/14_golden_ratio_phi_photonics_signoff.txt) |
+| **`HOCS Modulo` (`CRT/RRNS`) &amp; RX TIA Bias-Gating** | `mod {13,15,16,17}` `53,040/53,040` (`0 LSB`), `mod 19` `100%` glitch det, `14.4 -> 0.78 mW` TIA (`0.88 ns`, `12.72 W` sparse) | `Ngspice 45.2` + Exact Proof | [`15`](reports/15_modulo_rns_and_rx_tia_gating_signoff.txt) |
 
 ---
 
-## 5. Curated Reading Tracks &amp; Technical Library (`28` References + `14` Sign-Off Reports)
+## 5. Curated Reading Tracks &amp; Technical Library (`30` References + `15` Sign-Off Reports)
 
 ### Recommended Reading Paths by Role
-- **Investors, Incubator Screening Committees &amp; VC Partners:** Start with the [16-Pillar Institutional Diligence Dossier](docs/INSTITUTIONAL_DILIGENCE_DOSSIER.md) and flagship [OXPU Whitepaper](docs/WHITEPAPER_OXPU_OVERVIEW.md), review the [Executive Investor Brief](docs/INVESTOR_BRIEF.md) and [Semiconductor Datasheet](docs/DATASHEET.md), then inspect [Scaling &amp; Economics](docs/SCALABILITY.md), [Deployment Profiles](docs/TCO_AND_DEPLOYMENT_PROFILES.md), and the [64-Question Diligence FAQ](docs/FAQ_INVESTORS.md).
+- **Investors, Incubator Screening Committees &amp; VC Partners:** Start with the [16-Pillar Institutional Diligence Dossier](docs/INSTITUTIONAL_DILIGENCE_DOSSIER.md) and flagship [OXPU Whitepaper](docs/WHITEPAPER_OXPU_OVERVIEW.md), review the [Executive Investor Brief](docs/INVESTOR_BRIEF.md), [30 Engineering Innovations](docs/THIRTY_ARCHITECTURAL_INNOVATIONS.md), and [Semiconductor Datasheet](docs/DATASHEET.md), then inspect [Scaling &amp; Economics](docs/SCALABILITY.md), [Deployment Profiles](docs/TCO_AND_DEPLOYMENT_PROFILES.md), and the [65-Question Diligence FAQ](docs/FAQ_INVESTORS.md).
 - **Silicon, FPGA &amp; Photonic Architects:** Read [Hardware Architecture](docs/ARCHITECTURE.md), [Optical Physics &amp; VIPPO](docs/OPTICAL_PHYSICS_AND_VIPPO.md), [Vivado Timing Closure Case Study](docs/TIMING_CLOSURE_CASE_STUDY.md), [Thermo-Optic Physics &amp; Reliability](docs/THERMAL_PHYSICS_AND_RELIABILITY.md), [High-Speed Signaling &amp; 112G PAM4](docs/HIGH_SPEED_SIGNALING_AND_PAM4.md), and [V3.0 TITAN Scale-Out](docs/TITAN_V3_SCALE_OUT.md).
 - **Security Auditors &amp; ML Infrastructure Engineers:** Review [Security Policy &amp; Vexis](SECURITY.md), [Security Threat Model](docs/SECURITY_THREAT_MODEL.md), [PhotonX-OS &amp; LSS-6D](docs/PHOTONX_OS_AND_LSS6D.md), [Transformer Mapping &amp; Optical Tiling](docs/TRANSFORMER_MAPPING_AND_TILING.md), [Fault Tolerance &amp; Zero-Skip Sparsity](docs/FAULT_TOLERANCE_AND_SPARSITY.md), and [Host Developer &amp; Linux Integration](docs/DEVELOPER_AND_INTEGRATION_GUIDE.md).
 
@@ -181,6 +185,8 @@ flowchart TB
 | :--- | :---: | :--- |
 | [docs/WHITEPAPER_OXPU_OVERVIEW.md](docs/WHITEPAPER_OXPU_OVERVIEW.md) | **All Technical Readers** | System-level OXPU whitepaper: copper energy asymmetry, hybrid execution model, `VIPPO`, `Mod-360`, `Vexis` &amp; Gen-1 to Gen-3 scale |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | **Hardware &amp; Systems Engineers** | Vertical stack: 850 nm VIPPO die, K26 SoM, fabricated Rev 1 FR-4 carrier, `PhotonX-OS`, `LSS-6D`, `Mod-360`, Sparsity, Failover &amp; TITAN |
+| [docs/MODULO_RNS_ARCHITECTURE.md](docs/MODULO_RNS_ARCHITECTURE.md) | **Arithmetic &amp; Mixed-Signal Engineers** | `HOCS Modulo`: carry-free `CRT mod {13,15,16,17}` (`15.69b`, `0 LSB`), `mod 19` RRNS glitch detection &amp; `Ngspice` RX TIA warm-standby bias-gating |
+| [docs/THIRTY_ARCHITECTURAL_INNOVATIONS.md](docs/THIRTY_ARCHITECTURAL_INNOVATIONS.md) | **EDA, Foundry &amp; Diligence Engineers** | Complete ledger of 30 non-overlapping OXPU innovations (`#01..#30`) tagged strictly by verification tier and solver report |
 | [docs/GOLDEN_RATIO_PHOTONIC_ARCHITECTURE.md](docs/GOLDEN_RATIO_PHOTONIC_ARCHITECTURE.md) | **Photonic Physicists &amp; Architects** | `HOCS Phi-Wave` (`phi = 1.618034`, `F12 = 144`): `-55.57 dB` Maxwell TMM facet AR, `54.8x` spiral bend loss cut &amp; `-11.48 dB` Vogel Bragg suppression |
 | [docs/CHIP_MULTIPHYSICS_VERIFICATION.md](docs/CHIP_MULTIPHYSICS_VERIFICATION.md) | **Packaging, Thermal &amp; SI Engineers** | `Build123d` 3D VIPPO STEP, `CalculiX 2.21` CTE &amp; xtalk FEA, 2D Laplace `57.81 fF` `Ngspice 45.2` eyes (`1,152`/`288` TIAs) &amp; TITAN Rev-2 250 MHz |
 | [docs/OPTICAL_PHYSICS_AND_VIPPO.md](docs/OPTICAL_PHYSICS_AND_VIPPO.md) | **Photonic &amp; Packaging Architects** | `4.14 Tb/s` KCL sub-banked SM-VCSEL budget (`5.27b` ENOB), `144`-loop MIMO PID (`\|z\|_max = 0.94851`), `1,000`-die `2x4-bit INT8` MC &amp; `Mod-360` |
@@ -201,8 +207,9 @@ flowchart TB
 | [docs/SECURITY_THREAT_MODEL.md](docs/SECURITY_THREAT_MODEL.md) | **Security Architects &amp; Auditors** | 6-vector threat matrix (Ring 3 escape, Ring 0 tamper, DMA probing, fault injection, bypass, thermal) mapped to verified SDF/QEMU evidence |
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | **Hardware Engineers** | Vivado 2026.1 timing progression, resource utilization, multi-corner power/thermal, SDF Slow/Fast, `RV64` &amp; carrier SI tables |
 | [docs/VERIFICATION_METHODOLOGY.md](docs/VERIFICATION_METHODOLOGY.md) | **Principal Engineers &amp; Auditors** | 5-tier verification pyramid: RTL (`44/44`), P&amp;R (`+0.079 ns`), SDF Slow/Fast (`80/80` + `30/30` + `30/30`), `RV64` (`12/12` + `12/12`) &amp; PCB SI |
-| [benchmarks/reproduce_oxpu_verification.py](benchmarks/reproduce_oxpu_verification.py) | **Independent Auditors** | Standalone `NumPy`/`SciPy` verification script: `65,536/65,536` `+8*sum(X)` `INT8` proof, `1,152`/`288`-TIA KCL ENOB, 2D Laplace, MIMO PID &amp; `Phi-Wave` TMM |
-| [reports/](reports/) | **Auditors &amp; Juries** | Sanitized Vivado 2026.1, Post-Route Gate-Level SDF, `RV64` QEMU, `CalculiX 2.21` FEA, `Ngspice 45.2`, `1,000`-die MC &amp; `Phi-Wave` scorecards (`01..14`) |
+| [benchmarks/reproduce_oxpu_verification.py](benchmarks/reproduce_oxpu_verification.py) | **Independent Auditors** | Complete 9-suite standalone `NumPy`/`SciPy` verification script: `65,536` `INT8`, `HOCS Modulo` `CRT/RRNS`, 2D Laplace, KCL/bias-gating, MIMO PID, `Phi-Wave` TMM/spiral/Bragg &amp; MLP OCR |
+| [benchmarks/kv260_live_bench_runner.py](benchmarks/kv260_live_bench_runner.py) | **Bring-Up Engineers** | Staged live KV260 hardware runner (`xmutil` + `/dev/uio0` MMIO JSON telemetry export; requires physical KV260 board) |
+| [reports/](reports/) | **Auditors &amp; Juries** | Sanitized Vivado 2026.1, Post-Route Gate-Level SDF, `RV64` QEMU, `CalculiX 2.21` FEA, `Ngspice 45.2`, `1,000`-die MC, `Phi-Wave` &amp; `HOCS Modulo` scorecards (`01..15`) |
 
 ### Strategy, Foundry Supply Chain, Economics &amp; Reference
 | Document | Audience | Contents |
@@ -210,7 +217,7 @@ flowchart TB
 | [docs/INSTITUTIONAL_DILIGENCE_DOSSIER.md](docs/INSTITUTIONAL_DILIGENCE_DOSSIER.md) | **Screening Committees &amp; VCs** | Structured 16-pillar institutional overview: silicon strategy, IP protection, 24-month milestones, partnerships, exit paths &amp; honest risk/gap disclosure |
 | [docs/DATASHEET.md](docs/DATASHEET.md) | **Investors, OEMs &amp; Engineers** | Single-page semiconductor datasheet: optical/electrical specs, multi-corner power, `HOCS Vexis` &amp; sign-off summary |
 | [docs/INVESTOR_BRIEF.md](docs/INVESTOR_BRIEF.md) | **Investors &amp; Partners** | Executive Brief, OXPU thesis, scalability summary, IP governance &amp; NDA Data Room index |
-| [docs/FAQ_INVESTORS.md](docs/FAQ_INVESTORS.md) | **VC Partners &amp; Juries** | 64 institutional due-diligence Q&amp;As across physics, `1,152`/`288`-TIA KCL budget, `Phi-Wave` Golden Ratio, MIMO PID, `1,000`-die MC &amp; governance |
+| [docs/FAQ_INVESTORS.md](docs/FAQ_INVESTORS.md) | **VC Partners &amp; Juries** | 65 institutional due-diligence Q&amp;As across physics, `1,152`/`288`-TIA KCL budget, `HOCS Modulo`, `Phi-Wave`, MIMO PID, `1,000`-die MC &amp; governance |
 | [docs/SCALABILITY.md](docs/SCALABILITY.md) | **Investors &amp; Principal Architects** | Multi-axis scaling: optical tiling, `80.79%` K26 LUT headroom, PCIe Gen4/5 host path, `Mod-360` thermal lock &amp; 200 mm Si3N4 foundry model |
 | [docs/FOUNDRY_AND_PACKAGING_ECOSYSTEM.md](docs/FOUNDRY_AND_PACKAGING_ECOSYSTEM.md) | **Foundry &amp; OSAT Partners** | 3-lane VIPPO decoupling, KGD yield protection, CPO ecosystem tailwinds &amp; PCIe `PRBS-31` production screening |
 | [docs/COMPETITIVE_POSITIONING.md](docs/COMPETITIVE_POSITIONING.md) | **Investors &amp; Architects** | 8-axis engineering comparison across Copper GPUs, Monolithic 1550 nm Photonics &amp; Hybrid VIPPO OXPU |
