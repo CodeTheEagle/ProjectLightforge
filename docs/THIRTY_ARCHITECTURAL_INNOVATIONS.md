@@ -1,5 +1,7 @@
 # HOCS OXPU: 30 Engineering Innovations & Verification Ledger
 
+> **Superseded by the 50-Innovation Master Ledger:** This 30-item baseline is retained for link stability. For the complete expanded catalog with prestigious subsystem nomenclature (`LSS-6D`, `HOCS Modulo`, `HOCS Phi-Wave`, `HOCS Helios`, `HOCS Aether-KCL`, `HOCS Chronos`, `HOCS Lazarus`, `HOCS Umbra`, `HOCS Prism-4D`, `HOCS TITAN`) and staged verification protocol, see [FIFTY_ARCHITECTURAL_INNOVATIONS.md](FIFTY_ARCHITECTURAL_INNOVATIONS.md).
+
 This technical ledger catalogs **30 concrete, non-overlapping architectural, photonic, mixed-signal, digital RTL, and security innovations** engineered across **OXPU** and **Project LightForge**. Every item is tagged strictly with its current verification tier (`[Vivado Post-Route]`, `[XSim SDF]`, `[CalculiX FEA]`, `[Ngspice 45.2]`, `[SciPy PDE/TMM]`, `[QEMU RV64]`, or `[Bare PCB Built]`) so EDA, foundry, and diligence engineers can separate timing-closed FPGA hardware from pre-tapeout photonic simulations.
 
 ---
