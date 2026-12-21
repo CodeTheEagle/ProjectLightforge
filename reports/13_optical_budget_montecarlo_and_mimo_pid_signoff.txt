@@ -4,13 +4,17 @@
  Engine : NumPy 2.5.5 + SciPy 1.18.1 (2D Laplace + KCL + Z-Plane + 1,000-Die MC)
  Status : Pre-Tapeout Optoelectronic & System Co-Design Simulation (Not Silicon Yield)
 --------------------------------------------------------------------------------
- [1] 4.14 Tb/s BASELINE FLOOR & EXPLICIT OPERAND-PRECISION TOPS ACCOUNTING:
+ [1] 4.14 Tb/s BASELINE FLOOR, TIA COUNT & OPERAND-PRECISION TOPS ACCOUNTING:
    * Baseline Raw Optical I/O    : 144 Lanes x 28.75 Gbps (CEI-28G-VSR NRZ) = 4.14 Tb/s (517.5 GB/s = 0.5175 TB/s)
-   * 2D-Laplace Extracted RX Load: 18-PD Half-Bank (2 TIAs/col) = 36.00 fF diodes + 20.93 fF wire + 0.88 fF pad = 57.81 fF (<= 60 fF)
-   * Peak Binary-Input MAC Rate  : 1192.32 TOPS (1 NRZ symbol = 1 binary-input MAC across 20,736 cells)
-   * INT4 Bit-Serial Activations : 298.08 TOPS Dense | 596.16 TOPS @ 50% Zero-Skip Sparsity (4 NRZ symbols/operand)
-   * Exact INT8 Bit-Sliced GEMM  : 74.52 TOPS Dense | 149.04 TOPS @ 50% Zero-Skip Sparsity (2 weight nibbles x 8 input bits)
-   * Gen-3 Target (112G PAM4 / 56 Gbaud = 16.13 Tb/s, Requires 9-PD Quarter-Bank Peaked RX = 29.34 fF, 4 TIAs/col):
+   * 2D-Laplace Extracted RX Load: 18-PD Half-Bank = 36.00 fF diodes + 20.93 fF wire + 0.88 fF pad = 57.81 fF (<= 60 fF, 21.29 GHz)
+   * Mode A - Full-Parallel 16x(36x36) (All 16 Sub-Crossbars Active = 576 Sub-Columns x 2 = 1,152 RX TIAs):
+     - External E-O Analog Power : 16.59 W RX (1,152 x 14.40 mW) + 13.86 W TX (576 Quadrant VCSELs) = 30.45 W @ 100% Dense Duty (~14.2 W w/ Zero-Skip; fits < 75 W PCIe slot)
+     - Peak Binary-Input MAC Rate: 1192.32 TOPS (1 NRZ symbol = 1 binary-input MAC across 20,736 cells)
+     - INT4 Bit-Serial Compute   : 298.08 TOPS Dense | 596.16 TOPS @ 50% Zero-Skip Sparsity (4 NRZ symbols/operand)
+     - Exact INT8 Bit-Sliced GEMM: 74.52 TOPS Dense | 149.04 TOPS @ 50% Zero-Skip Sparsity (2 weight nibbles x 8 input bits)
+   * Mode B - Low-Power 4:1 Column-Multiplexed Edge (288 Shared Half-Bank RX TIAs + 144 TX Drivers):
+     - External E-O Analog Power : 4.15 W RX (288 TIAs) + 3.47 W TX (144 VCSELs) = 7.61 W @ 100% Duty | Sustained INT4: 74.52 TOPS | Exact INT8: 18.63 TOPS
+   * Gen-3 Target (112G PAM4 / 56 Gbaud = 16.13 Tb/s, Requires 9-PD Quarter-Bank Peaked RX = 29.34 fF, 2,304 TIAs Full-Parallel = 33.18 W RX):
      - 2-Bit PAM4 Symbol MAC Rate: 2322.43 TOPS | INT4 (2 PAM4 symbols): 1161.22 TOPS | Sliced INT8 (2x4 PAM4 passes): 290.30 TOPS
 --------------------------------------------------------------------------------
  [2] 850 nm POLARIZATION-LOCKED SINGLE-MODE VCSEL (3.0 mW, OPSR=20 dB) KCL BUS:
@@ -24,7 +28,9 @@
    * Deep Air Trench (0.45% Xtalk)          : Max Spectral Radius |z|_max = 0.94851 < 1.00000 (STABLE)
    * Extreme 20.0% Crosstalk Stress Test    : Max Spectral Radius |z|_max = 0.96213 < 1.00000 (STABLE)
 --------------------------------------------------------------------------------
- [4] EXACT [-128..+127] INT8 (SIGNED HI [-8..7] + UNSIGNED LO [0..15], 256/256 CODES)
+ [4] EXACT [-128..+127] INT8 (SIGNED HI [-8..7] + UNSIGNED LO [0..15], 65,536/65,536 PAIRS = 0 LSB ERR)
+     Identity: W @ X = 256*(W_hi@X_hi) + 16*(W_hi@X_lo) + 16*(W_lo_s@X_hi) + (W_lo_s@X_lo) + 8*(1_W @ X)
+     (where W_lo_s = W_lo - 8 in [-8..+7] and +8*(1_W @ X) is the exact digital column-sum restoration!)
      A) 1,000-VIRTUAL-DIE RANDOM TENSOR MONTE CARLO (+/-85 deg Phase, +/-0.85 dB IL):
         - Uncalibrated Virtual Wafer @ 4.14 Tb/s : Cosine=88.35% | NRMSE=47.98% | 144-Way Random Top-1=32.5% | SimPass(>=99.5%)=0.0%
         - ATE G_cal 1-Pass @ 4.14 Tb/s           : Cosine=99.57% | NRMSE=9.33% | 144-Way Random Top-1=69.7% | SimPass(>=99.5%)=100.0%

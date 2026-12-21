@@ -1,0 +1,25 @@
+================================================================================
+ HOCS OXPU (PHI-WAVE) - GOLDEN-RATIO (phi = 1.618034) & F12=144 PHOTONIC PROOFS
+================================================================================
+ Solvers : Maxwell 2x2 Transfer-Matrix | Adiabatic Mode-Overlap | 2D Poisson PDE
+ Status  : Pre-Tapeout First-Principles Physical Simulation (SciPy 1.18.1)
+--------------------------------------------------------------------------------
+ [1] FIBONACCI RADIX & GOLDEN LOGARITHMIC SPIRAL CONSTANTS:
+   * Golden Ratio (phi) & Angle : phi = 1.6180339887 | theta_G = 360/phi^2 = 137.507764 deg
+   * Matrix Radix F_12 = 144    : 12th Fibonacci Number (F_12/F_11 = 144/89 = 1.617978 -> phi)
+   * Spiral Growth Factor (b)   : b = ln(phi)/(pi/2) = 0.30634896 | Arc/Radius = sqrt(1+b^2)/b = 3.41399
+--------------------------------------------------------------------------------
+ [2] MAXWELL 2x2 TRANSFER-MATRIX FACET ANTI-REFLECTION (810..890 nm, F_7=13 STAGES):
+   * Bare Waveguide Test Facet @ 850 nm           : -10.88 dB (Destabilizes 850 nm VCSEL RIN)
+   * Linear 13-Step Sub-Wavelength Gradient       : <= -33.91 dB across 842..858 nm (25..75 C)
+   * Golden-Ratio (phi) Apodized F_7=13 Taper     : -55.57 dB @ 850 nm | <= -53.03 dB across 842..858 nm (Length=1.07 um)
+--------------------------------------------------------------------------------
+ [3] GOLDEN-EULER ADIABATIC BEND TRANSITION & RADIATION LOSS (R_eq = 25.0 um):
+   * Standard 90-deg Circular Bend (Abrupt 1/R)   : 0.6381 dB / turn
+   * Archimedean Constant-Pitch Spiral Turn       : 0.3406 dB / turn
+   * HOCS Golden-Euler Spiral (b = ln(phi)/(pi/2)): 0.0116 dB / turn (54.8x loss reduction)
+--------------------------------------------------------------------------------
+ [4] 2D POISSON HEAT PDE & SPATIAL BRAGG SUPPRESSION (F_12=144 HEATERS @ 3.0 mW):
+   * Periodic 12x12 Cartesian Grid (Equal Area)   : T_peak = 28.65 C | cond(H) = 41.26 | Bragg S_max = 142.93
+   * F_12=144 Vogel Golden-Angle (137.508 deg)    : T_peak = 28.32 C (Delta = -0.33 C) | cond(H) = 35.49 | Bragg S_max = 10.16 (-11.48 dB)
+================================================================================

@@ -35,15 +35,16 @@
    * TX VCSEL Driver Domain (1.8 V, L_vippo=150 pH):
      - DC Power / Active Lane      : 24.07 mW (13.37 mA -> 3.47 W across 144 TX lanes)
      - -3 dB Bandwidth             : 73.27 GHz | 10%-90% Rise Time: 3.67 ps
-   * 4.14 Tb/s Floor RX: Distributed 18-PD Half-Bank Shunt-FB TIA (2 TIAs/col = 288 TIAs):
+   * 4.14 Tb/s Floor RX: Distributed 18-PD Half-Bank Shunt-FB TIA (57.81 fF, 21.29 GHz -3 dB BW):
      - Total Extracted Input Load  : 57.81 fF (36.00 fF PDs + 20.93 fF wire + 0.88 fF pad)
-     - -3 dB Bandwidth             : 21.29 GHz (> 20.13 GHz needed for 28.75 Gbps NRZ)
-     - 10%-90% Step Rise Time      : 11.94 ps | DC Power: 14.40 mW/TIA (4.15 W for 288 TIAs)
-     - Total External Analog E-O Power (144 TX + 288 RX TIAs @ 100% duty) : 7.61 W
-     - PRBS-7 28.75 Gbps NRZ Eye (UI=34.78 ps, Distributed 18-PD Ladder)  : 88.8 mV min eye
-   * Gen-3 Target RX (16.13 Tb/s): Distributed 9-PD Quarter-Bank Peaked TIA (4 TIAs/col = 576 TIAs):
-     - Total Extracted Input Load  : 29.34 fF (18.00 fF PDs + 10.47 fF wire + 0.88 fF pad)
-     - Shunt Peaking               : L_peak = 0.42 nH (0.0 dB overshoot, flat passband)
-     - Total External Analog E-O Power (144 TX + 576 RX TIAs @ 100% duty) : 11.76 W
+     - -3 dB Bandwidth & Step Rise : 21.29 GHz (> 20.13 GHz needed for 28.75G NRZ) | tr = 11.94 ps
+     - PRBS-7 28.75 Gbps NRZ Eye   : 88.8 mV min vertical eye opening (UI = 34.78 ps)
+     - Mode A - Full-Parallel 16x(36x36) (576 sub-cols x 2 = 1,152 RX TIAs + 576 Quadrant TX):
+       16.59 W RX (1,152 x 14.40 mW) + 13.86 W TX (576 x 24.07 mW) = 30.45 W E-O Analog TDP @ 100% duty
+       (~14.2 W typical w/ Zero-Skip; delivers full 298.08 TOPS INT4 / 74.52 TOPS INT8 inside < 75 W PCIe)
+     - Mode B - 4:1 Column-Multiplexed Edge (288 Shared RX TIAs + 144 TX = 1/4 Throughput):
+       4.15 W RX (288 x 14.40 mW) + 3.47 W TX (144 x 24.07 mW) = 7.61 W E-O Analog TDP @ 100% duty
+   * Gen-3 Target RX (16.13 Tb/s): Distributed 9-PD Quarter-Bank Peaked TIA (29.34 fF, L_peak=0.42 nH):
+     - Full-Parallel Hardware Count: 576 sub-cols x 4 = 2,304 RX TIAs (33.18 W RX + 13.86 W TX = 47.04 W E-O; 4:1 Mux Mode = 11.76 W)
      - PRBS-7 56 Gbaud PAM4 / 112 Gbps Eyes (UI=17.86 ps) : 25.7 / 25.5 / 25.6 mV (25.5 mV min)
 ================================================================================
