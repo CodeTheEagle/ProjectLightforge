@@ -12,12 +12,13 @@
    * Full-Parallel E-O Power @ 60% Zero-Skip      : 7.17 W RX (Bias-Gated) + 5.55 W TX = 12.72 W
 --------------------------------------------------------------------------------
  [2] HOCS MODULO - CARRY-FREE CRT/RRNS EXACT OPTICAL-DIGITAL ARITHMETIC:
-   * Pairwise Coprime 4-Bit Moduli                : m = (13, 15, 16, 17) -> M = 53,040 (15.69 bits exact)
+   * Pairwise Coprime <=5-Bit Moduli              : m = (13, 15, 16, 17) -> M = 53,040 (15.69 bits exact; fits 5.27b ENOB)
    * Exhaustive CRT Bijection Verification        : 53,040 / 53,040 codes [-26,520..+26,519] -> 0 LSB error
    * Redundant Modulus m_r = 19 (RRNS) Fault Test : 10,000 / 10,000 single-channel optical glitches detected (100.00%)
 --------------------------------------------------------------------------------
  [3] 3-TIER OXPU PRODUCT FAMILY (4.14 Tb/s ENTRY FLOOR -> 4x 4-BIT DAC SPEEDUP):
-   * OXPU-Edge  (Entry Floor, 4.14 Tb/s NRZ)      : 144 x 28.75 Gbps | 298.08 TOPS INT4 / 74.52 TOPS INT8 (7.61 W 4:1 Mux)
-   * OXPU-Core  (28.75 Gbaud x 4-Bit Optical DAC) : 1,192.32 TOPS Dense INT4 (2,384.64 Sparse) | 298.08 TOPS Exact INT8 (596.16 Sparse)
+   * OXPU-Edge (4:1 Mux, 288 TIAs, 7.61 W)        : 144 x 28.75 Gbps (time-muxed) | 74.52 TOPS INT4 / 18.63 TOPS INT8
+   * OXPU-Edge (Full-Par, 1,152 TIAs, 30.45/12.72W): 144 x 28.75 Gbps (4.14 Tb/s) | 298.08 TOPS INT4 / 74.52 TOPS INT8
+   * OXPU-Core (28.75 Gbaud x 4-Bit Optical DAC)  : 1,192.32 TOPS Dense INT4 (2,384.64 Sparse) | 298.08 TOPS Exact INT8 (596.16 Sparse)
    * OXPU-Ultra (Gen-3 Target, 56 Gbaud, 9-PD RX) : 16.13+ Tb/s | 2,322.43 TOPS Dense / 4,644.86 TOPS Sparse
 ================================================================================
