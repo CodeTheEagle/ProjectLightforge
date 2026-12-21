@@ -1,31 +1,40 @@
 ================================================================================
- HOCS OXPU - 4.14 Tb/s FLOOR TO 16.13 Tb/s KCL BUDGET, MIMO PID & MONTE CARLO
+ HOCS OXPU - 4.14 Tb/s FLOOR KCL BUDGET, MIMO PID, EXACT INT8 & MLP BENCHMARK
 ================================================================================
- Engine : NumPy 2.5.5 + SciPy 1.18.1 Optoelectronic KCL, Eigenvalue & GEMM Sim
- Seed   : 20261220 | Matrix: 144x144 (16 Quadrant 36x36 Sub-Crossbars = 20,736)
+ Engine : NumPy 2.5.5 + SciPy 1.18.1 (2D Laplace + KCL + Z-Plane + 1,000-Die MC)
+ Status : Pre-Tapeout Optoelectronic & System Co-Design Simulation (Not Silicon Yield)
 --------------------------------------------------------------------------------
- [1] THROUGHPUT & BANDWIDTH CONSERVATION PROOF (LOCKED >= 4.14 Tb/s FLOOR):
-   * Baseline Optical I/O Floor  : 144 Lanes x 28.75 Gbps (CEI-28G-VSR) = 4.14 Tb/s (517.5 GB/s = 0.5175 TB/s)
-   * RX Noise BW vs TIA -3dB BW  : 20.125 GHz needed; Ngspice 45.2 TIA gives 21.21 GHz at C_pd = 60 fF (18-diode half bank 36 fF + 24 fF wiring budget); FAILS at 100 fF (18.45 GHz)
-   * Peak binary-input MAC rate  : 1192.32 TOPS (1 symbol = 1 MAC, 1-bit NRZ input)
-   * INT4 activations (bit-serial): 298.08 TOPS (4 symbols per operand)
-   * INT8 sliced (2 weight x 8 input bit passes): 74.52 TOPS
-   * High-Speed PAM4 Ceiling     : 144 Lanes x 112.0 Gbps = 16.13 Tb/s (2.02 TB/s), 2322.43 TOPS Dense (4644.86 TOPS Sparse)
+ [1] 4.14 Tb/s BASELINE FLOOR & EXPLICIT OPERAND-PRECISION TOPS ACCOUNTING:
+   * Baseline Raw Optical I/O    : 144 Lanes x 28.75 Gbps (CEI-28G-VSR NRZ) = 4.14 Tb/s (517.5 GB/s = 0.5175 TB/s)
+   * 2D-Laplace Extracted RX Load: 18-PD Half-Bank (2 TIAs/col) = 36.00 fF diodes + 20.93 fF wire + 0.88 fF pad = 57.81 fF (<= 60 fF)
+   * Peak Binary-Input MAC Rate  : 1192.32 TOPS (1 NRZ symbol = 1 binary-input MAC across 20,736 cells)
+   * INT4 Bit-Serial Activations : 298.08 TOPS Dense | 596.16 TOPS @ 50% Zero-Skip Sparsity (4 NRZ symbols/operand)
+   * Exact INT8 Bit-Sliced GEMM  : 74.52 TOPS Dense | 149.04 TOPS @ 50% Zero-Skip Sparsity (2 weight nibbles x 8 input bits)
+   * Gen-3 Target (112G PAM4 / 56 Gbaud = 16.13 Tb/s, Requires 9-PD Quarter-Bank Peaked RX = 29.34 fF, 4 TIAs/col):
+     - 2-Bit PAM4 Symbol MAC Rate: 2322.43 TOPS | INT4 (2 PAM4 symbols): 1161.22 TOPS | Sliced INT8 (2x4 PAM4 passes): 290.30 TOPS
 --------------------------------------------------------------------------------
  [2] 850 nm POLARIZATION-LOCKED SINGLE-MODE VCSEL (3.0 mW, OPSR=20 dB) KCL BUS:
-   * Naive 1:144 + Passive 144:1 SM Combiner @ 4.14 Tb/s : CellLoss=45.47 dB | ENOB=0.00 bits (RECIPROCITY TRAP)
-   * Unbanked 1:144 Single-Ended KCL Bus @ 4.14 Tb/s     : CellLoss=23.89 dB | ColPwr=1.765 mW | SNR=24.71 dB | ENOB=3.81 bits
-   * HOCS 16x(36x36) Balanced KCL Bus @ 4.14 Tb/s (28.75G): CellLoss=17.87 dB | ColPwr=1.765 mW | Noise=3.22 uA | SNR=33.51 dB | ENOB=5.27 bits
-   * HOCS 16x(36x36) Balanced KCL Bus @ 16.13 Tb/s (112G): CellLoss=17.87 dB | ColPwr=1.765 mW | Noise=4.49 uA | SNR=30.62 dB | ENOB=4.79 bits
+   * Naive 1:144 + Passive 144:1 SM Combiner @ 4.14 Tb/s      : CellLoss=45.47 dB | ENOB=0.00 bits (RECIPROCITY LOSS)
+   * Unbanked 1:144 Single-Ended KCL Bus @ 4.14 Tb/s          : CellLoss=23.89 dB | ColPwr=1.765 mW | SNR=24.71 dB | ENOB=3.81 bits
+   * HOCS 16x(36x36) Dual Half-Bank KCL @ 4.14 Tb/s (28.75G)  : CellLoss=17.87 dB | ColPwr=1.765 mW | Noise=3.22 uA | SNR=33.51 dB | ENOB=5.27 bits
+   * Gen-3 Target Quarter-Bank KCL @ 16.13 Tb/s (112G, 4 TIAs): CellLoss=17.87 dB | ColPwr=1.765 mW | Noise=5.30 uA | SNR=29.18 dB | ENOB=4.55 bits
 --------------------------------------------------------------------------------
  [3] 144-LOOP COUPLED THERMO-OPTIC MIMO PID STABILITY (Z-PLANE EIGENVALUES):
    * No Isolation Trench (0.60% Xtalk)      : Max Spectral Radius |z|_max = 0.94864 < 1.00000 (STABLE)
    * Deep Air Trench (0.45% Xtalk)          : Max Spectral Radius |z|_max = 0.94851 < 1.00000 (STABLE)
    * Extreme 20.0% Crosstalk Stress Test    : Max Spectral Radius |z|_max = 0.96213 < 1.00000 (STABLE)
 --------------------------------------------------------------------------------
- [4] 1,000-DIE WAFER MONTE CARLO (+/-85 deg Raw Phase, +/-0.85 dB IL, OPSR 20 dB):
-   * Uncalibrated Wafer @ 4.14 Tb/s Floor   : Cosine=88.53% | NRMSE=47.70% | Top-1=31.4% | Yield(>=99.5%)=0.0%
-   * ATE G_cal 1-Pass @ 4.14 Tb/s Floor     : Cosine=99.58% | NRMSE=9.17% | Top-1=87.9% | Yield(>=99.5%)=100.0%
-   * HOCS G_cal + 2x4-Bit @ 4.14 Tb/s Floor : Cosine=99.764% (Min=99.741%) | NRMSE=6.88% | Top-1=90.31% | Yield(>=99.5%)=100.0%
-   * HOCS G_cal + 2x4-Bit @ 16.13 Tb/s PAM4 : Cosine=99.601% (Min=99.566%) | NRMSE=8.96% | Top-1=87.46% | Yield(>=99.5%)=100.0%
+ [4] EXACT [-128..+127] INT8 (SIGNED HI [-8..7] + UNSIGNED LO [0..15], 256/256 CODES)
+     A) 1,000-VIRTUAL-DIE RANDOM TENSOR MONTE CARLO (+/-85 deg Phase, +/-0.85 dB IL):
+        - Uncalibrated Virtual Wafer @ 4.14 Tb/s : Cosine=88.35% | NRMSE=47.98% | 144-Way Random Top-1=32.5% | SimPass(>=99.5%)=0.0%
+        - ATE G_cal 1-Pass @ 4.14 Tb/s           : Cosine=99.57% | NRMSE=9.33% | 144-Way Random Top-1=69.7% | SimPass(>=99.5%)=100.0%
+        - HOCS G_cal + Exact INT8 @ 4.14 Tb/s    : Cosine=99.760% (Min=99.736%) | NRMSE=6.94% | 144-Way Random Top-1=84.15% | SimPass(>=99.5%)=100.0%
+        - Gen-3 Target Exact INT8 @ 16.13 Tb/s   : Cosine=99.460% (Min=99.404%) | NRMSE=10.43% | 144-Way Random Top-1=78.97% | SimPass(>=99.5%)=0.5%
+     B) END-TO-END TRAINED 2-LAYER MLP (144->144 ReLU->10) MULTI-FONT OCR TASK ACCURACY
+        (600 Held-Out 12x12 Test Images x 200 Simulated Noisy Dies = 120,000 Inferences):
+        - Exact FP64 Reference / Exact Digital INT8 Reference : 99.17% / 99.00%
+        - Uncalibrated Raw Virtual Wafer @ 4.14 Tb/s          : 74.58%
+        - ATE G_cal 1-Pass Analog @ 4.14 Tb/s                 : 96.43%
+        - HOCS G_cal + Exact INT8 @ 4.14 Tb/s Floor           : 97.80% (Worst Die = 96.50%, Delta vs Digital INT8 = -1.20%)
+        - Gen-3 Target Exact INT8 @ 16.13 Tb/s (4-TIA Q-Bank) : 95.05% (Worst Die = 92.83%, Delta vs Digital INT8 = -3.95%)
 ================================================================================

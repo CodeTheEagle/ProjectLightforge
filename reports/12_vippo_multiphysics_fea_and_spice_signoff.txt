@@ -1,7 +1,8 @@
 ================================================================================
  HOCS OXPU V2 - 3D VIPPO CO-PACKAGE MULTIPHYSICS FEA & SPICE SIGN-OFF
 ================================================================================
- Solvers : Build123d 0.14.0 (STEP) | CalculiX CrunchiX 2.21 (3D FEA) | Ngspice 45.2 (SPICE)
+ Solvers : Build123d 0.14.0 | CalculiX 2.21 (3D FEA) | SciPy 2D Laplace | Ngspice 45.2
+ Status  : Pre-Tapeout Co-Package & Circuit Simulation (Physical Wafer Not Yet Fabricated)
 --------------------------------------------------------------------------------
  [1] PARAMETRIC 3D VIPPO CO-PACKAGE ENVELOPE (Build123d STEP):
    * Carrier Footprint  : 26.0 x 26.0 x 0.80 mm
@@ -27,17 +28,22 @@
      - Active Heater Core Temp     : 66.49 C (+41.49 C)
      - Neighbor Core Temp (+20 um) : 25.19 C (+0.19 C) -> 0.45% thermal crosstalk (1.34x cut)
 --------------------------------------------------------------------------------
- [4] ELECTRO-OPTICAL ANALOG FRONT-END & EYE DIAGRAMS (Ngspice 45.2):
+ [4] 2D LAPLACE PARASITIC EXTRACTION & DISTRIBUTED SUB-BANK SPICE (Ngspice 45.2):
+   * 2D Electrostatic Laplace Solve (14.7493 um GDS Pitch, W=2.00 um, H_ox=4.50 um):
+     - Extracted Line Capacitance  : 78.85 aF/um (1.163 fF/pitch incl. neighbor coupling)
+     - Micro-Bump UBM Landing Pad  : 0.88 fF (10.0 um octagonal pad) | R_seg = 0.166 Ohm/pitch
    * TX VCSEL Driver Domain (1.8 V, L_vippo=150 pH):
-     - DC Power / Active Lane      : 24.07 mW (13.37 mA)
-     - -3 dB Bandwidth             : 73.26 GHz | 10%-90% Rise Time: 3.58 ps
-   * RX Photodiode + Shunt-Feedback TIA (1.2 V, L_bump=120 pH, C_pd=60 fF):
-     - DC Power / Active Lane      : 14.40 mW (12.00 mA)
-     - -3 dB Bandwidth             : 21.21 GHz | 10%-90% Rise Time: 9.36 ps
-   * Combined Analog Front-End TDP : 38.47 mW/lane (5.54 W for 144 lanes @ 100% duty)
-     (Note: Separate from FPGA digital core power; scales down with Zero-Skip duty)
-   * PRBS-7 Multi-Bit RX Eye Openings:
-     - 30 Gbps NRZ (Baseline TIA, UI=33.33 ps)     : 53.8 mV min vertical eye opening
-     - 56 Gbaud PAM4 / 112 Gbps (L_peak=0.85 nH, C_pd=35 fF, UI=17.86 ps):
-       3 open stacked eyes = 10.5 mV / 10.3 mV / 10.4 mV (10.3 mV min eye)
+     - DC Power / Active Lane      : 24.07 mW (13.37 mA -> 3.47 W across 144 TX lanes)
+     - -3 dB Bandwidth             : 73.27 GHz | 10%-90% Rise Time: 3.67 ps
+   * 4.14 Tb/s Floor RX: Distributed 18-PD Half-Bank Shunt-FB TIA (2 TIAs/col = 288 TIAs):
+     - Total Extracted Input Load  : 57.81 fF (36.00 fF PDs + 20.93 fF wire + 0.88 fF pad)
+     - -3 dB Bandwidth             : 21.29 GHz (> 20.13 GHz needed for 28.75 Gbps NRZ)
+     - 10%-90% Step Rise Time      : 11.94 ps | DC Power: 14.40 mW/TIA (4.15 W for 288 TIAs)
+     - Total External Analog E-O Power (144 TX + 288 RX TIAs @ 100% duty) : 7.61 W
+     - PRBS-7 28.75 Gbps NRZ Eye (UI=34.78 ps, Distributed 18-PD Ladder)  : 88.8 mV min eye
+   * Gen-3 Target RX (16.13 Tb/s): Distributed 9-PD Quarter-Bank Peaked TIA (4 TIAs/col = 576 TIAs):
+     - Total Extracted Input Load  : 29.34 fF (18.00 fF PDs + 10.47 fF wire + 0.88 fF pad)
+     - Shunt Peaking               : L_peak = 0.42 nH (0.0 dB overshoot, flat passband)
+     - Total External Analog E-O Power (144 TX + 576 RX TIAs @ 100% duty) : 11.76 W
+     - PRBS-7 56 Gbaud PAM4 / 112 Gbps Eyes (UI=17.86 ps) : 25.7 / 25.5 / 25.6 mV (25.5 mV min)
 ================================================================================

@@ -45,25 +45,26 @@ Thermo-optic heaters on dense pitch require verification that active phase tunin
 
 ---
 
-## 4. Analog Electro-Optical Lane & PRBS-7 Eye Diagrams (`Ngspice 45.2`)
+## 4. 2D Laplace Parasitic Extraction & Distributed Sub-Bank SPICE (`Ngspice 45.2`)
 
-To disclose external analog power separately from the FPGA digital control core and check high-speed flip-chip bump bandwidth, we simulated the `1.8 V` VCSEL TX path (`L_vippo = 150 pH`) and `1.2 V` inverting shunt-feedback TIA RX path in **Ngspice 45.2**.
+To eliminate lumped-capacitance guesswork between `36`-photodiode KCL columns and receiver TIA bandwidth, we solved the 2D electrostatic Laplace field equation (`div(eps * grad(V)) = 0`) across the `14.7493 um` column pitch (`W = 2.00 um` top metal over `4.50 um` `SiO2` + silica-filled flip-chip underfill, grounded Si substrate and neighbor column traces) and drove the resulting multi-segment distributed `R-C` photodiode ladder directly in **Ngspice 45.2** ([`12`](../reports/12_vippo_multiphysics_fea_and_spice_signoff.txt)).
 
 <div align="center">
-  <img src="../assets/ngspice_eo_ac_transient.png" alt="Ngspice 45.2 AC Bandwidth and Transient Step Response of Flip-Chip VIPPO VCSEL and TIA" width="100%" />
+  <img src="../assets/ngspice_eo_ac_transient.png" alt="2D Laplace Parasitic Potential Field and Ngspice 45.2 Distributed Sub-Bank AC Bandwidth" width="100%" />
 </div>
 
 <div align="center">
-  <img src="../assets/ngspice_nrz_pam4_eye_diagram.png" alt="Ngspice 45.2 PRBS-7 30 Gbps NRZ and 56 Gbaud PAM4 RX Eye Diagrams" width="100%" />
+  <img src="../assets/ngspice_nrz_pam4_eye_diagram.png" alt="Ngspice 45.2 Distributed-RC 28.75 Gbps NRZ Half-Bank and Gen-3 56 Gbaud PAM4 Quarter-Bank RX Eyes" width="100%" />
 </div>
 
-- **Measured Analog Power Split (`100%` Active Duty):**
-  - TX VCSEL driver (`1.8 V`, `13.37 mA`): `24.07 mW / lane` (`-3 dB` BW `73.26 GHz`, `tr = 3.58 ps`)
-  - RX photodiode + shunt-feedback TIA (`1.2 V`, `12.00 mA`): `14.40 mW / lane` (`-3 dB` BW `21.21 GHz`, `tr = 9.36 ps`)
-  - Combined analog front-end: `38.47 mW / lane` (`5.54 W` across all 144 lanes at 100% duty, separate from the `1.046 W - 1.457 W` TITAN Rev-2 FPGA digital core and scaled down by `Zero-Skip` sparsity gating).
-- **Eye Diagram Findings (`PRBS-7`):**
-  - **`30 Gbps NRZ` (`UI = 33.33 ps`, baseline TIA):** Clean open eye with `53.8 mV` minimum vertical opening.
-  - **`56 Gbaud PAM4 / 112 Gbps` (`UI = 17.86 ps`):** Requires shunt inductive peaking (`L_peak = 0.85 nH`) and reduced photodiode capacitance (`35 fF`), opening all three PAM4 eyes to `10.5 mV / 10.3 mV / 10.4 mV` (`10.3 mV` worst eye).
+- **2D Laplace Extracted Interconnect Parasitics (`14.7493 um` Pitch):**
+  - Line capacitance (substrate + both adjacent columns): `78.85 aF/um` (`1.163 fF / pitch`, `R_seg = 0.166 Ohm / pitch`), plus `0.88 fF` for a `10.0 um` octagonal micro-bump UBM pad.
+  - **18-PD Half-Bank (`4.14 Tb/s` / `28.75 Gbps NRZ` Floor, `2` TIAs/col = `288` RX TIAs):** `36.00 fF` (`18 x 2.0 fF` PDs) + `20.93 fF` (`250.7 um` center-tapped wire) + `0.88 fF` (bump pad) = **`57.81 fF` total load** (`<= 60 fF` budget; an unsplit `36`-PD column would exceed `100 fF` and drop to `18.45 GHz`).
+  - **9-PD Quarter-Bank (`Gen-3` `16.13 Tb/s` / `56 Gbaud PAM4` Target, `4` TIAs/col = `576` RX TIAs):** `18.00 fF` PDs + `10.47 fF` wire + `0.88 fF` pad = **`29.34 fF` total load**.
+- **Simulated Analog Front-End Power & Bandwidth (`100%` Dense Active Duty, Separate From FPGA Core):**
+  - TX VCSEL driver (`1.8 V`, `13.37 mA`, `L_vippo = 150 pH`): `24.07 mW / lane` (`3.47 W` for 144 TX lanes, `-3 dB` BW `73.27 GHz`, `tr = 3.67 ps`).
+  - **`4.14 Tb/s` Baseline (`18`-PD Half-Bank RX, `57.81 fF`):** `14.40 mW / TIA` x `288` half-bank TIAs = `4.15 W` RX -> **`7.61 W` combined external E-O analog power** (`-3 dB` BW **`21.29 GHz` > `20.13 GHz` needed**, `tr = 11.94 ps`, **`88.8 mV` PRBS-7 `28.75 Gbps NRZ` vertical eye opening**).
+  - **`16.13 Tb/s` Gen-3 Target (`9`-PD Quarter-Bank Peaked RX, `29.34 fF`, `L_peak = 0.42 nH`):** `14.40 mW / TIA` x `576` quarter-bank TIAs = `8.29 W` RX -> **`11.76 W` combined external E-O analog power** (`0.0 dB` peaking overshoot, **`25.7 / 25.5 / 25.6 mV` stacked PRBS-7 `56 Gbaud PAM4` eyes**, `25.5 mV` worst eye).
 
 ---
 
@@ -73,4 +74,4 @@ Building on the Rev-1 `143.37 MHz` 12-region P&R baseline, **V3.0 TITAN Rev-2** 
 
 - **Post-Route Timing (`xck26-sfvc784-2LV-c`):** `WNS = +0.252 ns` (`0` failing setup paths), `WHS = +0.055 ns` (`0` failing hold paths), `WPWS = +1.200 ns`, **Achieved Fmax = `266.81 MHz`** (`CLOSED_250MHZ`), delivering **`896.0 Gbps`** full PL-scaled bandwidth (`8 x 112G PAM4`).
 - **Utilization & DRC:** `23,156` LUTs (`19.77%`), `33,232` FFs (`14.19%`), `352` DSP48E2 (`28.21%`), `32` URAM288 (`50.00%`), `32` BRAM36 (`22.22%`), **`0` DRC errors**, **`0` critical warnings**.
-- **Verification & 2-Corner Power:** `8/8` XSim stress PASS (`0` fail, `0xFFFFFFFF` 32-district lock, `0xFF` 8-lane PAM4 Zero-BER); `1.046 W` (`25 C`, `Tj = 27.4 C`) / `1.457 W` (`75 C`, `Tj = 84.3 C`).
+- **Verification & 2-Corner Power:** `8/8` XSim stress PASS (`0` fail, `0xFFFFFFFF` 32-district lock, `0xFF` 8-lane simulated XSim PAM4 error-free stress window); `1.046 W` (`25 C`, `Tj = 27.4 C`) / `1.457 W` (`75 C`, `Tj = 84.3 C`).

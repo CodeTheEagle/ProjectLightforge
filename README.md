@@ -28,6 +28,11 @@
 
 ---
 
+> **Verification Scope &amp; Physical Hardware Status:**
+> - **FPGA Digital Control Plane (`Vivado 2026.1` + `XSim SDF` + `QEMU RV64`):** Synthesized, placed, routed, and timing-closed at `250.0 MHz` for `xck26-sfvc784-2LV-c` (`Full-SoC V2.5` and 12-region `V3.0 TITAN Rev-2`).
+> - **Carrier PCB:** Bare Rev 1 4-layer FR-4 PCIe carrier board fabricated; SMT component assembly and live bench bring-up are upcoming milestones ([`ROADMAP.md`](docs/ROADMAP.md)).
+> - **Photonic Die &amp; Co-Package (`CalculiX 2.21`, `Ngspice 45.2`, `SciPy` 2D Laplace &amp; `1,000`-Die Monte Carlo):** Pre-tapeout multiphysics, parasitic, and circuit simulations; no physical photonic wafer has been fabricated or optically measured on a bench yet.
+
 ### Post-Route FPGA Implementation Results (AMD Vivado 2026.1 Device View; no photonic silicon measured yet)
 
 <div align="center">
@@ -45,7 +50,7 @@
 | **Closed (0 / 51,685 Fail)** | **80/80 + 30/30 + 30/30 SDF** | **0 Cross-Moat Cells** | **12/12 Regions (`250 MHz` CLOSED)** |
 | `WNS +0.079 ns` \| `WHS +0.010 ns` \| 2.902 W | Slow (`-sdfmax`) &amp; Fast (`-sdfmin`) + `RV64` 12/12 | Red 4,129 \| Moat 0 \| 4.0 ns Quench &amp; Failover | Rev-2 `WNS +0.252 ns` (266.8 MHz Fmax) \| 896 Gbps \| 0 DRC |
 
-### Co-Package Multiphysics Proofs (`CalculiX 2.21` 3D FEA + `Ngspice 45.2` + `Build123d`)
+### Co-Package Multiphysics Simulations (`CalculiX 2.21` 3D FEA + 2D Laplace + `Ngspice 45.2` + `Build123d`)
 
 <div align="center">
   <img src="assets/vippo_3d_package_assembly.png" alt="HOCS OXPU V2 3D VIPPO Co-Package Assembly" width="100%" />
@@ -53,8 +58,8 @@
 </div>
 
 <div align="center">
-  <img src="assets/ngspice_nrz_pam4_eye_diagram.png" alt="Ngspice 45.2 PRBS-7 30 Gbps NRZ and 56 Gbaud PAM4 RX Eye Diagrams" width="100%" />
-  <p><sub><em>Ngspice 45.2 PRBS-7 optical receiver eye diagrams: 30 Gbps NRZ baseline TIA (53.8 mV vertical eye) and 56 Gbaud PAM4 / 112 Gbps with shunt-peaking L=0.85 nH &amp; Cpd=35 fF (10.3 mV worst stacked eye). See <a href="docs/CHIP_MULTIPHYSICS_VERIFICATION.md">CHIP_MULTIPHYSICS_VERIFICATION.md</a> for CalculiX CTE &amp; thermal crosstalk FEA plots.</em></sub></p>
+  <img src="assets/ngspice_nrz_pam4_eye_diagram.png" alt="Ngspice 45.2 Distributed Sub-Bank 28.75 Gbps NRZ and Gen-3 56 Gbaud PAM4 RX Eye Diagrams" width="100%" />
+  <p><sub><em>Ngspice 45.2 PRBS-7 distributed-RC sub-bank receiver eyes using 2D-Laplace-extracted wiring parasitics (78.85 aF/um): 28.75 Gbps NRZ (4.14 Tb/s floor) on 18-PD half-bank (57.81 fF total load, 21.29 GHz -3 dB BW, 88.8 mV vertical eye) and Gen-3 target 56 Gbaud PAM4 (16.13 Tb/s) on 9-PD quarter-bank peaked TIA (29.34 fF load, L=0.42 nH, 25.5 mV min stacked eye). See <a href="docs/CHIP_MULTIPHYSICS_VERIFICATION.md">CHIP_MULTIPHYSICS_VERIFICATION.md</a>.</em></sub></p>
 </div>
 
 ---
@@ -85,8 +90,8 @@
 - **`Zero-Skip` Dynamic Optical Sparsity (250 MHz Closed, 30/30 SDF):** 1-cycle per-district VCSEL laser gate and zero-row fast-path close at 250 MHz (`WNS +0.329 ns`, `WHS +0.112 ns`, `255` LUT / `263` FF overhead = 0.22% of die), cutting dynamic logic power 42.9%-53.6% (0.056 W -> 0.026 W) and VCSEL duty 50.0%-62.5% with `0 LSB` error ([`08`](reports/08_zero_skip_optical_sparsity_signoff.txt)).
 - **Self-Healing Optical Failover (250 MHz Closed, 30/30 SDF):** 1-cycle (4.0 ns) channel quarantine and zero-drop circular failover across 1/2/3-district faults + 4/4 dark fail-safe (`WNS +1.475 ns`, `WHS +0.114 ns`, `65` LUTs, `278` FFs, 0.291 W, [`09`](reports/09_self_healing_optical_failover_signoff.txt)).
 - **V3.0 TITAN 8-Cluster Full-Die Post-Route (All 12 Clock Regions):** Rev-1 routed across `X0Y0..X2Y3` at `143.37 MHz` (`10`), and **V3.0 TITAN Rev-2 closed full `250.0 MHz` (`4.000 ns`) timing** using 23,156 LUTs (19.77%, 80.23% free), 33,232 FFs, 352 DSP48E2, 32 URAM288, 32 BRAM36, `0` DRC errors, `WNS +0.252 ns`, `WHS +0.055 ns`, `266.81 MHz` Fmax, `896.0 Gbps` PL-scaled BW, `8/8` XSim PASS, and 1.046 W (25 C) / 1.457 W (75 C) ([`11`](reports/11_v30_titan_rev2_250mhz_signoff.txt)).
-- **3D VIPPO Multiphysics (`CalculiX 2.21` FEA + `Ngspice 45.2`):** `25 C -> 75 C` facet slip drops from `0.226 um` (organic carrier) to `0.015 um` (`13.83 MPa` GaAs stress, `4.70x` FoS) with matched Si submount + V-groove; adjacent heater thermal crosstalk is `0.60%` (`0.45%` w/ air trench); external analog E-O front-end is `38.47 mW/lane` (`21.21 GHz` RX, `73.26 GHz` TX, [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt)).
-- **`4.14 Tb/s` Floor KCL Link Budget, `144`-Loop MIMO PID &amp; `1,000`-Die Monte Carlo:** `16 x (36 x 36)` KCL balanced PD column summing with `3.0 mW` polarization-locked (`OPSR 20 dB`) SM-VCSELs achieves **`5.27 bits` ENOB** at the **`4.14 Tb/s` (`144 x 28.75 Gbps` CEI-28G-VSR)** baseline floor (`4.79 bits` at `16.13 Tb/s` PAM4), `144`-loop MIMO PID spectral radius `|z|_max = 0.94851 < 1.000`, and **`99.764%` simulated `INT8` tensor cosine similarity (`100.0%` of `1,000` virtual dies above `99.5%`)** across `1,000` simulated dies via `Ring -1` `G_cal` + `2 x 4-bit` bit-slicing ([`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt)).
+- **3D VIPPO Multiphysics (`CalculiX 2.21` FEA + 2D Laplace + `Ngspice 45.2`):** `25 C -> 75 C` facet slip drops from `0.226 um` (organic carrier) to `0.015 um` (`13.83 MPa` GaAs stress, `4.70x` FoS) with matched Si submount + V-groove; adjacent heater thermal crosstalk is `0.60%` (`0.45%` w/ air trench); 2D-Laplace-extracted `18`-PD half-bank RX load is **`57.81 fF`** (`21.29 GHz` `-3 dB` BW, **`88.8 mV`** `28.75G NRZ` eye, `7.61 W` total external E-O power across `144` TX + `288` RX TIAs; Gen-3 `9`-PD quarter-bank target `29.34 fF`, `25.5 mV` `56G PAM4` eye, `11.76 W`, [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt)).
+- **`4.14 Tb/s` Floor KCL Budget, `144`-Loop MIMO PID, Exact `INT8` &amp; Trained MLP Task Benchmark:** `16 x (36 x 36)` dual-half-bank KCL summing with `3.0 mW` polarization-locked (`OPSR 20 dB`) SM-VCSELs achieves **`5.27 bits` simulated ENOB** at the **`4.14 Tb/s` (`144 x 28.75 Gbps` CEI-28G-VSR)** floor (`1,192.3 TOPS` binary-input MAC peak / `298.1 TOPS` `INT4` bit-serial / `74.5 TOPS` sliced `INT8`), MIMO PID `|z|_max = 0.94851 < 1.000`, **`99.760%` simulated `INT8` tensor cosine similarity** (`100.0%` of `1,000` virtual dies `>= 99.5%`), and **`97.80%` end-to-end 2-layer `144->144->10` MLP classification accuracy** (`-1.20%` vs `99.00%` exact digital `INT8` across `120,000` noisy inferences, [`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt)).
 - **Rev 1 Carrier PCB & Patent Filing:** Bare 4-layer FR-4 PCIe carrier fabricated (PCI-SIG Gen2 & IPC-2152 SI/via pass); National patent application filed with international PCT planned.
 
 | Scaling Dimension | Verified Today (Rev 1 / V2.5) | Scale-Out (V3.0 TITAN &amp; Gen-2) | Architecture Basis |
@@ -134,7 +139,7 @@ flowchart TB
 
 ---
 
-## 4. Verified Silicon &amp; Gate-Level Matrix (Vivado 2026.1 + XSim SDF + QEMU)
+## 4. Post-Route FPGA, Gate-Level SDF &amp; Pre-Tapeout Multiphysics Matrix
 
 | Build / Verification Flow | Observed Metrics | Deliverable &amp; Status | Raw Report |
 | :--- | :--- | :--- | :--- |
@@ -150,8 +155,8 @@ flowchart TB
 | **V3.0 TITAN Full-Die Post-Route (12/12 Regions)** | 22,494 LUTs (19.21%), 25,133 FFs, 352 DSP, 32 URAM, 32 BRAM, `0` DRC errors, `WHS +0.055 ns`, 143.37 MHz Fmax (`8/8` XSim) | Routed 12-Region Checkpoint &amp; Die | [`10`](reports/10_v30_titan_fulldie_postroute_signoff.txt) |
 
 | **V3.0 TITAN Rev-2 Full-Die (250 MHz)** | `WNS +0.252 ns`, `WHS +0.055 ns` (`266.81 MHz` Fmax), `23,156` LUTs, `352` DSP, `32` URAM, `0` DRC, `896 Gbps`, `1.046/1.457 W` | Closed 12-Region 250 MHz Sign-Off | [`11`](reports/11_v30_titan_rev2_250mhz_signoff.txt) |
-| **3D VIPPO CTE, Thermal Xtalk &amp; `Ngspice`** | `0.015 um` CTE slip (`4.70x` FoS), `0.45%` heater xtalk, `38.47 mW/lane` EO, `53.8 mV` 30G NRZ &amp; `10.3 mV` 56G PAM4 eyes | Real `CalculiX 2.21` + `Ngspice 45.2` | [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt) |
-| **`4.14 Tb/s` KCL Budget, MIMO PID &amp; `1,000`-Die MC** | `16x(36x36)` KCL (`5.27b` ENOB @ `4.14 Tb/s`), MIMO PID `\|z\|_max = 0.94851 < 1.0`, `2x4-bit INT8` `99.764%` cosine (`100%` yield) | `NumPy` + `SciPy` Co-Design Sign-Off | [`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt) |
+| **3D VIPPO CTE, 2D Laplace &amp; Sub-Bank `Ngspice`** | `0.015 um` CTE slip (`4.70x` FoS), `0.45%` xtalk, `57.81 fF` 18-PD RX (`21.29 GHz`, `88.8 mV` 28.75G eye, `7.61 W` EO) | Pre-Tapeout FEA + SPICE Sim | [`12`](reports/12_vippo_multiphysics_fea_and_spice_signoff.txt) |
+| **`4.14 Tb/s` KCL Budget, MIMO PID &amp; MLP Task Sim** | `5.27b` ENOB @ `4.14 Tb/s` (`298.1/74.5 TOPS` `INT4/8`), `\|z\|_max = 0.94851`, `99.760%` cosine, `97.80%` MLP task acc | Pre-Tapeout Co-Design Sim | [`13`](reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt) |
 
 ---
 

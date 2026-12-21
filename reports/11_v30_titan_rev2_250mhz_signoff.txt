@@ -24,7 +24,7 @@
 --------------------------------------------------------------------------------
  [3] 8-CLUSTER XSIM STRESS & 2-CORNER THERMAL SIGN-OFF (25% TOGGLE):
    * XSim Return Code   : 0 | Assertions PASS=8 | FAIL=0
-   * Lock Verification  : 32/32 Thermal Districts Locked (0xFFFFFFFF), 8/8 PAM4 Zero-BER (0xFF)
+   * Lock Verification  : 32/32 Thermal Districts Locked (0xFFFFFFFF), 8/8 Simulated XSim PAM4 Error-Free Stress Window (0xFF)
    * 25C Lab (250 LFM)  : Total=1.046 W | Dynamic=0.752 W | Static=0.294 W | Tj=27.4 C
    * 75C Stress (0 LFM) : Total=1.457 W | Dynamic=0.752 W | Static=0.706 W | Tj=84.3 C
 ================================================================================
