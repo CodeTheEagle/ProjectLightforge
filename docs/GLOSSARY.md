@@ -1,5 +1,7 @@
 # Technical Glossary (OXPU & Project LightForge)
 
+> **Nomenclature Notice:** All subsystem and architecture names defined below are representative working codenames used during R&D and are subject to trademark clearance and commercial renaming prior to final product release.
+
 | Term / Acronym | Concise Technical Definition |
 | :--- | :--- |
 | **OXPU** | **Optical Crossbar Processing Unit:** HOCS Integrated's hybrid optical-electronic AI accelerator combining an 850 nm 144 x 144 Dual-Rail optical matrix core with a deterministic FPGA/ASIC control plane. |

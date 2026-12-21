@@ -92,6 +92,8 @@ Rather than publishing an unauditable monolithic drop, HOCS Integrated commits e
 **Project LightForge (V2.0 / V2.5 / V3.0 TITAN)** couples an 850 nm VCSEL + 200 mm CMOS-compatible Si3N4 **VIPPO** (*Vertically Integrated Packaging Photonic Optics*) 144 x 144 Dual-Rail crossbar with a deterministic AMD Xilinx Kria K26 (`xck26-sfvc784-2LV-c`) digital control plane running `PhotonX-OS` (`ARM64` + `RV64IMAC`) and **`LSS-6D`** (*Light Super Scaling 6-Dimensional*) over a fabricated Rev 1 4-layer FR-4 PCIe carrier board.
 
 > **IP Firewall &amp; NDA Access:** This public repository (`CodeTheEagle/ProjectLightforge`, `v2.5.0`) publishes sanitized Vivado 2026.1, Post-Route Gate-Level SDF, and QEMU `RV64` reports plus black-box architectural monographs. Core Verilog RTL, `.xdc` constraints, Flip-Chip GDSII layouts, 4-layer PCB Gerbers/BOM, register maps, keys, and `PhotonX-OS` / `LSS-6D` sources remain protected inside **`CodeTheEagle/HocsIntegrated`**. Read-only NDA access: [yusuf@hocsintegrated.com](mailto:yusuf@hocsintegrated.com).
+>
+> **Nomenclature Notice:** Subsystem, architecture, and project codenames used in this repository (`LSS-6D`, `Phi-Wave`, `Modulo`, `Helios`, `Aether-KCL`, `Chronos`, `Lazarus`, `Umbra`, `Prism-4D`, `TITAN`, `Vexis`, `PhotonX-OS`) are representative working names subject to trademark clearance and commercial renaming prior to final release.
 
 ---
 

@@ -8,6 +8,8 @@ Every item carries an explicit verification tier tag (`[Vivado Post-Route]`, `[V
 
 ## Prestigious Subsystem Nomenclature
 
+> **Nomenclature Notice (Representative Working Codenames):** All subsystem, architecture, and feature names listed across this repository (including `LSS-6D`, `HOCS Phi-Wave`, `HOCS Modulo`, `HOCS Helios`, `HOCS Aether-KCL`, `HOCS Chronos`, `HOCS Lazarus`, `HOCS Umbra`, `HOCS Prism-4D`, `HOCS TITAN`, `HOCS Vexis`, and `PhotonX-OS`) are representative working codenames used during R&D and verification. They are subject to trademark clearance and commercial renaming prior to final product release.
+
 | Subsystem Name | Formal Expansion & Architectural Role |
 | :--- | :--- |
 | **HOCS** | **Hybrid Optical Computing Systems:** Integrated optical-electronic semiconductor company developing deterministic AI accelerators. |
