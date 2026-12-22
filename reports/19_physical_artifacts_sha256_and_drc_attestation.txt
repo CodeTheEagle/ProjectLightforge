@@ -1,0 +1,61 @@
+================================================================================
+ HOCS OXPU - PHYSICAL & COMPILED ARTIFACT SHA-256 ATTESTATION LEDGER
+================================================================================
+ Purpose : Cryptographic proof of real compiled FPGA bitstreams, fabricated
+           4-layer FR-4 PCB CAM/Flying-Probe data, 200 mm GDSII reticles,
+           and 3D VIPPO STEP assembly held under NDA in the private data room.
+ Scope   : Zero raw binaries/Gerbers/GDSII are published here. Hashes let
+           diligence auditors verify exact binary integrity during NDA review.
+--------------------------------------------------------------------------------
+ [1] COMPILED AMD KRIA K26 (xck26) BITSTREAMS & XMUTIL OVERLAYS (PRIVATE):
+   * kv260_full_soc_v25.bit             |  3,985,841 B | e75aa7af7f45fb262d5a3d664e0c72c1b69c15a7505a752f6ca294d7235de5f4
+   * kv260_full_soc_v25.bit.bin         |  3,985,604 B | c6d0b40490e13d9daf843b8cde6ce9b0db80f229e0c83adfe704bfbf02e5b44f
+   * kv260_full_soc_v25.xsa             |  1,807,586 B | 0d8ad01ec0c05667cd2cf361e4de9db658629ee85b8eba99ca6a3e27ef20e5df
+   * kv260_full_soc_v25.hwh             |    378,711 B | 1f9efb031026662739272096a9ff671a6e4e5a7b682266f00632b99386da1e83
+   * hocs_lightforge_v25.dtsi           |      1,579 B | b3e0211dfb2db8772416929b9c60e5b1fd07165c61a29d6b69ec5e86e0f123e4
+   * kv260_hocs_288.bit                 |  3,516,670 B | 077fa58c75ab21881f36f5ff10e12629ed30aa6061373f0dd7d197abbc081fe8
+   * kv260_hocs_288.bit.bin             |  3,516,436 B | 162db05ac89e044db9093a0dfa3e16c2a8c87a81289dce04770aa227a97b9927
+   * kv260_hocs_288.xsa                 |  1,710,019 B | 1e4029d843f1bd0a9e55f7a675b067b5bfb41308761c301bbf0000bb2bb46a6f
+   * kv260_vexis_idf_enclave.bit        |  3,616,302 B | 5b7436f6e4511b6ee68ee137467c3ab508b749383b50daea5a9552bb11298669
+   * kv260_vexis_idf_enclave.bit.bin    |  3,616,068 B | ab2b468a1be1de48c3185bd71b901e5694bee0f5f256ab77c6bb9d0326b7b2b9
+   * kv260_vexis_idf_enclave.xsa        |  1,678,467 B | 5571eb66ce2c27edd3d41611adab77da20e9208be63e9707b767db52847bfff8
+--------------------------------------------------------------------------------
+ [2] REV 1 4-LAYER FR-4 CARRIER PCB CAM & FACTORY FLYING PROBE (17 FILES):
+   * Drill_NPTH_Through.DRL             |        261 B | 67b946f9b140d74965e10c870b74355d0d298612d6385f769f9e3fa174b6db75
+   * Drill_PTH_Through.DRL              |      9,948 B | 72b2a7027765418f52905a95fd8361debc32f1df7d1f85e7ae50b85980796f82
+   * Drill_PTH_Through_Via.DRL          |      9,793 B | f253b0b7b7f86efabe924834f0dffcaf0e3e9a2ef13de34037bfd937e0cdad61
+   * FlyingProbeTesting.json            |    210,392 B | 78bb288aed025123cce842281157abf9185549569e408c34a80916254fab3a40
+   * Gerber_BoardOutlineLayer.GKO       |      1,000 B | 88c212ecb93ff73e62c92f688e51c214cb6ce8970099428e007992257723ecea
+   * Gerber_BottomLayer.GBL             |     38,954 B | d6a1a963df661d70de06738c7a1afade0337102dc3233e1c3ca4762568ee8a51
+   * Gerber_BottomPasteMaskLayer.GBP    |      2,825 B | 4addd1d8e3d508229f9cc7915726d6c9a5c0d50005ca0e76a2e24645cf7793af
+   * Gerber_BottomSilkscreenLayer.GBO   |    892,585 B | 68af59225faede39c6c6496351b40073f8524a30427094142156f6bb2fa9683a
+   * Gerber_BottomSolderMaskLayer.GBS   |      3,291 B | c94a699237cc12c2990e896453fd9fc4b6e65464b60107205bf17256c9b3a2fc
+   * Gerber_DocumentLayer.GDL           |     16,229 B | 09d2ac46681066173885d5505c7a66dae1313435e8ec803bc14bd70653d21f20
+   * Gerber_DrillDrawingLayer.GDD       |     95,516 B | 983891fde2674f004aef2f6a23f1b1883663bfb1f695fba2f2b892f7b58f02af
+   * Gerber_InnerLayer1.G1              |    258,996 B | 2849855915b5aed8b3b453edcd14d9fc48303b3656019616a4252bd0ba0101bd
+   * Gerber_InnerLayer2.G2              |    136,010 B | 89a42896654fe0c5b5e11a36b73a4ae6be2af9cee0c035f9f613f3a3c2ab5c69
+   * Gerber_TopLayer.GTL                |    151,090 B | b8f0bc1e75fd696888f20bb57a8b4c4b4b87fb14a00908841fc6f397b38581b4
+   * Gerber_TopPasteMaskLayer.GTP       |    118,387 B | b9719d42ca88b5eafc5cc9410078d81a0894a7701c114d137641b7bd587dc4eb
+   * Gerber_TopSilkscreenLayer.GTO      |    537,072 B | 59e2b931c8651f742f06cb54dfcafe4a65de4e1ed2dde2a5759665a245149668
+   * Gerber_TopSolderMaskLayer.GTS      |     53,540 B | 91d3a15739ebfea1f972f3c9fcae5913f5457c8c30bf1809c9b14a623fbad9d8
+--------------------------------------------------------------------------------
+ [3] 200 mm PHOTONIC GDSII RETICLES & 3D VIPPO STEP ASSEMBLY (PRIVATE):
+   * OXPU_V2_SingleDie_200mm.gds (private)        |  8,288,986 B | 6142ee1ad726f6e0d7a969b9f3ae4859e610b59ce8644752dac0e72936a97ece
+   * OXPU_V2_FullWafer_126Die_200mm.gds (private) |  8,344,862 B | 471c4a13376478808ede6d9ce3e01209f1bbde1f4ef6edd79534cf71dc3aa2c9
+   * OXPU_V2_VIPPO_3D_CoPackage.step (private)    |    131,186 B | 1b9a5109bbef4720cb0de6d5eced515aa0b3f86b7998bd8ef20a78bd9707acaa
+--------------------------------------------------------------------------------
+ [4] KLAYOUT DRC RULE-DECK SUMMARY (PRIVATE SINGLE-DIE VERIFICATION):
+   * Clean Rule Decks (0 violations)  : 9 / 10 (L1.A.1, L2.W.1, L2.S.1, L3.W.1,
+                                        L5.W.1, L5.S.1, L10.W.1, GRID.L1, GRID.L5)
+   * Residual Stitch-Corridor Cleanup : Localized boundary slivers at x=6132 um
+                                        (L1.W.1=135, L1.S.1=135; queued pre-MPW)
+   * NOTE: Raw GDSII, LYRDB & material recipes withheld strictly under NDA.
+--------------------------------------------------------------------------------
+ [5] HONEST PHYSICAL HARDWARE STATUS BOUNDARY:
+   * READY / BUILT TODAY : Compiled .bit/.bit.bin/.xsa/.hwh/.dtsi overlays;
+                           bare Rev 1 4-layer FR-4 PCB fabricated + FlyingProbe;
+                           200 mm single-die & 126-die GDSII + 3D VIPPO STEP.
+   * PENDING BENCH WORK  : SMT population & live KV260 power-on execution of
+                           benchmarks/kv260_live_bench_runner.py; thin-film
+                           coupon ellipsometry; 200 mm MPW photonic wafer run.
+================================================================================

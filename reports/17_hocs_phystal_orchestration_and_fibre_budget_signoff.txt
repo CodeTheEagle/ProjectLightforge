@@ -1,12 +1,12 @@
 ================================================================================
- HOCS Phystal & FiBre LINK-BUDGET RECONCILIATION SIGN-OFF (FAIR 16-GATE PROOF)
+ HOCS Phystal & FiBre LINK-BUDGET RECONCILIATION SIGN-OFF (CONTROLLED 16-GATE)
 ================================================================================
  Solvers : SciPy Hungarian + Real d_min=3 RRNS-FEC {19,23} + Lyapunov Governor
  Status  : Pre-Tapeout Control-Plane Co-Design / Open Python Proof
  Notice  : 'HOCS Phystal' & 'HOCS FiBre' are representative working codenames.
            Zero proprietary process recipes or film thicknesses disclosed.
-           IDENTICAL noise & glitch streams applied to BOTH Blind and Phystal.
-           Zero hardcoded glitch counts: all escapes decoded via rrns_fec_decode.
+           IDENTICAL r6 single-residue corruptions applied to BOTH unprotected
+           CRT-4 (Blind) and 6-modulus RRNS-FEC (Phystal). Zero hardcoded counts.
 --------------------------------------------------------------------------------
  [1] END-TO-END FiBre + Aether-KCL RAY-PATH LINK BUDGET RECONCILIATION:
    * Report 13 Baseline Routing+Cell Allowance : 1.450 dB -> ENOB = 5.27 bits
@@ -20,12 +20,12 @@
       + Blind Zone 2 (+1.207 dB on top of R13) : 4.99 bits (rescued by Phystal)
       + Both Stacked Blindly (+2.862 dB)       : 4.57 bits (rescued by Phystal)
 --------------------------------------------------------------------------------
- [2] HOCS Phystal FAIR HEAD-TO-HEAD (4 DEGRADED BANKS + IDENTICAL 2% GLITCHES):
-   * Pure Hungarian INT8 RMSE Gain (no glitch) : 1.30x lower error
-   * Combined Hungarian + RRNS-FEC RMSE Gain   : 3.14x lower error (with identical glitches)
-   * Dynamically Decoded Glitches (RRNS-FEC)   : 61/61 Blind escaped -> 0/61 Phystal escaped
+ [2] HOCS Phystal CONTROLLED HEAD-TO-HEAD (4 DEGRADED BANKS + IDENTICAL r6 FAULTS):
+   * Pure Hungarian INT8 RMSE Gain (no glitch) : 1.33x lower error
+   * Controlled CRT-4 vs RRNS-FEC-6 RMSE Gain  : 596.17x lower error (identical r6 faults)
+   * Dynamically Decoded Glitches (Gate [11])  : 47 Blind escaped -> 0 Phystal escaped (/69 total)
    * Steady-State Hotspot dT_peak (200 epochs) : 7.02 C Blind -> 5.43 C Phystal (-22.6%)
    * Healthy-Bank Wear Skew (Max / Min Duty)   : 5.57x Blind -> 1.10x Phystal
-   * Independent Stressed MLP OCR (Gate [12])  : Dig=100.00% | Blind=88.41% | Phystal=100.00%
-   * Live Decoded MLP Glitches (25 trials)     : 38,537 Blind escaped -> 0 Phystal escaped
+   * Independent Stressed MLP OCR (Gate [12])  : Dig=100.00% | Blind=91.36% | Phystal=100.00%
+   * Live Decoded MLP Glitches (25 trials)     : 25,864 Blind escaped -> 0 Phystal escaped
 ================================================================================

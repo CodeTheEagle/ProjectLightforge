@@ -11,8 +11,8 @@
  [PASS] [8]  Phi-Wave F12=144 Vogel Bragg/MIMO  : -11.83 dB Bragg | cond(H) 41.26->35.49
  [PASS] [9]  Nominal 2-Layer MLP OCR (40 dies)  : Dig=100.00% | Optical=99.95% (-0.05%)
  [PASS] [10] FiBre Reconciled KCL Link Budget   : 1.437 dB -> 5.28b | Stress: Z1=4.88b Z2=4.99b Both=4.57b
- [PASS] [11] HOCS Phystal Fair Dispatch (FEC)   : RMSE 1.30x (no-gl) / 3.14x (gl) | dT 7.02->5.43C (-22.6%) | Wear 5.57->1.10x | Gl 61->0/61
- [PASS] [12] Stressed MLP OCR (Live RRNS-FEC)   : Dig=100.00% | Blind=88.41% | Phystal=100.00% | Gl 38537->0
+ [PASS] [11] HOCS Phystal Fair Dispatch (FEC)   : RMSE 1.33x (no-gl) / 596.17x (gl) | dT 7.02->5.43C (-22.6%) | Wear 5.57->1.10x | Gl 47->0/69
+ [PASS] [12] Stressed MLP OCR (Live RRNS-FEC)   : Dig=100.00% | Blind=91.36% | Phystal=100.00% | Gl 25864->0
  [PASS] [13] HOCS Athermal-MZI (0.00 mW, 50 K)  : 49.1 deg -> 3.7 deg (13.1x drift cut)
  [PASS] [14] HOCS Acoustic-Null (2.0g Fan Vib)  : 0.1833 -> 0.00125 deg RMS (-43.3 dB)
  [PASS] [15] HOCS Stream-Reflex (Zero-DRAM Bus) : p50=136.0 ns | jitter=0.0 ns | failover=140.0 ns

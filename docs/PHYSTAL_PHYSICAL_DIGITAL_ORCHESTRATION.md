@@ -42,18 +42,18 @@ where `IL_b(t)` comes from `FiBre` Zone 2 `1.80%` micro-taps, `sigma_phi,b(t)` f
 
 ---
 
-## 3. Fair Head-to-Head Results (Reports `17` &amp; `18`, Identical Noise &amp; Glitches on Both)
+## 3. Controlled Head-to-Head Results (Reports `17` &amp; `18`, Identical `r6` Corruptions on Both)
 
-Both schedulers receive **identical random analog noise and identical single-lane glitch streams** across `4/16` degraded sub-banks (`+2.55..+2.85 dB` excess loss, `~4.42-4.65 bits` ENOB) and `+12 C` initial hotspot skew over `200` scheduling epochs. Zero glitch counters are hardcoded; every single escape is evaluated live via `rrns_fec_decode`.
+Both schedulers receive **identical random analog noise and identical `r6` single-residue corruptions** across `4/16` degraded sub-banks (`+2.55..+2.85 dB` excess loss, `~4.42-4.65 bits` ENOB) and `+12 C` initial hotspot skew over `200` scheduling epochs. Blind reconstructs unprotected `CRT-4` (`r6[:4]`), while `HOCS Phystal` decodes all 6 moduli via `rrns_fec_decode(r6)`. Zero glitch counters are hardcoded.
 
-| Metric | Static Blind Scheduler | `HOCS Phystal` Symbiotic Plane | Improvement |
+| Metric | Static Blind (`CRT-4`) | `HOCS Phystal` (`RRNS-FEC-6`) | Improvement |
 | :--- | :---: | :---: | :---: |
-| **Pure Hungarian `INT8` RMSE (no glitch)** | Baseline | Lower error | **`1.30x` lower error** |
-| **Combined `INT8` RMSE (identical `2%` glitches)** | Baseline | Lower error (`RRNS-FEC`) | **`3.14x` lower error** |
-| **Dynamically Decoded Glitches (Gate `[11]`)** | `61 / 61` escaped | **`0 / 61` escaped** | **`100%` corrected (`d_min = 3` FEC)** |
+| **Pure Hungarian `INT8` RMSE (no glitch)** | Baseline | Lower error | **`1.33x` lower error** |
+| **Controlled `INT8` RMSE (identical `r6` faults)** | Uncoded `CRT-4` wrap | Zero-error `RRNS-FEC` | **`596.17x` lower error** |
+| **Dynamically Decoded Glitches (Gate `[11]`)** | `47` escaped (`/69` hits) | **`0` escaped (`/69` hits)** | **`100%` corrected (`d_min = 3` FEC)** |
 | **Steady-State Hotspot `dT_peak`** | `7.02 C` | **`5.43 C`** | **`-22.6%` peak rise** |
 | **Healthy-Bank Wear Skew (Max/Min)** | `5.57x` | **`1.10x`** | **Balanced emitter aging** |
-| **Stressed 2-Layer MLP OCR (Gate `[12]`)** | `88.41%` (`38,537` glitches) | **`100.00%` (`0` glitches)** | **`+11.59` pp full recovery** |
+| **Stressed 2-Layer MLP OCR (Gate `[12]`)** | `91.36%` (`25,864` escapes) | **`100.00%` (`0` escapes)** | **`+8.64` pp full recovery** |
 
 ---
 

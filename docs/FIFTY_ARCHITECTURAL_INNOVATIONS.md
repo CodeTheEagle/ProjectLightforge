@@ -119,7 +119,7 @@ Deep-tech silicon-photonics platforms rarely survive a monolithic, unverified "b
 | **45** | **Challenge-Response Optical Frame Authentication** | Replay/spoof injection across DMA-to-optical boundary | `128/128` unauthorized challenge vectors blocked in hardware `[XSim SDF]` | [`SEC`](../SECURITY.md) |
 | **46** | **Deterministic 4-Stage `HOCS-Boot` Chain of Trust** | Unverified firmware executing before PMP isolation locks | `PMU -> FSBL -> Ring -1 -> Ring 0/3` lock sequence before `PhotonX-OS` `[QEMU RV64]` | [`07`](../reports/07_ring_m1_supervisor_signoff.txt) |
 | **47** | **Cross-ISA `ARM64` + `RV64IMAC` Driver Parity Layer** | Vendor lock-in to a single host CPU instruction set | `12/12` `RV64IMAC` parity checks matching `xck26` Cortex-A53 ABI `[QEMU RV64]` | [`06`](../reports/06_gate_level_sdf_and_qemu_signoff.txt) |
-| **48** | **Zero-NDA Open 9-Suite Math Reproducibility Harness** | Closed-source black-box skepticism in deep-tech diligence | Checks 9 mathematical/pre-tapeout physics gates w/ strict `PASS/FAIL` exit codes (not physical silicon sign-off) `[Open Python]` | [`.py`](../benchmarks/reproduce_oxpu_verification.py) |
+| **48** | **Zero-NDA Open 16-Suite Math Reproducibility Harness** | Closed-source black-box skepticism in deep-tech diligence | Checks 16 mathematical/pre-tapeout physics gates w/ strict `PASS/FAIL` exit codes (not physical silicon sign-off) `[Open Python]` | [`.py`](../benchmarks/reproduce_oxpu_verification.py) |
 | **49** | **Zero-Copy `64B`-Aligned UIO/AXI DMA Ring Descriptor** | Kernel page-copy overhead throttling tensor dispatch | Deterministic ring ABI bridging Linux host userspace directly to PL DMA `[QEMU RV64]` | [`OS`](PHOTONX_OS_AND_LSS6D.md) |
 | **50** | **Inline Dead-Bus, PD-Saturation & Stuck-Rail Detector** | Stuck optical rails or saturation corrupting MAC sums | `1,024`-beat fault-injection isolation before matrix accumulation `[XSim SDF]` | [`06`](../reports/06_gate_level_sdf_and_qemu_signoff.txt) |
 
@@ -341,10 +341,10 @@ Each entry below records the exact physical or architectural problem, the concre
   - *Problem:* Coupling control software tightly to one processor ISA blocks migration to future RISC-V ASIC control planes.
   - *Mechanism:* Maintains register-identical C/bare-metal hardware abstraction layers across `xck26` Cortex-A53 (`ARM64`) and `RV64IMAC`.
   - *Evidence:* `12/12` cross-ISA parity tests PASS (`reports/06_gate_level_sdf_and_qemu_signoff.txt`).
-- **#48. Zero-NDA Open 11-Suite Math Reproducibility Harness (`[Open Python]`):**
+- **#48. Zero-NDA Open 16-Suite Math Reproducibility Harness (`[Open Python]`):**
   - *Problem:* Closed-source deep-tech claims cannot be independently sanity-checked by technical diligence reviewers.
-  - *Mechanism:* Provides a dependency-light `NumPy`/`SciPy` script enforcing strict quantitative `PASS/FAIL` exit codes across 11 mathematical, `FiBre` link-budget, and `HOCS Phystal` proofs (not physical silicon sign-off).
-  - *Evidence:* `exit code 0`, `ALL 11 GATES PASS` (`benchmarks/reproduce_oxpu_verification.py`).
+  - *Mechanism:* Provides a dependency-light `NumPy`/`SciPy` script enforcing strict quantitative `PASS/FAIL` exit codes across 16 mathematical and pre-tapeout physics proofs (not physical silicon sign-off).
+  - *Evidence:* `exit code 0`, `ALL 16 GATES PASS` (`benchmarks/reproduce_oxpu_verification.py`).
 - **#49. Zero-Copy `64B`-Aligned UIO/AXI DMA Ring Descriptor (`[QEMU RV64]`):**
   - *Problem:* Kernel-space bounce-buffer copying erodes latency and burns host CPU cycles on small tensor dispatches.
   - *Mechanism:* Maps `64B`-aligned descriptor rings directly from userspace UIO into the PL DMA engine with deterministic tail-pointer handoff.
