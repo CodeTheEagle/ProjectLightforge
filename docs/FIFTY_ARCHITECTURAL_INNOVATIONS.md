@@ -10,7 +10,7 @@ Every item carries an explicit verification tier tag (`[Vivado Post-Route]`, `[V
 
 ## Prestigious Subsystem Nomenclature
 
-> **Nomenclature Notice (Representative Working Codenames):** All subsystem, architecture, and feature names listed across this repository (including `LSS-6D`, `HOCS FiBre`, `HOCS Phi-Wave`, `HOCS Modulo`, `HOCS Helios`, `HOCS Aether-KCL`, `HOCS Chronos`, `HOCS Lazarus`, `HOCS Umbra`, `HOCS Prism-4D`, `HOCS TITAN`, `HOCS Vexis`, and `PhotonX-OS`) are representative working codenames used during R&D and verification. They are subject to trademark clearance and commercial renaming prior to final product release.
+> **Nomenclature Notice (Representative Working Codenames):** All subsystem, architecture, and feature names listed across this repository (including `LSS-6D`, `HOCS Phystal`, `HOCS FiBre`, `HOCS Phi-Wave`, `HOCS Modulo`, `HOCS Helios`, `HOCS Aether-KCL`, `HOCS Chronos`, `HOCS Lazarus`, `HOCS Umbra`, `HOCS Prism-4D`, `HOCS TITAN`, `HOCS Vexis`, and `PhotonX-OS`) are representative working codenames used during R&D and verification. They are subject to trademark clearance and commercial renaming prior to final product release.
 
 | Subsystem Name | Formal Expansion & Architectural Role |
 | :--- | :--- |
@@ -18,6 +18,7 @@ Every item carries an explicit verification tier tag (`[Vivado Post-Route]`, `[V
 | **OXPU** | **Optical Crossbar Processing Unit:** Flagship hybrid compute architecture coupling an 850 nm 144 x 144 Dual-Rail optical matrix core with a deterministic control plane. |
 | **VIPPO** | **Vertically Integrated Packaging Photonic Optics:** 3-lane vertical packaging topology decoupling 850 nm VCSEL arrays, 200 mm CMOS-compatible Si3N4 photonics, and carrier PCB for Known-Good-Die screening. |
 | **LSS-6D** | **Light Super Scaling 6-Dimensional:** Zero-Copy `64B`-aligned tensor scheduler and scaling framework operating across 6 orthogonal dimensions: Spatial (`144 x 144` tiling), Spectral (`850 nm` lane budgets), Phase (`Mod-360` drift lock), Bit-Sliced/RNS Precision (`INT4`/`INT8`/`CRT`), Sparsity (`Zero-Skip` TX/RX gating), and Rack/Cluster Fabric (`V3.0 TITAN`). |
+| **HOCS Phystal** | **Physical-Digital Symbiotic Tensor Allocation & Thermodynamic Dispatch Plane:** Closed-loop Hungarian bipartite precision-to-physics matcher, `mod 19` RRNS auto-promoter, and Lyapunov thermal/wear governor operating across all 16 optical sub-banks. |
 | **HOCS FiBre** | **Field-Bridge Evanescent Heterostructure:** Proprietary BEOL PVD oxide cap coupled through a tunable dielectric bridge creating a 3-zone phase-booster (`5.83x` `P_pi` cut), zero-splitter inline tap, and non-volatile `0.00 W` static weight trim. |
 | **HOCS Phi-Wave** | **Golden-Ratio (`phi = 1.618034`, `F12 = 144`) Natural-Photonic Co-Design:** Maxwell-verified anti-reflection facet tapering, Golden-Euler spiral bends, and Vogel Golden-Angle actuator spacing. |
 | **HOCS Modulo** | **Carry-Free `CRT/RRNS` Arithmetic & `Mod-360` Phase Unification:** Pairwise coprime residue-number arithmetic (`m = {13, 15, 16, 17}`) with redundant fault detection (`m_r = 19`) unifying exact digital computation and modulo-`2pi` optical phase control. |
@@ -72,7 +73,7 @@ Deep-tech silicon-photonics platforms rarely survive a monolithic, unverified "b
 | **16** | **Exact `65,536/65,536` `INT8` + `+8*(1_W @ X)` Slicing** | `8` missing `INT8` codes & `ReLU` zero-channel TIA saturation | `[-8..7]` hi + `[0..15]` lo, **`0 LSB`** err; **`97.80%`** TrueType OCR (Report `13`) / **`99.95%`** `12x12` 7-seg MLP (open `.py`) `[Exact Proof]` | [`13`](../reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt) |
 | **17** | **`HOCS Modulo` Carry-Free `CRT / RRNS` Engine** | `4-6 bit` analog ENOB ceiling on high-precision integer ops | `<= 5`-bit moduli `{13,15,16,17}` (fits `5.27b` ENOB): `53,040` (`15.69b`, `0 LSB`) + `mod 19` `10,000/10,000` det `[Exact Proof]` | [`15`](../reports/15_modulo_rns_and_rx_tia_gating_signoff.txt) |
 | **18** | **Unified `10 um` Octagonal Photodiode Pad Parasitic Model** | Ideal zero-parasitic photodiode assumptions breaking SPICE | `0.877 fF` pad capacitance explicitly included in distributed RC ladder `[SciPy Sim]` | [`12`](../reports/12_vippo_multiphysics_fea_and_spice_signoff.txt) |
-| **19** | **Three-Tier Product Family (`Edge / Core / Ultra`)** | Mismatch between `4.14 Tb/s` NRZ floor and hyperscale targets | `OXPU-Edge` (`4.14 Tb/s` NRZ), `OXPU-Core` (`4x` DAC mode), `OXPU-Ultra` (`16.13+ Tb/s` target) `[SciPy Sim]` | [`MODULO`](MODULO_RNS_ARCHITECTURE.md) |
+| **19** | **`HOCS Phystal` Physical-Digital Symbiotic Orchestrator** | Static schedulers colliding MSB slices w/ degraded/hot banks | **`1.32x`** RMSE cut, **`-22.6%`** hotspot, **`5.57x -> 1.10x`** wear, **`0/71`** glitch escape `[Open Python]` | [`17`](../reports/17_hocs_phystal_orchestration_and_fibre_budget_signoff.txt) |
 | **20** | **Gray-Coded `112G PAM4` `PRBS-31` BER Telemetry Engine** | Conflating symbol errors with bit errors in link qualification | Maps `-3, -1, +1, +3` levels with inline symbol vs bit error separation `[Vivado Post-Route]` | [`HIGH_SPEED`](HIGH_SPEED_SIGNALING_AND_PAM4.md) |
 
 ## Pillar III. Thermo-Optic Control (`HOCS Helios`), Packaging & Multiphysics (`21 - 30`)
@@ -213,10 +214,10 @@ Each entry below records the exact physical or architectural problem, the concre
   - *Problem:* Omitting contact pad capacitance artificially inflates simulated receiver bandwidth and eye opening.
   - *Mechanism:* Explicitly derives and embeds the `10 um` octagonal pad capacitance (`0.877 fF`) into the distributed sub-bank RC ladder feeding `Ngspice 45.2`.
   - *Evidence:* Full parasitic accounting inside `57.81 fF` (`18`-PD) and `29.34 fF` (`9`-PD) budgets (`reports/12_vippo_multiphysics_fea_and_spice_signoff.txt`).
-- **#19. Three-Tier Product Family (`Edge / Core / Ultra`) (`[SciPy Sim]`):**
-  - *Problem:* Conflating entry-floor NRZ specs with future PAM4 datacenter targets confuses investors and systems architects.
-  - *Mechanism:* Segments roadmaps cleanly onto shared RTL/bus contracts: `OXPU-Edge` (`4.14 Tb/s` NRZ floor), `OXPU-Core` (`4x` optical DAC mode), and `OXPU-Ultra` (`56 Gbaud` Gen-3 target).
-  - *Evidence:* Power-and-TOPS ledger documented in `MODULO_RNS_ARCHITECTURE.md` and `reports/15_modulo_rns_and_rx_tia_gating_signoff.txt`.
+- **#19. `HOCS Phystal` Physical-Digital Symbiotic Orchestrator (`[Open Python]`):**
+  - *Problem:* Static virtual-tile schedulers assume uniform, drift-free silicon; assigning `256x` MSB passes onto lossy/hot sub-banks multiplies analog error, pins hotspots, and lets optical glitches escape.
+  - *Mechanism:* Combines Hungarian bipartite precision-to-physics matching (`linear_sum_assignment` routing `256x` MSB to healthy cool banks and `1x` LSB to degraded banks), automatic `mod 19` RRNS promotion (`< 4.80b`), and a Lyapunov thermal/wear governor driven by `Ring 2` telemetry.
+  - *Evidence:* On a stressed 16-bank wafer (`4` degraded banks @ `~4.42-4.65b`, `+12 C` skew, `2%` glitch): `1.32x` lower `INT8` RMSE (`559.30 -> 422.90 LSB`), `71/71 -> 0/71` uncaught glitches, `-22.6%` hotspot (`7.02 -> 5.43 C`), `5.57x -> 1.10x` healthy wear skew, and `88.14% -> 100.00%` MLP OCR accuracy (`reports/17_hocs_phystal_orchestration_and_fibre_budget_signoff.txt`, `PHYSTAL_PHYSICAL_DIGITAL_ORCHESTRATION.md`).
 - **#20. Gray-Coded `112G PAM4` `PRBS-31` BER Telemetry Engine (`[Vivado Post-Route]`):**
   - *Problem:* Raw error counters blur single-bit Gray transitions with multi-bit symbol faults during high-speed link bring-up.
   - *Mechanism:* Synthesizes a deterministic `PRBS-31` stress generator mapped onto `-3, -1, +1, +3` PAM4 levels with separate symbol-error and bit-error counters.
@@ -338,10 +339,10 @@ Each entry below records the exact physical or architectural problem, the concre
   - *Problem:* Coupling control software tightly to one processor ISA blocks migration to future RISC-V ASIC control planes.
   - *Mechanism:* Maintains register-identical C/bare-metal hardware abstraction layers across `xck26` Cortex-A53 (`ARM64`) and `RV64IMAC`.
   - *Evidence:* `12/12` cross-ISA parity tests PASS (`reports/06_gate_level_sdf_and_qemu_signoff.txt`).
-- **#48. Zero-NDA Open 9-Suite Math Reproducibility Harness (`[Open Python]`):**
+- **#48. Zero-NDA Open 11-Suite Math Reproducibility Harness (`[Open Python]`):**
   - *Problem:* Closed-source deep-tech claims cannot be independently sanity-checked by technical diligence reviewers.
-  - *Mechanism:* Provides a dependency-light `NumPy`/`SciPy` script enforcing strict quantitative `PASS/FAIL` exit codes across 9 core mathematical and pre-tapeout physics proofs (not physical silicon sign-off).
-  - *Evidence:* `exit code 0`, `ALL 9 GATES PASS` (`benchmarks/reproduce_oxpu_verification.py`).
+  - *Mechanism:* Provides a dependency-light `NumPy`/`SciPy` script enforcing strict quantitative `PASS/FAIL` exit codes across 11 mathematical, `FiBre` link-budget, and `HOCS Phystal` proofs (not physical silicon sign-off).
+  - *Evidence:* `exit code 0`, `ALL 11 GATES PASS` (`benchmarks/reproduce_oxpu_verification.py`).
 - **#49. Zero-Copy `64B`-Aligned UIO/AXI DMA Ring Descriptor (`[QEMU RV64]`):**
   - *Problem:* Kernel-space bounce-buffer copying erodes latency and burns host CPU cycles on small tensor dispatches.
   - *Mechanism:* Maps `64B`-aligned descriptor rings directly from userspace UIO into the PL DMA engine with deterministic tail-pointer handoff.

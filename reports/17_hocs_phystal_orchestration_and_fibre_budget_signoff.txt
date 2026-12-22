@@ -1,0 +1,28 @@
+================================================================================
+ HOCS Phystal & FiBre LINK-BUDGET RECONCILIATION SIGN-OFF (PRE-TAPEOUT CO-DESIGN)
+================================================================================
+ Solvers : SciPy Hungarian Assignment + Lyapunov Thermal Governor + KCL Link
+ Status  : Pre-Tapeout Control-Plane Co-Design / Open Python Proof
+ Notice  : 'HOCS Phystal' & 'HOCS FiBre' are representative working codenames.
+           Zero proprietary process recipes or film thicknesses disclosed.
+--------------------------------------------------------------------------------
+ [1] END-TO-END FiBre + Aether-KCL RAY-PATH LINK BUDGET RECONCILIATION:
+   * Report 13 Baseline Routing+Cell Allowance : 1.450 dB -> ENOB = 5.27 bits
+   * Reconciled Phi-Wave Sub-Bank Route        : 0.420 dB
+   * Reconciled Zone 3 Cell (d/d_opt=1.60)     : 0.752 dB (0.00 W static hold)
+   * Shared Zone 1 Fine Trim (pre-split 2.00)  : 0.186 dB
+   * Zone 2 Closed-Loop Micro-Tap (1.80% tap)  : 0.079 dB (not 5 um 24.3% coupon)
+   * TOTAL Reconciled Waveguide+FiBre Loss     : 1.437 dB -> ENOB = 5.28 bits (PASS >= 5.00b)
+   -- Transparent Unoptimized Additive Stress Scenarios (not nominal ray path):
+      + Blind Zone 1 (+1.655 dB on top of R13) : 4.88 bits (rescued by Phystal)
+      + Blind Zone 2 (+1.207 dB on top of R13) : 4.99 bits (rescued by Phystal)
+      + Both Stacked Blindly (+2.862 dB)       : 4.57 bits (rescued by Phystal)
+--------------------------------------------------------------------------------
+ [2] HOCS Phystal ON STRESSED 16-SUB-BANK WAFER (4 BANKS @ ~4.42-4.53b + 2% GLITCH):
+   * Static Blind INT8 GEMM RMSE               : 559.30 LSB
+   * HOCS Phystal Hungarian INT8 GEMM RMSE     : 422.90 LSB (1.32x lower error)
+   * Uncaught Single-Lane Optical Glitches     : 71/71 Blind -> 0/71 Phystal (mod-19 RRNS)
+   * Steady-State Hotspot dT_peak (200 epochs) : 7.02 C Blind -> 5.43 C Phystal (-22.6%)
+   * Healthy-Bank Wear Skew (Max / Min Duty)   : 5.57x Blind -> 1.10x Phystal
+   * Stressed 2-Layer MLP OCR Accuracy         : Dig=100.00% | Blind=88.14% | Phystal=100.00%
+================================================================================

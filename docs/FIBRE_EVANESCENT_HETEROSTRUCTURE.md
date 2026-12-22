@@ -49,7 +49,21 @@ Passive Si3N4 waveguides offer low propagation loss and wide transparency window
 
 ---
 
-## 4. Honest Engineering Boundaries & Next Characterization Gate
+## 4. End-to-End Crossbar Ray-Path Link-Budget Reconciliation
+
+Standalone test-coupon values in Section 2 (`1.655 dB` full Zone 1 @ `d/d_opt = 1.00` and `1.207 dB` / `24.27%` `5.0 um` Zone 2 characterization patch) are **not** stacked blindly in series on top of Report `13`'s `1.450 dB` routing-plus-cell allowance. In the reconciled production ray path:
+
+| Scenario | Routing + `FiBre` Loss | Sub-Bank ENOB | Status / Mitigation |
+| :--- | :---: | :---: | :--- |
+| Report `13` Baseline Allowance | `1.450 dB` | `5.27 bits` | Original pre-`FiBre` budget |
+| **Reconciled `FiBre` Ray Path** (`0.420` route + `0.752` Z3 @ `1.60` + `0.186` pre-split Z1 @ `2.00` + `0.079` `1.80%` Z2 micro-tap) | **`1.437 dB`** | **`5.28 bits`** | **PASS (`>= 5.00b` gate)** |
+| Unoptimized Additive Stress (`+1.207 dB` Z2) | `2.657 dB` | `4.99 bits` | Rescued by [`HOCS Phystal`](PHYSTAL_PHYSICAL_DIGITAL_ORCHESTRATION.md) |
+| Unoptimized Additive Stress (`+1.655 dB` Z1) | `3.105 dB` | `4.88 bits` | Rescued by [`HOCS Phystal`](PHYSTAL_PHYSICAL_DIGITAL_ORCHESTRATION.md) |
+| Unoptimized Additive Stress (`+2.862 dB` Z1+Z2) | `4.312 dB` | `4.57 bits` | Rescued by [`HOCS Phystal`](PHYSTAL_PHYSICAL_DIGITAL_ORCHESTRATION.md) |
+
+See [`reports/17_hocs_phystal_orchestration_and_fibre_budget_signoff.txt`](../reports/17_hocs_phystal_orchestration_and_fibre_budget_signoff.txt) and Gate `[10]`/`[11]` inside [`benchmarks/reproduce_oxpu_verification.py`](../benchmarks/reproduce_oxpu_verification.py).
+
+## 5. Honest Engineering Boundaries & Next Characterization Gate
 
 - **Propagation Loss Trade-Off:** The `1.655 dB` insertion loss over `160 um` in Zone 1 depends directly on the deposited cap's real extinction coefficient `k` at `850 nm`. Lowering `k` through deposition oxygen tuning reduces insertion loss proportionally while preserving the `2.35x` thermo-optic boost.
 - **Physical Verification Gate:** Spectroscopic ellipsometry (`n, k`), temperature-stage prism/ring `dn/dT` extraction, and reversible vs non-volatile endurance sweeps on test coupons are required before locking final MPW mask dimensions.

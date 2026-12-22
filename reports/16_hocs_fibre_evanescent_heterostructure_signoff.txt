@@ -36,4 +36,11 @@
     1.60 | 1.80640 |   4.93% | 1.71x
     2.00 | 1.80038 |   2.99% | 1.43x
     2.60 | 1.79592 |   1.28% | 1.18x
+--------------------------------------------------------------------------------
+ [RECONCILED RAY-PATH BUDGET] Cross-Reference Report 13 & Report 17:
+   * Standalone Zone 1 (1.655 dB) & Zone 2 (1.207 dB 5 um coupon) are NOT
+     stacked in series atop Report 13's 1.450 dB allowance.
+   * Reconciled path: 0.420 (route) + 0.752 (Z3 @ 1.60) + 0.186 (pre-split Z1
+     @ 2.00) + 0.079 (1.80% Z2 micro-tap) = 1.437 dB -> ENOB = 5.28 bits (PASS).
+   * Additive blind stress (4.99 / 4.88 / 4.57 bits) mitigated by HOCS Phystal.
 ================================================================================
