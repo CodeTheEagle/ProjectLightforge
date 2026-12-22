@@ -1,0 +1,39 @@
+================================================================================
+ HOCS FiBre - FIELD-BRIDGE EVANESCENT HETEROSTRUCTURE SIGN-OFF (2D PDE)
+================================================================================
+ Solvers : 2D Finite-Difference Helmholtz Eigenmode + 2D Thermal Poisson PDE
+ Status  : Pre-Tapeout Multiphysics Proof (Wafer Coupon Ellipsometry Pending)
+ Notice  : Proprietary BEOL PVD oxide stack recipes & dimensions withheld under NDA.
+           'HOCS FiBre' is a representative working codename.
+--------------------------------------------------------------------------------
+ [BASELINE] Conventional Passive Waveguide (Clad, No Trench, Standard Heater):
+   * Fundamental Mode Index n_eff            : 1.79301
+   * Effective Thermo-Optic Coeff dn_eff/dT  : 2.454e-05 K^-1
+   * Required Active P_pi Power              : 64.14 mW
+   * 144x144 (20,736-cell) 0.5*P_pi Bias     : 665.04 W (volatile static)
+--------------------------------------------------------------------------------
+ [ZONE 1] Evanescent Phase-Booster Bridge (Low-Loss Regime, d/d_opt = 1.00):
+   * Fundamental Mode Index / Cap Overlap    : 1.82427 / 9.24%
+   * Effective dn_eff/dT Enhancement         : 5.761e-05 K^-1 (2.35x baseline)
+   * Window Insertion Loss (L = 160 um)      : 1.655 dB
+   * Required Active P_pi (Bridge + Trench)  : 11.00 mW (5.83x cut, -82.8%)
+--------------------------------------------------------------------------------
+ [ZONE 2] Zero-Splitter Inline Evanescent Tap (Compact Absorptive Patch):
+   * Inline Insertion Loss / Tapped Fraction : 1.207 dB / 24.27% tapped (0 splitters)
+   * Architectural Role                      : Feeds closed-loop phase monitor without epitaxy
+--------------------------------------------------------------------------------
+ [ZONE 3] Non-Volatile Local Electro-Thermal Trim (One-Time Calibration):
+   * Effective Index Trim Shift delta_n_eff  : +0.00636
+   * Permanent 2pi Trim Length L_2pi         : 133.7 um
+   * Static Weight-Holding Power (20,736)    : 0.00 W (vs 665.04 W volatile baseline)
+--------------------------------------------------------------------------------
+ [NORMALIZED SPACER SWEEP] d/d_opt | n_eff | Cap Overlap% | Boost vs Baseline
+    0.00 | 1.91166 |  21.43% | 4.13x
+    0.40 | 1.86264 |  15.42% | 3.26x
+    0.80 | 1.83398 |  11.06% | 2.62x
+    1.00 | 1.82427 |   9.24% | 2.35x
+    1.20 | 1.81672 |   7.61% | 2.11x
+    1.60 | 1.80640 |   4.93% | 1.71x
+    2.00 | 1.80038 |   2.99% | 1.43x
+    2.60 | 1.79592 |   1.28% | 1.18x
+================================================================================

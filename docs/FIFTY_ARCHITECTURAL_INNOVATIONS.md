@@ -10,7 +10,7 @@ Every item carries an explicit verification tier tag (`[Vivado Post-Route]`, `[V
 
 ## Prestigious Subsystem Nomenclature
 
-> **Nomenclature Notice (Representative Working Codenames):** All subsystem, architecture, and feature names listed across this repository (including `LSS-6D`, `HOCS Phi-Wave`, `HOCS Modulo`, `HOCS Helios`, `HOCS Aether-KCL`, `HOCS Chronos`, `HOCS Lazarus`, `HOCS Umbra`, `HOCS Prism-4D`, `HOCS TITAN`, `HOCS Vexis`, and `PhotonX-OS`) are representative working codenames used during R&D and verification. They are subject to trademark clearance and commercial renaming prior to final product release.
+> **Nomenclature Notice (Representative Working Codenames):** All subsystem, architecture, and feature names listed across this repository (including `LSS-6D`, `HOCS FiBre`, `HOCS Phi-Wave`, `HOCS Modulo`, `HOCS Helios`, `HOCS Aether-KCL`, `HOCS Chronos`, `HOCS Lazarus`, `HOCS Umbra`, `HOCS Prism-4D`, `HOCS TITAN`, `HOCS Vexis`, and `PhotonX-OS`) are representative working codenames used during R&D and verification. They are subject to trademark clearance and commercial renaming prior to final product release.
 
 | Subsystem Name | Formal Expansion & Architectural Role |
 | :--- | :--- |
@@ -18,6 +18,7 @@ Every item carries an explicit verification tier tag (`[Vivado Post-Route]`, `[V
 | **OXPU** | **Optical Crossbar Processing Unit:** Flagship hybrid compute architecture coupling an 850 nm 144 x 144 Dual-Rail optical matrix core with a deterministic control plane. |
 | **VIPPO** | **Vertically Integrated Packaging Photonic Optics:** 3-lane vertical packaging topology decoupling 850 nm VCSEL arrays, 200 mm CMOS-compatible Si3N4 photonics, and carrier PCB for Known-Good-Die screening. |
 | **LSS-6D** | **Light Super Scaling 6-Dimensional:** Zero-Copy `64B`-aligned tensor scheduler and scaling framework operating across 6 orthogonal dimensions: Spatial (`144 x 144` tiling), Spectral (`850 nm` lane budgets), Phase (`Mod-360` drift lock), Bit-Sliced/RNS Precision (`INT4`/`INT8`/`CRT`), Sparsity (`Zero-Skip` TX/RX gating), and Rack/Cluster Fabric (`V3.0 TITAN`). |
+| **HOCS FiBre** | **Field-Bridge Evanescent Heterostructure:** Proprietary BEOL PVD oxide cap coupled through a tunable dielectric bridge creating a 3-zone phase-booster (`5.83x` `P_pi` cut), zero-splitter inline tap, and non-volatile `0.00 W` static weight trim. |
 | **HOCS Phi-Wave** | **Golden-Ratio (`phi = 1.618034`, `F12 = 144`) Natural-Photonic Co-Design:** Maxwell-verified anti-reflection facet tapering, Golden-Euler spiral bends, and Vogel Golden-Angle actuator spacing. |
 | **HOCS Modulo** | **Carry-Free `CRT/RRNS` Arithmetic & `Mod-360` Phase Unification:** Pairwise coprime residue-number arithmetic (`m = {13, 15, 16, 17}`) with redundant fault detection (`m_r = 19`) unifying exact digital computation and modulo-`2pi` optical phase control. |
 | **HOCS Vexis** | **Vertical Axis (6-Layer Security Architecture):** Full-stack privilege and physical isolation spanning `Ring -1` to `Ring 3` and the vertical VIPPO optical axis, including `AMD IDF` silicon moat isolation and `4.0 ns` laser quench. |
@@ -51,12 +52,12 @@ Deep-tech silicon-photonics platforms rarely survive a monolithic, unverified "b
 | **01** | **VIPPO 3-Lane Vertical Decoupling** | Monolithic III-V laser wafer bonding compound yield loss | Decouples 850 nm VCSELs + 200 mm Si3N4 + FR-4 carrier for KGD screening `[Pre-Tapeout Design]` | [`OPTICAL`](OPTICAL_PHYSICS_AND_VIPPO.md) |
 | **02** | **`HOCS Aether-KCL` `16 x (36 x 36)` Summing** | Double `1/N` Liouville reciprocity loss (`45.47 dB`, `0.0b` ENOB) | `0 dB` optical combiner loss; **`5.27 bits`** sub-bank ENOB @ `4.14 Tb/s` `[SciPy Sim]` | [`13`](../reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt) |
 | **03** | **Polarization-Locked SM-VCSEL + `TE-Pass` Filter** | Multi-mode `850 nm` modal speckle & `TE/TM` phase drift | `3.0 mW`, `OPSR >= 20 dB`, `0.04 dB` filter loss; ripple rejected by Dual-Rail `[SciPy Sim]` | [`13`](../reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt) |
-| **04** | **`Phi-Wave` `F7 = 13` Golden-Ratio Facet AR Taper** | `850 nm` VCSEL RIN instability without Faraday isolators | **`-55.57 dB`** @ `850 nm` (`<= -53.03 dB` over `25..75 C`, `81x` vs linear) `[Maxwell TMM]` | [`14`](../reports/14_golden_ratio_phi_photonics_signoff.txt) |
+| **04** | **`Phi-Wave` `F7 = 13` Broad-Band Facet AR Taper** | `850 nm` VCSEL RIN instability & drift without isolators | **`-55.57 dB`** @ `850 nm` (`<= -53.03 dB` across `842..858 nm`, `25..75 C`; `81x` vs linear) `[Maxwell TMM]` | [`14`](../reports/14_golden_ratio_phi_photonics_signoff.txt) |
 | **05** | **`Phi-Wave` Golden-Euler Spiral Routing** | Abrupt `90-deg` circular bend mode-mismatch radiation | `b = ln(phi)/(pi/2) = 0.306349`: **`51.1x`** linear loss cut (`0.6355 -> 0.0116 dB/turn` @ `25 um`) `[SciPy Sim]` | [`14`](../reports/14_golden_ratio_phi_photonics_signoff.txt) |
 | **06** | **`F12 = 144` Vogel Golden-Angle (`137.508 deg`) Grid** | Periodic Cartesian spatial Bragg thermal/mechanical resonance | **`-11.48 dB`** Bragg cut (Report `14` grid; **`-11.83 dB`** open `60x90` grid), `-0.33 C` peak, `cond(H) 41.3 -> 35.5` `[2D Poisson]` | [`14`](../reports/14_golden_ratio_phi_photonics_signoff.txt) |
 | **07** | **Dual-Rail Bank A / Bank B Differential Bus** | Laser intensity drift, zero-point offset & common-mode RIN | `22 dB` common-mode RIN rejection + signed weight encoding `[SciPy / XSim]` | [`06`](../reports/06_gate_level_sdf_and_qemu_signoff.txt) |
 | **08** | **Inverted-Taper Spot-Size Mode Converter (SSC)** | Mode-field diameter mismatch between 850 nm VCSEL and Si3N4 core | Expands optical mode field for passive edge coupling within relaxed alignment tolerance `[Pre-Tapeout Design]` | [`OPTICAL`](OPTICAL_PHYSICS_AND_VIPPO.md) |
-| **09** | **Non-Periodic Bragg Facet Thermal Stability Envelope** | Narrowband AR coatings losing suppression under rack heat swings | Maintains `<= -53.03 dB` back-reflection across the full `842..858 nm` (`25..75 C`) band `[Maxwell TMM]` | [`14`](../reports/14_golden_ratio_phi_photonics_signoff.txt) |
+| **09** | **`HOCS FiBre` 3-Zone Evanescent-Bridge Heterostructure** | Weak Si3N4 `dn/dT`, `665 W` static bias & tap splitter loss | **`2.35x`** `dn_eff/dT`, **`P_pi 64.1 -> 11.0 mW` (`5.83x`)**, `0`-splitter tap, **`0.00 W`** trim hold `[2D PDE]` | [`16`](../reports/16_hocs_fibre_evanescent_heterostructure_signoff.txt) |
 | **10** | **`1,000`-Die Monte Carlo Process-Variation Yield Model** | Wafer thickness, waveguide width & splitter mismatch hiding defects | Statistical corner validation across `1,000` virtual dies + trained OCR accuracy `[SciPy Sim]` | [`13`](../reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt) |
 
 ## Pillar II. Mixed-Signal Electro-Optics, `HOCS Prism-4D` & `HOCS Modulo` (`11 - 20`)
@@ -149,10 +150,10 @@ Each entry below records the exact physical or architectural problem, the concre
   - *Problem:* Multi-mode 850 nm VCSELs inject modal speckle and `TE/TM` polarization wander that convert directly into MZI phase errors.
   - *Mechanism:* Uses single-mode `3.0 mW` emitters with `OPSR >= 20 dB` paired with an inline `TE-pass` filter (`0.04 dB` insertion loss); residual amplitude ripple is rejected differentially by the Dual-Rail bus.
   - *Evidence:* Included directly inside the `4.14 Tb/s` link budget (`reports/13_optical_budget_montecarlo_and_mimo_pid_signoff.txt`).
-- **#04. `Phi-Wave` `F7 = 13` Golden-Ratio Facet AR Taper (`[Maxwell TMM]`):**
-  - *Problem:* 850 nm VCSELs destabilize (mode-hopping and RIN degradation) under Fresnel back-reflections without bulky Faraday optical isolators.
-  - *Mechanism:* Replaces linear step index transitions with a `13`-stage Fibonacci (`F7 = 13`) `phi`-apodized effective-index facet profile designed to suppress coherent standing waves.
-  - *Evidence:* `-55.57 dB` reflection at `850 nm` (`81x` stronger power suppression than linear `-33.91 dB`; `reports/14_golden_ratio_phi_photonics_signoff.txt`).
+- **#04. `Phi-Wave` `F7 = 13` Broad-Band Facet AR Taper (`[Maxwell TMM]`):**
+  - *Problem:* 850 nm VCSELs destabilize (mode-hopping and RIN degradation) under Fresnel back-reflections and narrowband AR coatings drift across rack heat swings without Faraday isolators.
+  - *Mechanism:* Replaces linear step index transitions with a `13`-stage Fibonacci (`F7 = 13`) `phi`-apodized aperiodic effective-index facet profile suppressing standing waves over the full thermal wavelength window.
+  - *Evidence:* `-55.57 dB` reflection at `850 nm` (`81x` stronger power suppression than linear `-33.91 dB`) and `<= -53.03 dB` across `842..858 nm` (`25..75 C`; `reports/14_golden_ratio_phi_photonics_signoff.txt`).
 - **#05. `Phi-Wave` Golden-Euler Spiral Routing (`[SciPy Sim]`):**
   - *Problem:* Abrupt `90-deg` circular waveguide bends create curvature discontinuities causing mode-mismatch radiation loss.
   - *Mechanism:* Applies a logarithmic Golden-Euler curvature ramp (`b = ln(phi)/(pi/2) = 0.306349`) matching straight-to-curved optical mode profiles smoothly.
@@ -169,10 +170,10 @@ Each entry below records the exact physical or architectural problem, the concre
   - *Problem:* Tight sub-micron mode mismatch between 850 nm VCSEL apertures and compact single-mode Si3N4 waveguides drives up insertion loss and alignment cost.
   - *Mechanism:* Adiabatic inverted waveguide taper expands the mode-field diameter at the die facet to relax passive edge-coupling alignment tolerances.
   - *Evidence:* Architectural edge-coupler specification supporting passive OSAT assembly (`OPTICAL_PHYSICS_AND_VIPPO.md`).
-- **#09. Non-Periodic Bragg Facet Thermal Stability Envelope (`[Maxwell TMM]`):**
-  - *Problem:* Conventional quarter-wave AR coatings lose suppression rapidly when laser wavelength shifts across rack temperature swings.
-  - *Mechanism:* The aperiodic `phi`-graded layer thickness distribution broadens the destructive interference notch across the thermal wavelength drift window.
-  - *Evidence:* Maintains `<= -53.03 dB` back-reflection across `842..858 nm` (`25..75 C`; `reports/14_golden_ratio_phi_photonics_signoff.txt`).
+- **#09. `HOCS FiBre` 3-Zone Evanescent-Bridge Heterostructure (`[2D PDE]`):**
+  - *Problem:* Passive Si3N4 waveguides have weak `dn/dT` (`2.454e-5 K^-1`), requiring `64.14 mW` per `pi` shift (`665.04 W` volatile static bias across `20,736` cells) and lossy Y-splitters or epitaxy for monitoring taps.
+  - *Mechanism:* Couples a proprietary BEOL PVD oxide cap (recipe withheld under NDA) through a tunable dielectric tunnel bridge creating three wafer-compatible zones: active phase-booster, zero-splitter inline tap, and one-time non-volatile electro-thermal trim.
+  - *Evidence:* `2.35x` `dn_eff/dT` boost (`5.761e-5 K^-1`), `P_pi` cut `5.83x` (`64.14 -> 11.00 mW`, `-82.8%`), `24.27%` zero-splitter inline tap (`L = 5 um`), and `0.00 W` static weight-holding power (`L_2pi = 133.7 um`; `reports/16_hocs_fibre_evanescent_heterostructure_signoff.txt`, `FIBRE_EVANESCENT_HETEROSTRUCTURE.md`).
 - **#10. `1,000`-Die Monte Carlo Process-Variation Yield Model (`[SciPy Sim]`):**
   - *Problem:* Nominal single-corner simulations hide yield cliffs caused by wafer thickness, splitter imbalance, and coupler variations.
   - *Mechanism:* Perturbs waveguide loss, gain, phase lock, and coupler parameters stochastically across `1,000` virtual dies to evaluate worst-case distribution tails.
