@@ -50,7 +50,7 @@ Our pure-stdlib runner [`benchmarks/kv260_live_bench_runner.py`](../benchmarks/k
    Stages executed:
    - **Stage 1 (`fpga_attestation`):** Confirms `/sys/class/fpga_manager/fpga0/state == operating` and hashes loaded `.bit.bin`.
    - **Stage 2 (`mmio_latency_crc32`):** Times `1,000` live UIO/AXI reads (`p50 / p99 / p99.9` ns) and verifies `288-bit` IEEE 802.3 `CRC32` (`0x8B77FFAA`).
-   - **Stage 3 (`int8_gemm_golden`):** Exercises signed `INT8` (`[-128..+127]`) boundary codes with exact `+8*sum(X)` restoration (`0 LSB` max error).
+   - **Stage 3 (`fpga_gemm_dispatch`):** Strictly separates `golden_reference_prep` (builds `2,304`-byte `144B`-aligned `64 x 288-bit` Dual-Rail stimulus + signed `INT8` `+8*sum(X)` golden reference) from `fpga_hardware_compute` (transfers stimulus into PL via `PYNQ` `MM2S/S2MM` AXI DMA, reads back returned Dual-Rail beats plus HW `tx_crc`, `rx_crc`, `gemm_rows`, `gemm_macs`, and `gemm_digest` using the private runtime `--board-cfg` profile, and compares against the Python golden reference). Sets `PASS_FPGA_SILICON_VERIFIED` **only** when real FPGA hardware executes with `0` mismatches.
    - **Stage 4 (`helios_lazarus_probe`):** Reads live `Mod-360` PID residual and `4-district` failover mask registers.
    - **Stage 5 (`xadc_sysmon_thermal`):** Reads live Linux `IIO` junction temperature (`in_temp0_ps_temp_*`).
    - **Stage 6 (`signed_certificate`):** Emits a timestamped JSON certificate carrying a SHA-256 payload digest.
@@ -59,4 +59,4 @@ Our pure-stdlib runner [`benchmarks/kv260_live_bench_runner.py`](../benchmarks/k
    ```bash
    python benchmarks/kv260_live_bench_runner.py --dry-run
    ```
-   Verified locally (`exit code 0`, `overall_status: DRYRUN_HOST_MATH_ONLY_NOT_HARDWARE`, `stage3_int8_gemm_golden: PASS`, `max_lsb_error: 0`). When invoked without `--dry-run` in an environment lacking physical KV260 hardware, the runner strictly enforces **`exit code 2`** (`overall_status: FAIL_NO_PHYSICAL_HARDWARE`).
+   Verified locally (`exit code 0`, `overall_status: DRYRUN_HOST_MATH_ONLY_NOT_HARDWARE`, `fpga_compute_status: DRYRUN_LOOPBACK_NOT_PHYSICAL_FPGA`, `golden_math_selftest: PASS`). When invoked without `--dry-run` in an environment lacking physical KV260 hardware, the runner strictly enforces **`exit code 2`** (`overall_status: FAIL_NO_PHYSICAL_HARDWARE`, `fpga_compute_status: SKIPPED_NO_HARDWARE`).

@@ -230,7 +230,7 @@ flowchart TB
 | [docs/VERIFICATION_METHODOLOGY.md](docs/VERIFICATION_METHODOLOGY.md) | **Principal Engineers &amp; Auditors** | 5-tier verification pyramid: RTL (`44/44`), P&amp;R (`+0.079 ns`), SDF Slow/Fast (`80/80` + `30/30` + `30/30`), `RV64` (`12/12` + `12/12`) &amp; PCB SI |
 | [docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md](docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md) | **Auditors, Siemens &amp; Bring-Up** | SHA-256 attestation of real `.bit`/`.xsa`, `17` PCB/Flying-Probe files, `200 mm` GDSII, honest status boundary &amp; 5-min KV260 protocol |
 | [benchmarks/reproduce_oxpu_verification.py](benchmarks/reproduce_oxpu_verification.py) | **Independent Auditors** | Complete 16-suite standalone `NumPy`/`SciPy` verification script enforcing strict quantitative `PASS/FAIL` exit codes (`ALL 16 GATES PASS`) |
-| [benchmarks/kv260_live_bench_runner.py](benchmarks/kv260_live_bench_runner.py) | **Bring-Up Engineers** | 6-stage pure-stdlib KV260 qualification runner (`xmutil`, SHA-256, `CRC32`, `INT8` golden `0 LSB`, `SysMon` thermal &amp; JSON cert; `--dry-run` verified) |
+| [benchmarks/kv260_live_bench_runner.py](benchmarks/kv260_live_bench_runner.py) | **Bring-Up Engineers** | 6-stage KV260 qualification runner (`xmutil`, SHA-256, `2,304 B` `288b` Dual-Rail DMA dispatch &amp; HW-vs-golden comparator via private `--board-cfg`; exits `2` without hardware) |
 | [reports/](reports/) | **Auditors &amp; Juries** | Sanitized Vivado 2026.1, Post-Route Gate-Level SDF, `RV64` QEMU, `CalculiX 2.21` FEA, `Ngspice 45.2`, `1,000`-die MC, `Phi-Wave` &amp; `HOCS Modulo` scorecards (`01..15`) |
 
 ### Strategy, Foundry Supply Chain, Economics &amp; Reference
