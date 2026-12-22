@@ -53,7 +53,7 @@ Both schedulers receive **identical random analog noise and identical `r6` singl
 | **Dynamically Decoded Glitches (Gate `[11]`)** | `47` escaped (`/69` hits) | **`0` escaped (`/69` hits)** | **`100%` corrected (`d_min = 3` FEC)** |
 | **Steady-State Hotspot `dT_peak`** | `7.02 C` | **`5.43 C`** | **`-22.6%` peak rise** |
 | **Healthy-Bank Wear Skew (Max/Min)** | `5.57x` | **`1.10x`** | **Balanced emitter aging** |
-| **Stressed 2-Layer MLP OCR (Gate `[12]`)** | `91.36%` (`25,864` escapes) | **`100.00%` (`0` escapes)** | **`+8.64` pp full recovery** |
+| **Stressed 2-Layer MLP OCR (Gate `[12]`)** | `91.56%` (`25,864` escapes) | **`100.00%` (`0` escapes)** | **`+8.44` pp full recovery** |
 
 ---
 

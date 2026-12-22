@@ -26,6 +26,6 @@
    * Dynamically Decoded Glitches (Gate [11])  : 47 Blind escaped -> 0 Phystal escaped (/69 total)
    * Steady-State Hotspot dT_peak (200 epochs) : 7.02 C Blind -> 5.43 C Phystal (-22.6%)
    * Healthy-Bank Wear Skew (Max / Min Duty)   : 5.57x Blind -> 1.10x Phystal
-   * Independent Stressed MLP OCR (Gate [12])  : Dig=100.00% | Blind=91.36% | Phystal=100.00%
+   * Independent Stressed MLP OCR (Gate [12])  : Dig=100.00% | Blind=91.56% | Phystal=100.00%
    * Live Decoded MLP Glitches (25 trials)     : 25,864 Blind escaped -> 0 Phystal escaped
 ================================================================================

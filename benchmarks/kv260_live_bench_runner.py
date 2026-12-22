@@ -191,14 +191,29 @@ def main():
         "stage4_helios_lazarus_probe": stage4_helios_lazarus_probe(args.uio, args.dry_run),
         "stage5_xadc_sysmon_thermal": stage5_xadc_sysmon_thermal(args.dry_run),
     }
+
+    math_ok = payload["stage3_int8_gemm_golden"]["status"] == "PASS"
+    hw_ok = (
+        mode == "LIVE_KV260_HARDWARE"
+        and payload["stage1_fpga_attestation"]["fpga0_state"] == "operating"
+        and payload["stage2_mmio_latency_crc32"]["status"] == "LIVE_READ_OK"
+        and payload["stage4_helios_lazarus_probe"]["status"] == "LIVE_READ_OK"
+        and math_ok
+    )
+    if args.dry_run:
+        payload["overall_status"] = "DRYRUN_HOST_MATH_ONLY_NOT_HARDWARE" if math_ok else "FAIL_DRYRUN_MATH"
+        exit_code = 0 if math_ok else 1
+    else:
+        payload["overall_status"] = "PASS_LIVE_HARDWARE" if hw_ok else "FAIL_NO_PHYSICAL_HARDWARE"
+        exit_code = 0 if hw_ok else 2
+
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
     payload["stage6_certificate_sha256"] = digest
 
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
     print(json.dumps(payload, indent=2))
-    ok = payload["stage3_int8_gemm_golden"]["status"] == "PASS"
-    sys.exit(0 if ok else 1)
+    sys.exit(exit_code)
 
 
 if __name__ == "__main__":

@@ -59,4 +59,4 @@ Our pure-stdlib runner [`benchmarks/kv260_live_bench_runner.py`](../benchmarks/k
    ```bash
    python benchmarks/kv260_live_bench_runner.py --dry-run
    ```
-   Verified locally (`exit code 0`, `stage3_int8_gemm_golden: PASS`, `max_lsb_error: 0`).
+   Verified locally (`exit code 0`, `overall_status: DRYRUN_HOST_MATH_ONLY_NOT_HARDWARE`, `stage3_int8_gemm_golden: PASS`, `max_lsb_error: 0`). When invoked without `--dry-run` in an environment lacking physical KV260 hardware, the runner strictly enforces **`exit code 2`** (`overall_status: FAIL_NO_PHYSICAL_HARDWARE`).

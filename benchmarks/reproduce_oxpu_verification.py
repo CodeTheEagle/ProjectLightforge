@@ -371,9 +371,10 @@ def check_9_and_12_mlp_ocr(i_cell_ua, i_noise_ua, bank_enob, phystal_assign, sli
         accs_nom.append(float(np.mean(np.argmax(lg, axis=0) == y_te)) * 100.0)
 
     # Gate [12]: Stressed wafer with IDENTICAL noise & IDENTICAL 2.5% single-lane glitches
-    enob_msb_b = float(np.mean(bank_enob[degraded_idx]))
-    enob_mid_b = float(np.mean(bank_enob[np.array([1, 2, 5, 6])]))
-    enob_lsb_b = float(np.mean(bank_enob[np.array([3, 7, 11, 15])]))
+    blind_assign = np.arange(16)
+    enob_msb_b = float(np.mean(bank_enob[blind_assign[slice_scale == 256.0]]))
+    enob_mid_b = float(np.mean(bank_enob[blind_assign[slice_scale == 16.0]]))
+    enob_lsb_b = float(np.mean(bank_enob[blind_assign[slice_scale == 1.0]]))
     enob_msb_p = float(np.mean(bank_enob[phystal_assign[slice_scale == 256.0]]))
     enob_mid_p = float(np.mean(bank_enob[phystal_assign[slice_scale == 16.0]]))
     enob_lsb_p = float(np.mean(bank_enob[phystal_assign[slice_scale == 1.0]]))
@@ -432,8 +433,8 @@ def check_9_and_12_mlp_ocr(i_cell_ua, i_noise_ua, bank_enob, phystal_assign, sli
         h1b = np.clip(np.round(np.maximum(o1b / (sw1 * sx0) + b1[:, None], 0.0) * sh1), 0, 127)
         h1p = np.clip(np.round(np.maximum(o1p / (sw1 * sx0) + b1[:, None], 0.0) * sh1), 0, 127)
         z2s, g2s = mk_seeds((10, X0q.shape[1]))
-        o2b, _, gb2, gp2 = run_layer(W2q, h1b, z2s, g2s)
-        _, o2p, _, _ = run_layer(W2q, h1p, z2s, g2s)
+        o2b, _, gb2, _ = run_layer(W2q, h1b, z2s, g2s)
+        _, o2p, _, gp2 = run_layer(W2q, h1p, z2s, g2s)
         mlp_gl_b += gb1 + gb2
         mlp_gl_p += gp1 + gp2
         accs_b.append(float(np.mean(np.argmax(o2b / (sw2 * sh1) + b2[:, None], axis=0) == y_te)) * 100.0)
