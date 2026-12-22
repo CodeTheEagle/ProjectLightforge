@@ -6,7 +6,7 @@
 
 <div align="center">
   <img src="../assets/hocs_phystal_orchestration_plane.png" alt="HOCS Phystal 4-Panel Link Budget Reconciliation, Hungarian Placement, Lyapunov Thermal Governor, and MLP Accuracy Recovery" width="100%" />
-  <p><sub><em>4-panel simulation output for <code>HOCS Phystal</code>: reconciled <code>FiBre</code> link budget (<code>5.28 bits</code> nominal vs additive stress cases <code>4.99 / 4.88 / 4.57 bits</code>), Hungarian precision-to-physics assignment across 16 sub-banks (<code>M = 256x MSB</code>, <code>m = 16x Mid</code>, <code>L = 1x LSB</code>), Lyapunov hotspot reduction (<code>7.02 C -> 5.43 C</code>, <code>-22.6%</code>; healthy wear skew <code>5.57x -> 1.10x</code>), and stressed 2-layer MLP accuracy recovery (<code>88.14% -> 100.00%</code>).</em></sub></p>
+  <p><sub><em>4-panel simulation output for <code>HOCS Phystal</code> (reconciled in Reports <code>17</code> &amp; <code>18</code>): reconciled <code>FiBre</code> link budget (<code>5.28 bits</code> nominal vs additive stress cases <code>4.99 / 4.88 / 4.57 bits</code>), Hungarian precision-to-physics assignment across 16 sub-banks (<code>M = 256x MSB</code>, <code>m = 16x Mid</code>, <code>L = 1x LSB</code>), Lyapunov hotspot reduction (<code>7.02 C -> 5.43 C</code>, <code>-22.6%</code>; healthy wear skew <code>5.57x -> 1.10x</code>), and stressed 2-layer MLP accuracy recovery under fair identical glitch injection.</em></sub></p>
 </div>
 
 ---
@@ -33,25 +33,27 @@ where `IL_b(t)` comes from `FiBre` Zone 2 `1.80%` micro-taps, `sigma_phi,b(t)` f
    - Minimizes `C(k, b) = (scale_k)^2 * 2^(-2 * ENOB_b)` across `INT8` bit-sliced passes (`256x` `W_hi*X_hi` MSB, `16x` `W_hi*X_lo` & `W_lo*X_hi` Mid, `1x` `W_lo*X_lo` LSB).
    - Healthy cool sub-banks (`>= 5.20 bits`) always receive `256x` MSB passes.
    - Degraded sub-banks (`4.42 - 4.65 bits`) automatically absorb `1x` LSB passes, where `1 LSB` analog noise is attenuated `256x` relative to MSB.
-2. **Adaptive `HOCS Modulo` (`mod 19` RRNS) Auto-Promotion:**
-   - Whenever any sub-bank drops below `4.80 bits` ENOB or reports non-zero `S_19,b(t)` syndrome faults, `Phystal` promotes affected computations to redundant `CRT/RRNS` checking (`mod {13, 15, 16, 17; 19}`), blocking single-channel optical glitch escape (`71/71 -> 0/71`).
+2. **Adaptive `HOCS Modulo-ECC` (`{19, 23}` Dual-Parity `d_min = 3` `RRNS-FEC`) Auto-Promotion:**
+   - Whenever any sub-bank drops below `4.80 bits` ENOB or reports non-zero syndrome faults, `Phystal` encodes promoted slices across `6` coprime `<= 5-bit` moduli `(13, 15, 16, 17; 19, 23)`.
+   - Because `19 x 23 = 437 > 16 x 17 = 272`, the algebraic `rrns_fec_decode` function locates and corrects **any single-channel optical glitch in 1 pass with `0 LSB` error and zero replay stall** (`5,000/5,000` in Gate `[2]`, `61/61 -> 0/61` in Gate `[11]`, and `38,537 -> 0` in Gate `[12]`).
 3. **Lyapunov Thermodynamic & Emitter-Wear Governor:**
    - Adds a bounded thermal and aging penalty (`lambda = 0.45`) to the healthy sub-bank assignment cost while keeping a hard guard against placing `MSB/Mid` slices on degraded banks.
    - Rotates heavy switching loads dynamically across cool healthy `HOCS Umbra` standby banks, flattening hotspots and equalizing VCSEL aging.
 
 ---
 
-## 3. Verified Pre-Tapeout Results (Report `17`, Stressed 16-Bank Wafer)
+## 3. Fair Head-to-Head Results (Reports `17` &amp; `18`, Identical Noise &amp; Glitches on Both)
 
-Wafer stress scenario: `4/16` sub-banks degraded by `+2.55..+2.85 dB` excess loss (down to `~4.42-4.65 bits` ENOB), `+12 C` initial hotspot skew on MSB banks, and `2.0%` single-lane optical glitch injection over `200` scheduling epochs.
+Both schedulers receive **identical random analog noise and identical single-lane glitch streams** across `4/16` degraded sub-banks (`+2.55..+2.85 dB` excess loss, `~4.42-4.65 bits` ENOB) and `+12 C` initial hotspot skew over `200` scheduling epochs. Zero glitch counters are hardcoded; every single escape is evaluated live via `rrns_fec_decode`.
 
 | Metric | Static Blind Scheduler | `HOCS Phystal` Symbiotic Plane | Improvement |
 | :--- | :---: | :---: | :---: |
-| **`INT8` GEMM RMSE** | `559.30 LSB` | **`422.90 LSB`** | **`1.32x` lower error** |
-| **Uncaught Single-Lane Glitches** | `71 / 71` | **`0 / 71`** | **`100%` blocked (`mod 19` RRNS)** |
+| **Pure Hungarian `INT8` RMSE (no glitch)** | Baseline | Lower error | **`1.30x` lower error** |
+| **Combined `INT8` RMSE (identical `2%` glitches)** | Baseline | Lower error (`RRNS-FEC`) | **`3.14x` lower error** |
+| **Dynamically Decoded Glitches (Gate `[11]`)** | `61 / 61` escaped | **`0 / 61` escaped** | **`100%` corrected (`d_min = 3` FEC)** |
 | **Steady-State Hotspot `dT_peak`** | `7.02 C` | **`5.43 C`** | **`-22.6%` peak rise** |
 | **Healthy-Bank Wear Skew (Max/Min)** | `5.57x` | **`1.10x`** | **Balanced emitter aging** |
-| **Stressed 2-Layer MLP OCR Acc.** | `88.14%` | **`100.00%`** (`100.00%` digital ref) | **`+11.86` pp full recovery** |
+| **Stressed 2-Layer MLP OCR (Gate `[12]`)** | `88.41%` (`38,537` glitches) | **`100.00%` (`0` glitches)** | **`+11.59` pp full recovery** |
 
 ---
 
@@ -79,4 +81,4 @@ Report `16` published standalone test-coupon figures for Zone 1 (`1.655 dB` @ `d
 python benchmarks/reproduce_oxpu_verification.py
 ```
 
-Gates **`[10]`** (`FiBre` reconciled link budget) and **`[11]`** (`HOCS Phystal` Hungarian + Lyapunov + RRNS proof) enforce strict quantitative `PASS/FAIL` exit codes alongside Gates `[1]..[9]`.
+Gates **`[10]`** (`FiBre` reconciled link budget), **`[11]`** (fair `HOCS Phystal` Hungarian + Lyapunov + live `RRNS-FEC` proof), and **`[12]`** (independent stressed-wafer MLP OCR recovery) enforce strict quantitative `PASS/FAIL` exit codes alongside Gates `[1]..[9]` and `[13]..[16]`.

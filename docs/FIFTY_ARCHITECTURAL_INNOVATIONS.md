@@ -1,5 +1,7 @@
 # HOCS OXPU: 50 Engineering Innovations & Prestigious Subsystem Ledger
 
+> **Superseded by the 55-Innovation Master Ledger:** This 50-item edition is retained for link stability. For the complete **55-innovation** catalog (`5 Pillars x 11`), adding `HOCS Athermal-MZI`, `HOCS Modulo-ECC` (`d_min = 3` dual-parity `{19, 23}` zero-stall FEC), `HOCS Acoustic-Null`, `HOCS Stream-Reflex` (`136.0 ns`, `0.0 ns` jitter), and `HOCS Entropy-Lock` (`346.3x` CPA shield) backed by the **16-gate** open verification suite (`reports/18`), see [FIFTY_FIVE_ARCHITECTURAL_INNOVATIONS.md](FIFTY_FIVE_ARCHITECTURAL_INNOVATIONS.md).
+
 This master engineering ledger expands the original [30-innovation ledger](THIRTY_ARCHITECTURAL_INNOVATIONS.md) into **50 concrete, non-overlapping photonic, mixed-signal, digital RTL, packaging, security, and verification innovations** across **OXPU** and **Project LightForge**, organized under HOCS Integrated's formal subsystem nomenclature.
 
 Every item carries an explicit verification tier tag (`[Vivado Post-Route]`, `[Vivado IDF]`, `[XSim SDF]`, `[CalculiX 3D FEA]`, `[Ngspice 45.2]`, `[Maxwell TMM]`, `[2D Poisson]`, `[SciPy Sim]`, `[Exact Proof]`, `[QEMU RV64]`, `[Bare PCB Built]`, `[Open Python]`, or `[Pre-Tapeout Design]`) so foundry, EDA, and diligence engineers can cleanly distinguish timing-closed FPGA deliverables from pre-tapeout photonic simulations.
