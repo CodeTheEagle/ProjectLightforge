@@ -1,19 +1,4 @@
-"""
-Adversarial Unit-Test Suite for benchmarks/kv260_live_bench_runner.py
-====================================================================
-Proves zero false-positive hardware verification across all 12 audit items:
-  1. DMA TX packet built from real W, X matrices & scales dynamically (16x16 vs 144x144).
-  2. Fixed XOR pattern isolated strictly to Stage 2B loopback.
-  3. Loopback and GEMM verification strictly separated.
-  4. Zero-compute echo mock FPGA (rx=tx, rows=0, macs=1, digest=0, crc=0) FAILS.
-  5. 1-LSB corrupted INT32 output matrix element FAILS.
-  6. Mismatched HW GEMM digest, row delta, or MAC delta FAILS.
-  7. Hung DMA transfer triggers timeout & soft-reset recovery cleanly.
-  8. Report 19 bitstream filename (`kv260_full_soc_v25.bit.bin`) & SHA-256 enforced.
-  9. Unknown/absent S2MM INT32 port marked BLOCKED (`BLOCKED_NO_S2MM_INT32_PORT_IN_V25_RTL`),
-     while a complete bit-true INT32 + RTL tiler model passes 16x16 and 144x144 at 0 LSB.
-"""
-
+"""Eight original regression cases adapted to the offline status and DMA counters."""
 import struct
 import tempfile
 import unittest
@@ -66,78 +51,29 @@ class HungDmaMockBackend:
         }
 
 
-class BitTrueHardwareMockBackend:
-    """Bit-accurate reference model of Bridge + Hub tiler + optional INT32 S2MM port."""
+class BitTrueHardwareMockBackend(runner.MockBackend):
+    """Inject a single fault after independent operand-frame execution."""
+    def __init__(self, dim, corrupt_int32_cell=None, corrupt_rows=False,
+                 corrupt_macs=False, corrupt_digest=False):
+        super().__init__(dim)
+        self.cell = corrupt_int32_cell
+        self.faults = dict(rows=corrupt_rows, macs=corrupt_macs, digest=corrupt_digest)
 
-    def __init__(
-        self,
-        dim: int,
-        corrupt_int32_cell: tuple[int, int] | None = None,
-        corrupt_digest: bool = False,
-        corrupt_macs: bool = False,
-        corrupt_rows: bool = False,
-    ):
-        self.dim = dim
-        self.corrupt_int32_cell = corrupt_int32_cell
-        self.corrupt_digest = corrupt_digest
-        self.corrupt_macs = corrupt_macs
-        self.corrupt_rows = corrupt_rows
-        self.loopback = False
-        self.beats = 100
-        self.rows = 10
-        self.macs = 50000
-        self.digest = 0xCAFEBABE
-        self.tx_crc = 0
-        self.rx_crc = 0
-
-    def configure_bridge_and_hub(self, loopback: bool, act_mode: int = 2, scale_shift: int = 2) -> None:
-        self.loopback = loopback
-        self.act_mode = act_mode
-        self.scale_shift = scale_shift
-
-    def read_counters(self) -> dict:
-        return {
-            "beats": self.beats,
-            "tx_crc": self.tx_crc,
-            "rx_crc": self.rx_crc,
-            "rows": self.rows,
-            "macs": self.macs,
-            "digest": self.digest,
-        }
-
-    def dma_transfer(self, tx_bytes: bytes, rx_len: int, timeout_ms: int) -> dict:
-        n_beats = len(tx_bytes) // runner.BYTES_PER_OPT_BEAT
-        self.beats = (self.beats + n_beats) & 0xFFFFFFFF
-        self.tx_crc = (runner.zlib.crc32(tx_bytes) & 0xFFFFFFFF) or 1
-
-        if self.loopback and n_beats == runner.LOOPBACK_BEATS:
-            rx = bytearray(len(tx_bytes))
-            for b in range(n_beats):
-                base = b * runner.BYTES_PER_OPT_BEAT
-                for i in range(18):
-                    rx[base + i] = tx_bytes[base + i] ^ 0xA5
-                    rx[base + 18 + i] = tx_bytes[base + 18 + i] ^ 0x5A
-            rx_b = bytes(rx)
-            self.rx_crc = (runner.zlib.crc32(rx_b) & 0xFFFFFFFF) or 1
-            return {"dma_ok": True, "error": None, "recovery_reset_issued": False, "rx_bytes": rx_b, "elapsed_ns": 2500}
-
-        stim = runner.build_gemm_wx_dma_stimulus(self.dim, act_mode=self.act_mode, scale_shift=self.scale_shift)
-        r_add = stim["expected_rows_delta"] + (1 if self.corrupt_rows else 0)
-        m_add = stim["expected_macs_delta"] - (1 if self.corrupt_macs else 0)
-        d_xor = stim["expected_gemm_digest"] ^ (0x00000001 if self.corrupt_digest else 0)
-        self.rows = (self.rows + r_add) & 0xFFFFFFFF
-        self.macs = (self.macs + m_add) & 0xFFFFFFFF
-        self.digest = (self.digest ^ d_xor) & 0xFFFFFFFF
-
-        mat = [list(row) for row in stim["golden_int32_matrix"]]
-        if self.corrupt_int32_cell is not None:
-            ri, ci = self.corrupt_int32_cell
-            mat[ri][ci] += 1  # 1 LSB error!
-
-        flat = [v for row in mat for v in row]
-        rx_b = struct.pack(f"<{self.dim * self.dim}i", *flat) if rx_len == self.dim * self.dim * 4 else bytes(x ^ 0xA5 for x in tx_bytes)
-        self.rx_crc = (runner.zlib.crc32(rx_b) & 0xFFFFFFFF) or 1
-        return {"dma_ok": True, "error": None, "recovery_reset_issued": False, "rx_bytes": rx_b, "elapsed_ns": 4200}
+    def dma_transfer(self, tx_bytes, rx_len, timeout_ms):
+        result = super().dma_transfer(tx_bytes, rx_len, timeout_ms)
+        if not self.loopback:
+            for key, enabled in self.faults.items():
+                if enabled:
+                    self.counters[key] ^= 1
+            if self.cell:
+                row, col = self.cell
+                off = (row * self.dim + col) * 4
+                data = bytearray(result["rx_bytes"])
+                value, = struct.unpack_from("<i", data, off)
+                struct.pack_into("<i", data, off, value + 1)
+                result["rx_bytes"] = bytes(data)
+                self.counters["rx_crc"] = runner.zlib.crc32(data)
+        return result
 
 
 class TestKv260ZeroFalsePositive(unittest.TestCase):
@@ -225,7 +161,8 @@ class TestKv260ZeroFalsePositive(unittest.TestCase):
             lb = runner.verify_stage2b_loopback_on_backend(mock_ok, cfg_full)
             self.assertEqual(lb["status"], "PASS_LOOPBACK_TRANSPORT")
             res_ok = runner.verify_fpga_gemm_dim_on_backend(mock_ok, cfg_full, dim=d)
-            self.assertEqual(res_ok["status"], "PASS_FPGA_GEMM_INT32_VERIFIED")
+            self.assertEqual(res_ok["status"], "PASS_MOCK_INT32_EXACT")
+            self.assertEqual(res_ok["execution"], "MOCK")
             self.assertEqual(res_ok["int32_matrix_comparison"]["mismatches"], 0)
             self.assertEqual(res_ok["int32_matrix_comparison"]["max_lsb_error"], 0)
 

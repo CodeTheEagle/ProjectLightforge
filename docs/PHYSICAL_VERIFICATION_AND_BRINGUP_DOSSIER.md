@@ -22,41 +22,36 @@ Auditors reviewing under NDA can verify every binary bit-for-bit against [`repor
 
 | Layer | Status Today | Remaining Milestone |
 | :--- | :---: | :--- |
-| **Digital Control Plane (`xck26` FPGA)** | **Routed & Bitstream-Compiled** (`250 MHz` V2.5 + TITAN Rev-2 + `140/140` SDF Slow/Fast) | Live KV260 power-on & `kv260_live_bench_runner.py` signed JSON archive |
+| **Digital Control Plane (`xck26` FPGA)** | **Routed & Bitstream-Compiled** (`250 MHz` V2.5 + TITAN Rev-2 + `140/140` SDF Slow/Fast) | Live KV260 power-on & `kv260_live_bench_runner.py` JSON report with SHA-256 digest |
 | **Rev 1 4-Layer FR-4 Carrier PCB** | **Bare Board Fabricated + Flying-Probe CAM** | SMT component population & oscilloscope power-rail captures |
 | **Photonic Die & Thin-Film Stack** | **GDSII + 3D STEP + 2D/3D Multiphysics** (`CalculiX`, `Ngspice`, `Helmholtz`, `Poisson`) | Coupon ellipsometry (`n, k, dn/dT`), final `x=6132 um` DRC cleanup & `200 mm` MPW run |
 | **End-to-End Optical Compute** | **Pre-Tapeout `16/16` Open Proofs** ([`reproduce_oxpu_verification.py`](../benchmarks/reproduce_oxpu_verification.py)) | Physical optical matrix bench measurement with live `850 nm` laser + PD |
 
 ---
 
-## 3. Reproducible 5-Minute Live KV260 Qualification Protocol
+## 3. OXPU v2.5 verification
 
-Our pure-stdlib runner [`benchmarks/kv260_live_bench_runner.py`](../benchmarks/kv260_live_bench_runner.py) runs **6 end-to-end qualification stages** on any stock Ubuntu/PetaLinux AMD Kria KV260 board (no custom kernel forks, no extra pip installs):
+Python 3.10+ and its standard library suffice. The public commands never load an overlay or write registers. Use a new JSON output path for each run. Host checks and simulation are documented in the [README](../README.md).
 
-1. **Copy overlay & verify SHA-256 against Report `19`:**
-   ```bash
-   sudo cp kv260_full_soc_v25.bit.bin hocs_lightforge_v25.dtsi shell.json /lib/firmware/xilinx/hocs_lightforge_v25/
-   sha256sum /lib/firmware/xilinx/hocs_lightforge_v25/kv260_full_soc_v25.bit.bin
-   ```
-2. **Load hardware overlay via standard AMD `xmutil`:**
-   ```bash
-   sudo xmutil unloadapp
-   sudo xmutil loadapp hocs_lightforge_v25
-   ```
-3. **Run the 6-stage hardware qualification script:**
-   ```bash
-   sudo python3 benchmarks/kv260_live_bench_runner.py --app hocs_lightforge_v25 --out kv260_live_bench_signoff.json
-   ```
-   Stages executed:
-   - **Stage 1 (`fpga_attestation`):** Confirms `/sys/class/fpga_manager/fpga0/state == operating` and hashes loaded `.bit.bin`.
-   - **Stage 2 (`mmio_latency_crc32`):** Times `1,000` live UIO/AXI reads (`p50 / p99 / p99.9` ns) and verifies `288-bit` IEEE 802.3 `CRC32` (`0x8B77FFAA`).
-   - **Stage 3 (`fpga_gemm_dispatch`):** Strictly separates `golden_reference_prep` (builds `2,304`-byte `144B`-aligned `64 x 288-bit` Dual-Rail stimulus + signed `INT8` `+8*sum(X)` golden reference) from `fpga_hardware_compute` (transfers stimulus into PL via `PYNQ` `MM2S/S2MM` AXI DMA, reads back returned Dual-Rail beats plus HW `tx_crc`, `rx_crc`, `gemm_rows`, `gemm_macs`, and `gemm_digest` using the private runtime `--board-cfg` profile, and compares against the Python golden reference). Sets `PASS_FPGA_SILICON_VERIFIED` **only** when real FPGA hardware executes with `0` mismatches.
-   - **Stage 4 (`helios_lazarus_probe`):** Reads live `Mod-360` PID residual and `4-district` failover mask registers.
-   - **Stage 5 (`xadc_sysmon_thermal`):** Reads live Linux `IIO` junction temperature (`in_temp0_ps_temp_*`).
-   - **Stage 6 (`signed_certificate`):** Emits a timestamped JSON certificate carrying a SHA-256 payload digest.
+```text
+python benchmarks/kv260_live_bench_runner.py --board-cfg PROFILE.json --bit-bin APPROVED.bit.bin --hwh DESIGN.hwh --out preflight.json
+```
 
-4. **Host preflight self-test (no hardware required):**
-   ```bash
-   python benchmarks/kv260_live_bench_runner.py --dry-run
-   ```
-   Verified locally (`exit code 0`, `overall_status: DRYRUN_HOST_MATH_ONLY_NOT_HARDWARE`, `fpga_compute_status: DRYRUN_LOOPBACK_NOT_PHYSICAL_FPGA`, `golden_math_selftest: PASS`). When invoked without `--dry-run` in an environment lacking physical KV260 hardware, the runner strictly enforces **`exit code 2`** (`overall_status: FAIL_NO_PHYSICAL_HARDWARE`, `fpga_compute_status: SKIPPED_NO_HARDWARE`).
+Supply the actual approved filename from report 19 for the original image. Without an override the runner searches under the selected firmware app. This check applies to the original image only. A separately identified build requires its own approved artifact set and a trusted active-design observation. Never use mock packets on a board.
+
+The legacy read-only profile requires version 1, device name, map_bytes, a dictionary of unique aligned offsets, hwh_sha256, max_transfer_bytes, s2mm_int32_matrix_protocol set to UNSUPPORTED and both loopback_xor_mask_a_byte and loopback_xor_mask_b_byte. Missing, duplicate and unknown fields fail validation. Keep profile values private. A separate authorized adapter must check the actual device, overlay and platform dependencies before live use.
+
+Reports contain schema, mode (HOST, MOCK or READ_ONLY), dims, fpga_verified, optical_verified, overall_status, result and report_sha256. Both physical flags remain false. The digest covers sorted compact JSON without the digest field and provides no signature. Host and mock results use per_dim. Read-only preflight includes matrix_readback. No physical stage is implied by a host pass.
+
+| Exit | Meaning |
+|---:|---|
+| 0 | PASS_HOST or PASS_MOCK |
+| 1 | Numerical or host comparison failure |
+| 2 | Invalid arguments or occupied output file |
+| 3 | BLOCKED_ACTIVE_DESIGN_UNVERIFIED or unsupported feature |
+| 4 | FAIL_CONFIG_MISSING or FAIL_CONFIG_INVALID |
+| 5 | Bitstream, metadata or identity mismatch |
+| 6 | Transport, DMA or counter failure |
+| 7 | NO_HARDWARE |
+
+The test suite includes the eight original scenarios and 38 additional cases. The offline simulation checks all INT32 cells after unpacking. Saturated CPU partial products cannot serve as FPGA evidence. Use an independent physical setup to validate optical operation.

@@ -37,7 +37,7 @@
 
 > **Verification Scope &amp; Physical Hardware Status:**
 > - **FPGA Digital Control Plane (`Vivado 2026.1` + `XSim SDF` + `QEMU RV64`):** Synthesized, placed, routed, and timing-closed at `250.0 MHz` for `xck26-sfvc784-2LV-c` (`Full-SoC V2.5` and 12-region `V3.0 TITAN Rev-2`).
-> - **Carrier PCB &amp; Live KV260 Runner:** Bare Rev 1 4-layer FR-4 PCIe carrier board fabricated (`PCI-SIG Gen2` / `IPC-2152` compliant); standalone hardware bring-up script [`benchmarks/kv260_live_bench_runner.py`](benchmarks/kv260_live_bench_runner.py) is staged for physical KV260 bench execution (not yet executed on physical hardware; [`ROADMAP.md`](docs/ROADMAP.md)).
+> - **Carrier PCB &amp; KV260 Verification:** Bare Rev 1 4-layer FR-4 PCIe carrier board fabricated (`PCI-SIG Gen2` / `IPC-2152` compliant); the public runner supports host checks, software simulation and read-only preflight. Physical measurements remain pending.
 > - **Photonic Die &amp; Co-Package (`CalculiX 2.21`, `Ngspice 45.2`, `SciPy` 2D Laplace &amp; `1,000`-Die Monte Carlo):** Pre-tapeout multiphysics, parasitic, and circuit simulations; no physical photonic wafer has been fabricated or optically measured on a bench yet.
 
 ### Why Project LightForge Ships in Staged, Solver-Gated Increments
@@ -230,7 +230,7 @@ flowchart TB
 | [docs/VERIFICATION_METHODOLOGY.md](docs/VERIFICATION_METHODOLOGY.md) | **Principal Engineers &amp; Auditors** | 5-tier verification pyramid: RTL (`44/44`), P&amp;R (`+0.079 ns`), SDF Slow/Fast (`80/80` + `30/30` + `30/30`), `RV64` (`12/12` + `12/12`) &amp; PCB SI |
 | [docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md](docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md) | **Auditors, Siemens &amp; Bring-Up** | SHA-256 attestation of real `.bit`/`.xsa`, `17` PCB/Flying-Probe files, `200 mm` GDSII, honest status boundary &amp; 5-min KV260 protocol |
 | [benchmarks/reproduce_oxpu_verification.py](benchmarks/reproduce_oxpu_verification.py) | **Independent Auditors** | Complete 16-suite standalone `NumPy`/`SciPy` verification script enforcing strict quantitative `PASS/FAIL` exit codes (`ALL 16 GATES PASS`) |
-| [benchmarks/kv260_live_bench_runner.py](benchmarks/kv260_live_bench_runner.py) | **Bring-Up Engineers** | 6-stage KV260 qualification runner (`xmutil`, SHA-256, `2,304 B` `288b` Dual-Rail DMA dispatch &amp; HW-vs-golden comparator via private `--board-cfg`; exits `2` without hardware) |
+| [benchmarks/kv260_live_bench_runner.py](benchmarks/kv260_live_bench_runner.py) | **Bring-Up Engineers** | Read-only KV260 preflight, host verification and independent simulation. [Usage and exit codes](docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md) |
 | [reports/](reports/) | **Auditors &amp; Juries** | Sanitized Vivado 2026.1, Post-Route Gate-Level SDF, `RV64` QEMU, `CalculiX 2.21` FEA, `Ngspice 45.2`, `1,000`-die MC, `Phi-Wave` &amp; `HOCS Modulo` scorecards (`01..15`) |
 
 ### Strategy, Foundry Supply Chain, Economics &amp; Reference
@@ -254,3 +254,15 @@ flowchart TB
 <sub>&copy; 2026 <strong>HOCS Integrated</strong> (<em>Beyond Silicon.</em>) | OXPU &amp; Project LightForge (V2.0 / V2.5 / V3.0 TITAN &middot; v2.5.0)<br/>Co-Founders: Muhammed Yusuf Çobanoğlu (CEO), Sinan Taşdelen (COO), Mikail Yusuf Urğun (CSO), Mert Poyraz Akcan (CTO) &bull; <a href="mailto:yusuf@hocsintegrated.com">yusuf@hocsintegrated.com</a> &bull; <a href="https://hocsintegrated.com/ekip.html">hocsintegrated.com/ekip.html</a></sub>
 
 </div>
+
+### OXPU v2.5 verification
+
+Use Python 3.10+ with the standard library. Run from the project root with fresh output names.
+
+```text
+python -B -m unittest discover -s benchmarks
+python -B benchmarks/kv260_live_bench_runner.py --dry-run --out host.json
+python -B benchmarks/kv260_live_bench_runner.py --mock --dims 16,144 --out mock.json
+```
+
+Loopback checks 2,304 bytes each way. The offline operand model sends 4,608 or 373,248 bytes and checks 1,024 or 82,944 returned bytes for 16×16 or 144×144 respectively. These are software frames. The private digital build has a separate segmented data path. RTL simulation, physical FPGA execution and optical measurements require separate evidence.
