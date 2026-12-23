@@ -48,7 +48,7 @@ Rather than publishing an unauditable monolithic drop, HOCS Integrated commits e
 
 <div align="center">
   <img src="assets/vivado_xck26_v25_routed_die.png" alt="AMD Vivado v2026.1 Post-Route Device View - Full-SoC V2.5 on xck26 at 250 MHz" width="100%" />
-  <p><sub><em>Full-SoC V2.5 on <code>xck26-sfvc784-2LV-c</code> at 250 MHz (<code>WNS +0.079 ns</code>, 12,714 LUTs / 10.86%): ~89% of die fabric remains unpopulated headroom. UI chrome, paths, and hierarchy labels are omitted.</em></sub></p>
+  <p><sub><em>Historical Full-SoC V2.5 optical-bridge baseline on <code>xck26-sfvc784-2LV-c</code> at 250 MHz (<code>WNS +0.079 ns</code>, 12,714 LUTs / 10.86%, 5 BRAM, 2.902 W; <a href="reports/04_full_soc_v25_scorecard.txt">Report 04</a>). Latest <code>B251223A</code> build with the added signed INT32 qualification lane closes at 250 MHz with <code>WNS +0.017 ns</code>, <code>WHS +0.011 ns</code>, 18,593 LUTs / 15.88%, 10 BRAM, 0 DRC errors, and 2.966 W (<a href="reports/20_v25_b251223a_vivado_and_postroute_sdf_signoff.txt">Report 20</a>). UI chrome, paths, and hierarchy labels are omitted.</em></sub></p>
 </div>
 
 <div align="center">
@@ -58,8 +58,8 @@ Rather than publishing an unauditable monolithic drop, HOCS Integrated commits e
 
 | Full-SoC V2.5 Closure (250 MHz) | Gate-Level SDF &amp; Cross-ISA | Physical Security &amp; Failover | V3.0 TITAN Full-Die Post-Route |
 | :---: | :---: | :---: | :---: |
-| **Closed (0 / 51,685 Fail)** | **80/80 + 30/30 + 30/30 SDF** | **0 Cross-Moat Cells** | **12/12 Regions (`250 MHz` CLOSED)** |
-| `WNS +0.079 ns` \| `WHS +0.010 ns` \| 2.902 W | Slow (`-sdfmax`) &amp; Fast (`-sdfmin`) + `RV64` 12/12 | Red 4,129 \| Moat 0 \| 4.0 ns Quench &amp; Failover | Rev-2 `WNS +0.252 ns` (266.8 MHz Fmax) \| 896 Gbps \| 0 DRC |
+| **Closed (`0 / 74,401` Fail · `B251223A`)** | **Slow `54/54` &amp; Fast `54/54` + `80/80` SDF** | **0 Cross-Moat Cells** | **12/12 Regions (`250 MHz` CLOSED)** |
+| `WNS +0.017 ns` \| `WHS +0.011 ns` \| `2.966 W` *(Hist. [`04`](reports/04_full_soc_v25_scorecard.txt): `+0.079 ns`, `2.902 W`)* | Slow (`-sdfmax`) &amp; Fast (`-sdfmin`) + `RV64` 12/12 | Red 4,129 \| Moat 0 \| 4.0 ns Quench &amp; Failover | Rev-2 `WNS +0.252 ns` (266.8 MHz Fmax) \| 896 Gbps \| 0 DRC |
 
 ### Co-Package Multiphysics Simulations (`CalculiX 2.21` 3D FEA + 2D Laplace + `Ngspice 45.2` + `Build123d`)
 
@@ -102,7 +102,7 @@ Rather than publishing an unauditable monolithic drop, HOCS Integrated commits e
 
 ## 2. Due-Diligence Highlights
 
-- **Full-SoC V2.5 250 MHz Timing Closure (5 Cores On-Die):** Closed together in Vivado 2026.1 (`WNS +0.079 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns`, `0 / 51,685` failing endpoints, 2.902 W), shipping `.bit`, `Bootgen v2026.1` byte-swapped `.bit.bin`, `.xsa`, `.hwh`, and KV260 `xmutil` bundle ([`04`](reports/04_full_soc_v25_scorecard.txt)).
+- **Full-SoC V2.5 250 MHz Timing Closure (`B251223A` Current &amp; Historical Baseline):** Latest `B251223A` qualification build (optical bridge + signed INT32 digital lane) closes in Vivado 2026.1 at `250.0 MHz` with `WNS +0.017 ns`, `WHS +0.011 ns`, `WPWS +0.500 ns`, `0 / 74,401` failing endpoints, `37,261 / 37,261` routed nets, `0` DRC errors, `18,593` LUTs (`15.88%`), `24,830` FFs, `10` BRAM, `12` DSP, `2.966 W`, Slow `54/54` &amp; Fast `54/54` post-route SDF, and `51/51` software/simulated-driver tests (`20,992` INT32 cells; [`20`](reports/20_v25_b251223a_vivado_and_postroute_sdf_signoff.txt)). Historical 5-core optical-bridge baseline (`WNS +0.079 ns`, `WHS +0.010 ns`, `0 / 51,685` failing endpoints, `12,714` LUTs / `10.86%`, `5` BRAM, `2.902 W`) is preserved in [`04`](reports/04_full_soc_v25_scorecard.txt).
 - **80/80 Gate-Level SDF + 12/12 `RV64` Parity:** Passed 7 hardware suites across Slow (`-sdfmax`) and Fast (`-sdfmin`) netlists (tamper quench, 134.16M Gemma optical MACs, 25 to 75 C 14-bit `Mod-360` PID) plus 44/44 post-closure regression and 12/12 `PhotonX-OS RV64IMAC` QEMU parity ([`06`](reports/06_gate_level_sdf_and_qemu_signoff.txt)).
 - **6-Layer `HOCS Vexis` (*Vertical Axis*) + `Ring -1` Silicon Supervisor:** 4-stage `HOCS-Boot` locks PMP/EL3 key protection beneath `PhotonX-OS` (`Ring 0`), trapping `mcause=2` / `mcause=5` privilege breaches into the 4.0 ns laser quench (`12/12 PASS`, [`07`](reports/07_ring_m1_supervisor_signoff.txt); physical silicon moat `0` crossing cells, [SECURITY.md](SECURITY.md)).
 - **`Zero-Skip` Dynamic Optical Sparsity (250 MHz Closed, 30/30 SDF):** 1-cycle per-district VCSEL laser gate and zero-row fast-path close at 250 MHz (`WNS +0.329 ns`, `WHS +0.112 ns`, `255` LUT / `263` FF overhead = 0.22% of die), cutting dynamic logic power 42.9%-53.6% (0.056 W -> 0.026 W) and VCSEL duty 50.0%-62.5% with `0 LSB` error ([`08`](reports/08_zero_skip_optical_sparsity_signoff.txt)).
@@ -121,7 +121,7 @@ Rather than publishing an unauditable monolithic drop, HOCS Integrated commits e
 | Scaling Dimension | Verified Today (Rev 1 / V2.5) | Scale-Out (V3.0 TITAN &amp; Gen-2) | Architecture Basis |
 | :--- | :--- | :--- | :--- |
 | **AI Model Width (`d_model`)** | 144 native; 1,152 (`8 x 144`, 134.16M MACs) | 2,048 / 4,096 / 8,192+ streaming tiles | `32` URAM288 + `32` BRAM36 on-die accumulation |
-| **Compute &amp; Memory Fabric** | 12,714 LUT (10.86%), 12 DSP, 72-86.4 Gbps | 22,494 LUT (19.21%), 352 DSP, 896 Gbps optical cap | 80.79% of K26 LUTs remain free across 12 regions |
+| **Compute &amp; Memory Fabric** | `18,593` LUT (`15.88%`), `10` BRAM, `12` DSP (`B251223A`; hist. `12,714` LUT / `5` BRAM) | 22,494 LUT (19.21%), 352 DSP, 896 Gbps optical cap | > 80% of K26 LUTs remain free across 12 regions |
 | **Host Interface** | Kria K26 SoM (PCIe Gen2 x4 bring-up) | PCIe Gen4/Gen5 x8-x16 FPGA/ASIC + 4U mesh | Unchanged 288b AXI &amp; `LSS-6D` DMA ring ABI |
 | **Thermal Operating Swing** | 25 to 75 C (> 2,590 deg locked `<= +/- 0.08 deg`) | Rack 55-75 C (< 4 W V2.5 / 1.24 W TITAN) | 14-bit `Mod-360` PID + automatic 360-deg flyback |
 | **Wafer &amp; Packaging** | Flip-Chip GDSII (200 mm Si3N4) + Bare FR-4 PCB | 200 mm MPW -> pilot wafer lots + Gen-2 PMICs | Decoupled passive Si3N4 + commodity 850 nm VCSELs |
@@ -167,7 +167,8 @@ flowchart TB
 
 | Build / Verification Flow | Observed Metrics | Deliverable &amp; Status | Raw Report |
 | :--- | :--- | :--- | :--- |
-| **Full-SoC V2.5 (250 MHz, 5 Cores)** | `WNS +0.079 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns` (`0 / 51,685` fail), 12,714 LUTs (10.86%), 18,084 FFs, 5 BRAM, 12 DSP, 2.902 W | Closed `.bit` / `.bit.bin` / `.xsa` / `.hwh` + `xmutil` | [`04`](reports/04_full_soc_v25_scorecard.txt) |
+| **Full-SoC V2.5 (`B251223A` Current, 250 MHz)** | `WNS +0.017 ns`, `WHS +0.011 ns`, `WPWS +0.500 ns` (`0 / 74,401` fail), `37,261 / 37,261` routed nets, `0` DRC, `18,593` LUTs (`15.88%`), `24,830` FFs, `10` BRAM, `12` DSP, `2.966 W`; Slow `54/54` &amp; Fast `54/54` SDF | Sealed bundle + `51/51` tests (`20,992` INT32 cells sim; HW `PENDING`) | [`20`](reports/20_v25_b251223a_vivado_and_postroute_sdf_signoff.txt) |
+| **Full-SoC V2.5 (Historical Baseline, 250 MHz)** | `WNS +0.079 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns` (`0 / 51,685` fail), 12,714 LUTs (10.86%), 18,084 FFs, 5 BRAM, 12 DSP, 2.902 W | Historical 5-core optical-bridge baseline (preserved) | [`04`](reports/04_full_soc_v25_scorecard.txt) |
 | **KV260 Base 288b SoC (250 MHz)** | `WNS +0.170 ns`, `WHS +0.010 ns`, `WPWS +0.500 ns` (`0 / 45,678` fail), 8,825 LUTs (7.54%), 2.888 W (*T*<sub>j</sub> = 31.7 C) | Routed `.bit` / `.xsa` / `.hwh` | [`01`](reports/01_kv260_signoff_report.txt) |
 | **Fmax Overclock Sweep (300 MHz)** | 300 MHz (86.4 Gbps) PASS (`WNS +0.017 ns`, `WHS +0.062 ns`, Fmax 301.6 MHz, `0 / 3,390` fail) | Routed 300 MHz Checkpoint | [`02`](reports/02_fmax_overclock_scorecard.txt) |
 | **HOCS Vexis Physical Isolation (`IDF`)** | Red Enclave: 4,129 cells \| Silicon Moat: 0 crossing cells \| Black Fabric: 23,474 \| `WNS +0.119 ns`, `WHS +0.010 ns` | Routed `.bit` + Moat Audit PASS | [`03`](reports/03_vexis_isolation_scorecard.txt) |
@@ -214,7 +215,7 @@ flowchart TB
 | [docs/TRANSFORMER_MAPPING_AND_TILING.md](docs/TRANSFORMER_MAPPING_AND_TILING.md) | **ML Systems Architects** | Mapping Transformers (`144` to `8,192`-dim) onto `144 x 144` passes, Piecewise SiLU/`INT8`, prefill vs decode SRAM caching &amp; `Zero-Skip` savings |
 | [docs/HIGH_SPEED_SIGNALING_AND_PAM4.md](docs/HIGH_SPEED_SIGNALING_AND_PAM4.md) | **High-Speed SerDes Engineers** | `288-bit` zero-loss skid buffering (`301.6 MHz`), single-cycle CRC32, Dead-Bus/Sat/EMI shield, Gray-coded `112G PAM4` &amp; `PRBS-31` telemetry |
 | [docs/THERMAL_PHYSICS_AND_RELIABILITY.md](docs/THERMAL_PHYSICS_AND_RELIABILITY.md) | **Thermal &amp; Fleet Engineers** | *dn/dT* phase physics (`> 2,590 deg` drift), `Mod-360` auto flyback (`<= +/- 0.08 deg`), 3-corner air-cooled thermal budgets &amp; 1-cycle failover uptime |
-| [docs/TIMING_CLOSURE_CASE_STUDY.md](docs/TIMING_CLOSURE_CASE_STUDY.md) | **FPGA Implementation Engineers** | Full Vivado 2026.1 closure log (`-5.051 -> +0.079 ns`), pipeline cuts, subsystem closure margins &amp; 12-region V3.0 TITAN routing analysis |
+| [docs/TIMING_CLOSURE_CASE_STUDY.md](docs/TIMING_CLOSURE_CASE_STUDY.md) | **FPGA Implementation Engineers** | Historical Vivado 2026.1 closure log (`-5.051 -> +0.079 ns` baseline; current `B251223A` `+0.017 ns` in [`Report 20`](reports/20_v25_b251223a_vivado_and_postroute_sdf_signoff.txt)), pipeline cuts &amp; TITAN routing |
 | [docs/FAULT_TOLERANCE_AND_SPARSITY.md](docs/FAULT_TOLERANCE_AND_SPARSITY.md) | **Silicon &amp; Reliability Engineers** | `Zero-Skip` dynamic VCSEL gating (`-53.6%` logic power, `-62.5%` laser duty) and `Self-Healing` 1-cycle (`4.0 ns`) district quarantine &amp; failover |
 | [docs/TITAN_V3_SCALE_OUT.md](docs/TITAN_V3_SCALE_OUT.md) | **Scale-Out &amp; SoC Architects** | 8-cluster, 12-region post-route die map (`19.21%` LUTs, `352` DSP, `32` URAM, `0` DRC, `143.37 MHz` Fmax), Rev-2 pipeline path &amp; Gen-2/Gen-3 rack scaling |
 | [docs/HARDWARE_BRINGUP_AND_QUALIFICATION.md](docs/HARDWARE_BRINGUP_AND_QUALIFICATION.md) | **Board &amp; Test Engineers** | Rev 1 4-layer FR-4 PCB compliance (`PCI-SIG Gen2`, `IPC-2152 > 6.8 GHz`), isolated power domains, 4-gate bench bring-up &amp; `Bootgen` bundle |
@@ -227,7 +228,7 @@ flowchart TB
 | [SECURITY.md](SECURITY.md) | **Security &amp; Audit** | 6-layer `HOCS Vexis` + `Ring -1` security architecture, Silicon Moat Device View (`0` crossing cells), `4.0 ns` quench &amp; NDA policy |
 | [docs/SECURITY_THREAT_MODEL.md](docs/SECURITY_THREAT_MODEL.md) | **Security Architects &amp; Auditors** | 6-vector threat matrix (Ring 3 escape, Ring 0 tamper, DMA probing, fault injection, bypass, thermal) mapped to verified SDF/QEMU evidence |
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | **Hardware Engineers** | Vivado 2026.1 timing progression, resource utilization, multi-corner power/thermal, SDF Slow/Fast, `RV64` &amp; carrier SI tables |
-| [docs/VERIFICATION_METHODOLOGY.md](docs/VERIFICATION_METHODOLOGY.md) | **Principal Engineers &amp; Auditors** | 5-tier verification pyramid: RTL (`44/44`), P&amp;R (`+0.079 ns`), SDF Slow/Fast (`80/80` + `30/30` + `30/30`), `RV64` (`12/12` + `12/12`) &amp; PCB SI |
+| [docs/VERIFICATION_METHODOLOGY.md](docs/VERIFICATION_METHODOLOGY.md) | **Principal Engineers &amp; Auditors** | 5-tier verification pyramid: RTL, P&amp;R (`B251223A` `+0.017 ns` / hist. `+0.079 ns`), SDF Slow/Fast (`54/54` + `80/80` + `30/30` + `30/30`), `RV64` (`12/12`) &amp; PCB SI |
 | [docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md](docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md) | **Auditors, Siemens &amp; Bring-Up** | SHA-256 attestation of real `.bit`/`.xsa`, `17` PCB/Flying-Probe files, `200 mm` GDSII, honest status boundary &amp; 5-min KV260 protocol |
 | [benchmarks/reproduce_oxpu_verification.py](benchmarks/reproduce_oxpu_verification.py) | **Independent Auditors** | Complete 16-suite standalone `NumPy`/`SciPy` verification script enforcing strict quantitative `PASS/FAIL` exit codes (`ALL 16 GATES PASS`) |
 | [benchmarks/kv260_live_bench_runner.py](benchmarks/kv260_live_bench_runner.py) | **Bring-Up Engineers** | Read-only KV260 preflight, host verification and independent simulation. [Usage and exit codes](docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md) |
