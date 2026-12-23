@@ -231,7 +231,7 @@ flowchart TB
 | [docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md](docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md) | **Auditors, Siemens &amp; Bring-Up** | SHA-256 attestation of real `.bit`/`.xsa`, `17` PCB/Flying-Probe files, `200 mm` GDSII, honest status boundary &amp; 5-min KV260 protocol |
 | [benchmarks/reproduce_oxpu_verification.py](benchmarks/reproduce_oxpu_verification.py) | **Independent Auditors** | Complete 16-suite standalone `NumPy`/`SciPy` verification script enforcing strict quantitative `PASS/FAIL` exit codes (`ALL 16 GATES PASS`) |
 | [benchmarks/kv260_live_bench_runner.py](benchmarks/kv260_live_bench_runner.py) | **Bring-Up Engineers** | Read-only KV260 preflight, host verification and independent simulation. [Usage and exit codes](docs/PHYSICAL_VERIFICATION_AND_BRINGUP_DOSSIER.md) |
-| [reports/](reports/) | **Auditors &amp; Juries** | Sanitized Vivado 2026.1, Post-Route Gate-Level SDF, `RV64` QEMU, `CalculiX 2.21` FEA, `Ngspice 45.2`, `1,000`-die MC, `Phi-Wave` &amp; `HOCS Modulo` scorecards (`01..15`) |
+| [reports/](reports/) | **Auditors &amp; Juries** | Sanitized Vivado 2026.1, Post-Route Gate-Level SDF (`B251223A` Slow/Fast `54/54`), `RV64` QEMU, `CalculiX 2.21` FEA, `Ngspice 45.2`, `1,000`-die MC, `Phi-Wave` &amp; `HOCS Modulo` scorecards (`01..20`) |
 
 ### Strategy, Foundry Supply Chain, Economics &amp; Reference
 | Document | Audience | Contents |
@@ -265,4 +265,13 @@ python -B benchmarks/kv260_live_bench_runner.py --dry-run --out host.json
 python -B benchmarks/kv260_live_bench_runner.py --mock --dims 16,144 --out mock.json
 ```
 
-Loopback checks 2,304 bytes each way. The offline operand model sends 4,608 or 373,248 bytes and checks 1,024 or 82,944 returned bytes for 16×16 or 144×144 respectively. These are software frames. The private digital build has a separate segmented data path. RTL simulation, physical FPGA execution and optical measurements require separate evidence.
+Loopback checks 2,304 bytes each way. The offline operand model sends 4,608 or 373,248 bytes and checks 1,024 or 82,944 returned bytes for 16×16 or 144×144 respectively. These are software frames.
+
+#### Latest v2.5 (`B251223A`) pre-board digital &amp; driver-simulation sign-off ([`reports/20_v25_b251223a_vivado_and_postroute_sdf_signoff.txt`](reports/20_v25_b251223a_vivado_and_postroute_sdf_signoff.txt))
+
+Historical v2.5 scorecards (`reports/04` and `reports/19`) remain preserved unchanged. The updated `B251223A` build adds an isolated signed INT32 digital qualification lane alongside the 288-bit optical bridge without altering the v2.5 product baseline:
+
+- **250.0 MHz Vivado 2026.1 Closure &amp; DRC (`xck26-sfvc784-2LV-c`):** `WNS = +0.017 ns` (`TNS = 0.000 ns`, `0 / 74,401` failing endpoints), `WHS = +0.011 ns` (`THS = 0.000 ns`, `0 / 74,401` failing endpoints), `WPWS = +0.500 ns` (`TPWS = 0.000 ns`), **`37,261 / 37,261` routable nets fully routed (`0` routing errors)**, and **`0` DRC Errors / `0` Critical Warnings** (`18,593` CLB LUTs / `15.88%`, `24,830` FFs / `10.60%`, `10` BRAM, `12` DSP48E2).
+- **RTL Behavioral vs. Post-Route Gate-Level SDF (`250.0 MHz`):** Behavioral RTL XSim verifies all **`2,630 / 2,630` frames** (exhaustive `16×16` and `144×144` `-128` boundary and mixed-signed matrices, `5` malformed frames, `1` recovery frame, mid-frame reset, and backpressure). Post-route gate-level SDF (`WNS +0.716 ns`, `WHS +0.089 ns` OOC routed netlist with `100%` XSim `43-3452` annotation) verifies **`54 / 54` frames in Slow (`-sdfmax`)** and **`54 / 54` frames in Fast (`-sdfmin`)** corners (`0` LSB error, `0` `$setup`/`$hold` violations; transient mid-cycle combinational `$width` glitches `< 275 ps` on synchronous `FDSE.S`/`FDRE.R` pins settle prior to `posedge clk` without affecting clocked capture).
+- **Regression &amp; Simulated-Driver Cell Coverage (`51 / 51` PASS):** **`46 / 46` public unit tests** in `benchmarks/` plus **`5 / 5` private v2.5 qualification tests** (independent 288-bit parallel bridge CRC32, segmentation/reassembly, boardless PS-DDR + AXI DMA system model, fault injection with buffer quarantine, and manifest/build-ID gating). Across `16×16` (`256` cells) and `144×144` (`20,736` cells), all **`20,992` signed INT32 cells** match with `0` LSB error in the **boardless `SIMULATED_DRIVER` environment**.
+- **Physical Hardware &amp; Optical Status:** **Physical KV260 FPGA execution (`fpga_verified = false`) and physical optical bench measurements (`optical_verified = false`) remain `PENDING`.** Private RTL, register maps, framing rules, and compiled binaries remain withheld under NDA.

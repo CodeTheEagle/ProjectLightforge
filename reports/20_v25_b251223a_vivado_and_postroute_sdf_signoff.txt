@@ -1,0 +1,91 @@
+================================================================================
+ HOCS INTEGRATED - OXPU v2.5 (BUILD B251223A) VIVADO & POST-ROUTE SDF SIGN-OFF
+================================================================================
+ Verification Date     : 2026-12-23
+ Product & Build ID    : OXPU v2.5 · Build B251223A (Historical v2.5 reports
+                         04 and 19 preserved unchanged for audit continuity)
+ Target Silicon        : AMD Xilinx Kria KV260 (xck26-sfvc784-2LV-c @ 250.0 MHz)
+ Tooling               : AMD Vivado v2026.1 (64-bit) + Vivado XSim v2026.1
+ Disclosure Scope      : Sanitized quantitative verification summary only.
+                         Private RTL sources, register offsets, framing rules,
+                         bitstreams (.bit/.bin/.xsa/.hwh/.dcp), host paths, and
+                         raw logs are withheld under NDA.
+--------------------------------------------------------------------------------
+ [1] FULL-SOC v2.5 (BUILD B251223A) POST-ROUTE TIMING, DRC & ROUTING (250 MHz):
+   * Clock Domain        : 250.000 MHz (4.000 ns period)
+   * Setup Slack (WNS)   : +0.017 ns  (TNS: 0.000 ns | 0 / 74,401 failing)
+   * Hold Slack  (WHS)   : +0.011 ns  (THS: 0.000 ns | 0 / 74,401 failing)
+   * Pulse Width (WPWS)  : +0.500 ns  (TPWS: 0.000 ns | 0 / 27,199 failing)
+   * Timing Status       : All user specified timing constraints are met.
+   * Routing Completion  : 37,261 / 37,261 routable nets fully routed
+                           (63,416 logical nets total; 0 routing errors)
+   * Post-Route DRC      : 0 Errors / 0 Critical Warnings (28 standard DSP/BRAM
+                           pipelining & nochange advisories only)
+   * AXI DMA IP Config   : AMD PG021 128-bit MM2S/S2MM parameter compliance
+                           verified (0 unrecognized IP parameter warnings)
+   * CLB LUTs Used       : 18,593 / 117,120 (15.88%)
+   * CLB Registers Used  : 24,830 / 234,240 (10.60%)
+   * Block RAM Tiles     : 10 / 144 (6.94%)
+   * DSP48E2 Slices Used : 12 / 1,248 (0.96%)
+   * Total On-Chip Power : 2.966 W (2.664 W dynamic / 0.302 W static)
+--------------------------------------------------------------------------------
+ [2] RTL STREAM vs. POST-ROUTE GATE-LEVEL SDF TIMING SIMULATION (250 MHz):
+   * Isolated Compute Lane Post-Route OOC STA (xck26-sfvc784-2LV-c @ 250 MHz):
+       - WNS: +0.716 ns (TNS: 0.000 ns | 0 / 3,866 failing endpoints)
+       - WHS: +0.089 ns (THS: 0.000 ns | 0 / 3,866 failing endpoints)
+       - WPWS: +1.238 ns (TPWS: 0.000 ns | 0 / 1,514 failing endpoints)
+   * Slow Process Corner Post-Route SDF (`-sdfmax`, 100% XSim 43-3452 annotated):
+       - Result: 54 / 54 frames PASS (0 LSB error, 0 `$setup` / `$hold` errors)
+   * Fast Process Corner Post-Route SDF (`-sdfmin`, 100% XSim 43-3452 annotated):
+       - Result: 54 / 54 frames PASS (0 LSB error, 0 `$setup` / `$hold` errors)
+   * Scope Comparison (2,630 RTL Frames vs. 54 Post-Route SDF Frames):
+       - RTL Behavioral XSim (2,630 frames): Exhaustively sweeps all 16 frames
+         of 16x16 (-128 boundary = 262,144/cell) + all 1,296 frames of 144x144
+         (-128 boundary = 2,359,296/cell) + 16 frames of 16x16 mixed-signed +
+         1,296 frames of 144x144 mixed-signed + 5 malformed/corrupted frames +
+         1 post-error recovery frame (plus mid-frame reset and backpressure).
+       - Post-Route Gate-Level SDF XSim (54 frames per corner, Slow & Fast):
+         Because picosecond gate-and-interconnect SDF annotation across 100k+
+         simprim events runs ~100x slower than RTL, the post-route SDF suite
+         executes a full-coverage representative subset per corner: all 16/16
+         frames of 16x16 (-128 boundary, 256 cells), 8 frames of 144x144 (-128
+         boundary, 128 cells = 2,359,296/cell), all 16/16 frames of 16x16
+         mixed-signed (256 cells), 8 frames of 144x144 mixed-signed (128 cells),
+         all 5/5 malformed frames, and 1/1 post-error recovery frame (plus
+         post-GSR mid-frame reset and AXI-Stream backpressure).
+   * Engineering Assessment of Unisim `FDSE.S` / `FDRE.R` `$width` Warnings:
+       - During SDF timing simulation, XSim reports sub-275 ps `$width` warnings
+         on synchronous set/reset pins of internal CRC/index flip-flops. These
+         arise from mid-cycle combinational LUT routing skew while upstream
+         state nets settle well before the active rising clock edge.
+       - Unlike asynchronous preset/clear pins, `FDSE.S` and `FDRE.R` on
+         UltraScale+ (`xck26`) are strictly synchronous inputs sampled only on
+         `posedge clk`. Zero `$setup` or `$hold` violations occur at any clock
+         edge (`WNS +0.716 ns`, `WHS +0.089 ns`), and all 54/54 Slow SDF and
+         54/54 Fast SDF frames match bit-for-bit (`0` LSB error).
+--------------------------------------------------------------------------------
+ [3] SOFTWARE, DRIVER-SIMULATION & REGRESSION SUMMARY (51 / 51 PASS):
+   * Public Regression Suite (46 / 46 PASS):
+       - 8 original zero-false-positive scenarios + 38 arithmetic, framing,
+         activation (Linear/ReLU/SiLU), timeout/quarantine, config validation,
+         and SHA-256 report attestation unit tests in `benchmarks/`.
+   * Private v2.5 Qualification Suite (5 / 5 PASS):
+       - Independent 288-bit parallel bridge CRC32 parity against XSim vectors;
+         full 16x16 & 144x144 segmentation/reassembly; boardless PS-DDR + AXI
+         DMA MM2S/S2MM system simulation; fault injection (short, duplicate,
+         reordered, stale, bad CRC, capacity overflow, timeout, stuck-reset
+         buffer quarantine); and sealed manifest / active build-ID gating.
+   * Exact INT32 Matrix Cell Verification (20,992 Cells — SIMULATED DRIVER):
+       - Verified 256 cells (16x16) + 20,736 cells (144x144) = 20,992 signed
+         INT32 cells with 0 mismatches and 0 max LSB error in the boardless
+         `SIMULATED_DRIVER` qualification environment against sealed `B251223A`
+         metadata (`fpga_verified = false`, `optical_verified = false`).
+--------------------------------------------------------------------------------
+ [4] STRICT PHYSICAL HARDWARE & OPTICAL VERIFICATION BOUNDARY:
+   * Physical KV260 FPGA Execution : PENDING (`fpga_verified = false`; requires
+                                     physical board power-on, active build-ID
+                                     readback, and live CMA/DMA execution).
+   * Physical Optical Bench        : PENDING (`optical_verified = false`;
+                                     digital FPGA or simulated-driver results do
+                                     not claim optical compute or VIPPO energy).
+================================================================================

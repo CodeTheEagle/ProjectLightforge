@@ -10,7 +10,8 @@ Auditors reviewing under NDA can verify every binary bit-for-bit against [`repor
 
 | Artifact Class | Deliverable Inventory (Private Data Room) | Size / Status |
 | :--- | :--- | :--- |
-| **Full-SoC V2.5 FPGA Overlay (`250 MHz`)** | `kv260_full_soc_v25.bit` / `.bit.bin` / `.xsa` / `.hwh` / `.dtsi` | `3.99 MB` `.bit`, `1.81 MB` `.xsa`, `WNS +0.079 ns`, `0 / 51,685` fail |
+| **Full-SoC V2.5 FPGA Overlay (`250 MHz`, Historical Baseline)** | `kv260_full_soc_v25.bit` / `.bit.bin` / `.xsa` / `.hwh` / `.dtsi` | `3.99 MB` `.bit`, `1.81 MB` `.xsa`, `WNS +0.079 ns`, `0 / 51,685` fail ([`reports/04`](../reports/04_full_soc_v25_scorecard.txt), [`reports/19`](../reports/19_physical_artifacts_sha256_and_drc_attestation.txt)) |
+| **Full-SoC V2.5 (`B251223A`) Exact-INT32 Qualification Build (`250 MHz`)** | Sealed `.bit` / `.bit.bin` / `.xsa` / `.hwh` + `manifest.json` (Private NDA) | `WNS +0.017 ns`, `WHS +0.011 ns`, `0 / 74,401` fail, `37,261 / 37,261` routed nets, `0` DRC errors, Slow `54/54` & Fast `54/54` post-route SDF ([`reports/20`](../reports/20_v25_b251223a_vivado_and_postroute_sdf_signoff.txt)) |
 | **Base 288-Bit Optical Bridge Overlay** | `kv260_hocs_288.bit` / `.bit.bin` / `.xsa` | `3.52 MB` `.bit`, `WNS +0.170 ns` |
 | **`HOCS Vexis` IDF Silicon Moat Overlay** | `kv260_vexis_idf_enclave.bit` / `.bit.bin` / `.xsa` | `3.62 MB` `.bit`, `0` cross-moat cells, `WNS +0.119 ns` |
 | **Rev 1 4-Layer FR-4 Carrier PCB** | **16 Gerber/Excellon CAM layers + factory `FlyingProbeTesting.json`** | Bare Rev 1 PCB physically fabricated (`210 KB` Flying-Probe data) |
@@ -22,7 +23,7 @@ Auditors reviewing under NDA can verify every binary bit-for-bit against [`repor
 
 | Layer | Status Today | Remaining Milestone |
 | :--- | :---: | :--- |
-| **Digital Control Plane (`xck26` FPGA)** | **Routed & Bitstream-Compiled** (`250 MHz` V2.5 + TITAN Rev-2 + `140/140` SDF Slow/Fast) | Live KV260 power-on & `kv260_live_bench_runner.py` JSON report with SHA-256 digest |
+| **Digital Control Plane (`xck26` FPGA)** | **Routed & Bitstream-Compiled** (`250 MHz` V2.5 `B251223A` `WNS +0.017 ns` / `WHS +0.011 ns` / `0` DRC + Slow/Fast `54/54` SDF; `51/51` tests & `20,992` INT32 cells in simulated-driver) | **PENDING:** Live KV260 power-on, active build-ID verification & hardware DMA JSON report (`fpga_verified` remains `false`) |
 | **Rev 1 4-Layer FR-4 Carrier PCB** | **Bare Board Fabricated + Flying-Probe CAM** | SMT component population & oscilloscope power-rail captures |
 | **Photonic Die & Thin-Film Stack** | **GDSII + 3D STEP + 2D/3D Multiphysics** (`CalculiX`, `Ngspice`, `Helmholtz`, `Poisson`) | Coupon ellipsometry (`n, k, dn/dT`), final `x=6132 um` DRC cleanup & `200 mm` MPW run |
 | **End-to-End Optical Compute** | **Pre-Tapeout `16/16` Open Proofs** ([`reproduce_oxpu_verification.py`](../benchmarks/reproduce_oxpu_verification.py)) | Physical optical matrix bench measurement with live `850 nm` laser + PD |
@@ -54,4 +55,4 @@ Reports contain schema, mode (HOST, MOCK or READ_ONLY), dims, fpga_verified, opt
 | 6 | Transport, DMA or counter failure |
 | 7 | NO_HARDWARE |
 
-The test suite includes the eight original scenarios and 38 additional cases. The offline simulation checks all INT32 cells after unpacking. Saturated CPU partial products cannot serve as FPGA evidence. Use an independent physical setup to validate optical operation.
+The public test suite includes the eight original scenarios and 38 additional cases (`46/46` public tests), complemented by `5/5` private v2.5 qualification tests (`51/51` total) and `20,992` exact INT32 cells (`256` for `16×16` + `20,736` for `144×144`) verified in a boardless `SIMULATED_DRIVER` environment (documented in [`reports/20_v25_b251223a_vivado_and_postroute_sdf_signoff.txt`](../reports/20_v25_b251223a_vivado_and_postroute_sdf_signoff.txt)). Saturated CPU partial products or simulated-driver passes never count as physical FPGA (`fpga_verified = false`) or optical (`optical_verified = false`) evidence; both remain `PENDING` live hardware and optical bench testing.
